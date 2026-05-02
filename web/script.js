@@ -1,0 +1,1240 @@
+const icons = {
+  search: '<circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>',
+  "message-plus": '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h7"></path><path d="M19 3v6"></path><path d="M16 6h6"></path>',
+  "message-circle": '<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.8 8.8 0 0 1-4-.9L3 21l1.6-4.4A8.5 8.5 0 1 1 21 11.5Z"></path>',
+  folder: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"></path>',
+  blocks: '<path d="M10 3H4v6h6V3Z"></path><path d="M20 15h-6v6h6v-6Z"></path><path d="M14 3h4a2 2 0 0 1 2 2v4"></path><path d="M10 21H6a2 2 0 0 1-2-2v-4"></path><path d="M14 7h6"></path><path d="M4 17h6"></path>',
+  clock: '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>',
+  refresh: '<path d="M21 12a9 9 0 0 1-15.5 6.3"></path><path d="M3 12A9 9 0 0 1 18.5 5.7"></path><path d="M18 2v4h-4"></path><path d="M6 22v-4h4"></path>',
+  clipboard: '<path d="M9 5h6"></path><path d="M9 3h6v4H9z"></path><path d="M5 5h3"></path><path d="M16 5h3v16H5V5"></path><path d="m8 13 2 2 5-5"></path>',
+  puzzle: '<path d="M19 13.5V20H4.5v-5.8A2.5 2.5 0 1 0 4.5 9V4H10a2.5 2.5 0 1 0 5 0h4v5.5a2.5 2.5 0 1 1 0 4Z"></path>',
+  moon: '<path d="M21 12.8A8 8 0 1 1 11.2 3 6.5 6.5 0 0 0 21 12.8Z"></path>',
+  settings: '<path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"></path><path d="M19.4 15a1.8 1.8 0 0 0 .4 2l.1.1a2.1 2.1 0 1 1-3 3l-.1-.1a1.8 1.8 0 0 0-2-.4 1.8 1.8 0 0 0-1.1 1.7V21a2.1 2.1 0 1 1-4.2 0v-.2a1.8 1.8 0 0 0-1.2-1.7 1.8 1.8 0 0 0-2 .4l-.1.1a2.1 2.1 0 1 1-3-3l.1-.1a1.8 1.8 0 0 0 .4-2 1.8 1.8 0 0 0-1.7-1.1H2a2.1 2.1 0 1 1 0-4.2h.2a1.8 1.8 0 0 0 1.7-1.2 1.8 1.8 0 0 0-.4-2l-.1-.1a2.1 2.1 0 1 1 3-3l.1.1a1.8 1.8 0 0 0 2 .4H9a1.8 1.8 0 0 0 1-1.7V2a2.1 2.1 0 1 1 4.2 0v.2a1.8 1.8 0 0 0 1.1 1.7 1.8 1.8 0 0 0 2-.4l.1-.1a2.1 2.1 0 1 1 3 3l-.1.1a1.8 1.8 0 0 0-.4 2V9a1.8 1.8 0 0 0 1.7 1.1h.2a2.1 2.1 0 1 1 0 4.2h-.2a1.8 1.8 0 0 0-1.7 1.1Z"></path>',
+  plus: '<path d="M12 5v14"></path><path d="M5 12h14"></path>',
+  "chevron-down": '<path d="m6 9 6 6 6-6"></path>',
+  ellipsis: '<circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle>',
+  "bar-chart": '<path d="M5 18v-5"></path><path d="M12 18V7"></path><path d="M19 18v-8"></path>',
+  sliders: '<path d="M4 7h7"></path><path d="M15 7h5"></path><path d="M13 5v4"></path><path d="M4 17h4"></path><path d="M12 17h8"></path><path d="M10 15v4"></path>',
+  "folder-plus": '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"></path><path d="M12 10v6"></path><path d="M9 13h6"></path>',
+  bot: '<path d="M12 8V4"></path><rect x="5" y="8" width="14" height="10" rx="3"></rect><path d="M9 13h.01"></path><path d="M15 13h.01"></path><path d="M19 12h2"></path><path d="M3 12h2"></path>',
+  mic: '<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"></path><path d="M19 11a7 7 0 0 1-14 0"></path><path d="M12 18v3"></path>',
+  "arrow-up": '<path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path>',
+  info: '<circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path>',
+  "external-link": '<path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"></path>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path>',
+  activity: '<path d="M22 12h-4l-3 7L9 5l-3 7H2"></path>',
+  x: '<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>',
+  unlink: '<path d="M10 13a5 5 0 0 0 7.54.54l2-2a5 5 0 0 0-7.07-7.07l-1.15 1.15"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-2 2a5 5 0 0 0 7.07 7.07l1.15-1.15"></path><path d="m4 4 16 16"></path>',
+  user: '<path d="M20 21a8 8 0 1 0-16 0"></path><circle cx="12" cy="7" r="4"></circle>',
+  "file-text": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path><path d="M14 2v6h6"></path><path d="M16 13H8"></path><path d="M16 17H8"></path><path d="M10 9H8"></path>',
+  "log-out": '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m17 8-5-5-5 5"></path><path d="M12 3v12"></path>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect>',
+  list: '<path d="M8 6h13"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M3 6h.01"></path><path d="M3 12h.01"></path><path d="M3 18h.01"></path>',
+  "arrow-up-down": '<path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M7 10l5 5 5-5"></path><path d="M12 15V3"></path>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8"></path><path d="M12 16v4"></path>',
+  presentation: '<path d="M2 3h20"></path><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"></path><path d="m7 21 5-5 5 5"></path>',
+  table: '<path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path><path d="M3 10h18"></path><path d="M10 3v18"></path>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.5-3.5L9 20"></path>',
+  "book-open": '<path d="M2 4.5A2.5 2.5 0 0 1 4.5 2H11v20H4.5A2.5 2.5 0 0 1 2 19.5z"></path><path d="M22 4.5A2.5 2.5 0 0 0 19.5 2H13v20h6.5a2.5 2.5 0 0 0 2.5-2.5z"></path>',
+  flame: '<path d="M8.5 14.5A3.5 3.5 0 0 0 12 18a3.5 3.5 0 0 0 3.5-3.5c0-1.8-.9-2.8-1.8-3.8-.8-.9-1.7-1.9-1.7-3.7-2.8 1.6-5 4.1-5 7.2A5 5 0 0 0 12 19a5 5 0 0 0 5-5c0-3.2-2-5.8-5-9"></path>',
+  "thumbs-up": '<path d="M7 10v11"></path><path d="M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 7a2 2 0 0 1-2 1.7H7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h2.8L13 4.5a1.4 1.4 0 0 1 2 .2c.3.3.4.8.3 1.2Z"></path>',
+  plug: '<path d="M12 22v-5"></path><path d="M9 8V2"></path><path d="M15 8V2"></path><path d="M6 8h12v4a6 6 0 0 1-12 0Z"></path>',
+  check: '<path d="M20 6 9 17l-5-5"></path>',
+  play: '<polygon points="10 8 16 12 10 16 10 8" stroke-width="2" stroke-linejoin="round"></polygon>',
+  pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>',
+  trash: '<path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path>',
+  sparkles: '<path d="m12 3 1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8Z"></path><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9Z"></path><path d="m5 14 .9 2.1L8 17l-2.1.9L5 20l-.9-2.1L2 17l2.1-.9Z"></path>',
+  sun: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>'
+};
+
+document.querySelectorAll("[data-icon]").forEach((node) => {
+  const name = node.dataset.icon;
+  node.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || ""}</svg>`;
+});
+
+const panels = document.querySelectorAll("[data-panel]");
+const sideViews = document.querySelectorAll("[data-side]");
+const appShell = document.querySelector(".app-shell");
+const workspace = document.querySelector(".workspace");
+const threadTitle = document.querySelector(".thread-title");
+const chatRows = document.querySelectorAll(".chat-row");
+const prompt = document.querySelector("#prompt");
+const modal = document.querySelector(".modal-layer");
+const modalLogo = document.querySelector("[data-modal-logo]");
+const modalTitle = document.querySelector("#modal-title");
+const modalDesc = document.querySelector("[data-modal-desc]");
+const channelSummary = document.querySelector("[data-channel-summary]");
+const settingsLayer = document.querySelector(".settings-layer");
+const profileAvatar = document.querySelector("[data-profile-avatar]");
+const quickThemeButton = document.querySelector("[data-quick-theme]");
+let activeChannel = "wechat";
+
+const channelCopy = {
+  wechat: { name: "微信", logo: "微", desc: "扫码关联个人微信，适合首次绑定和轻量会话。", mode: "qr" },
+  dingtalk: { name: "钉钉", logo: "钉", desc: "接入钉钉机器人，支持扫码绑定和群机器人回调。", mode: "qr" },
+  feishu: { name: "飞书", logo: "飞", desc: "飞书企业自建应用，建议使用 App ID 与 Secret 绑定。", mode: "id" },
+  wecom: { name: "企业微信", logo: "企", desc: "扫码或企业应用凭据接入，适合内部 IM 场景。", mode: "qr" },
+  qq: { name: "QQ Bot", logo: "Q", desc: "预留通道，可查看接入方式，暂不启用。", mode: "qr" },
+  wps: { name: "WPS 协作", logo: "W", desc: "连接已断开，可重新绑定文档协作消息入口。", mode: "id" },
+  log: { name: "消息日志", logo: "L", desc: "查看 Hermes Agent 最近的 IM 回调处理记录。", mode: "id" }
+};
+
+function setSessionFilesOpen(open) {
+  if (!workspace) return;
+  workspace.classList.toggle("session-files-open", open);
+  const toggleBtn = document.querySelector("[data-file-toggle]");
+  const drawer = document.querySelector("[data-session-files-drawer]");
+  const backdrop = document.querySelector("[data-session-files-backdrop]");
+  toggleBtn?.setAttribute("aria-expanded", open ? "true" : "false");
+  toggleBtn?.classList.toggle("active", open);
+  drawer?.setAttribute("aria-hidden", open ? "false" : "true");
+  backdrop?.setAttribute("aria-hidden", open ? "false" : "true");
+  if (open) renderSessionFilesList();
+}
+
+function toggleSessionFilesPanel() {
+  setSessionFilesOpen(!workspace?.classList.contains("session-files-open"));
+}
+
+function renderSessionFilesList() {
+  const list = document.querySelector("[data-session-files-list]");
+  const empty = document.querySelector("[data-session-files-empty]");
+  if (!list || !empty) return;
+
+  const chatActive = document.querySelector(".chat-view.active");
+  if (!chatActive) {
+    empty.hidden = false;
+    list.innerHTML = "";
+    return;
+  }
+
+  const files = [
+    { name: "飞书日程整理表.xlsx", meta: "Excel · 86 KB · 今天 12:30", label: "XLS", iconClass: "sheet-icon" },
+    { name: "日程备忘.md", meta: "Markdown · 3 KB · 今天 12:29", label: "MD", iconClass: "doc-icon" },
+  ];
+
+  empty.hidden = true;
+  list.innerHTML = files
+    .map(
+      (f) => `
+    <li class="session-file-row" data-session-file-row data-file-name="${String(f.name).replace(/"/g, "&quot;")}">
+      <div class="drive-icon ${f.iconClass}">${f.label}</div>
+      <div class="session-file-main">
+        <strong>${escapeDriveHtml(f.name)}</strong>
+        <span>${escapeDriveHtml(f.meta)}</span>
+      </div>
+      <button type="button" class="session-file-open" data-session-file-open>打开</button>
+    </li>`
+    )
+    .join("");
+}
+
+function setMode(mode) {
+  const isChannel = mode === "channel";
+  const isFiles = mode === "files";
+  const isExperts = mode === "experts";
+  const isSchedule = mode === "schedule";
+  const isConnect = mode === "connect";
+  const isTool = mode === "skills";
+  appShell.classList.toggle("channel-layout", isChannel);
+  appShell.classList.toggle("files-layout", isFiles);
+  appShell.classList.toggle("experts-layout", isExperts);
+  appShell.classList.toggle("schedule-layout", isSchedule);
+  appShell.classList.toggle("connect-layout", isConnect);
+  workspace.classList.toggle("channel-mode", isChannel);
+  workspace.classList.toggle("files-mode", isFiles);
+  workspace.classList.toggle("experts-mode", isExperts);
+  workspace.classList.toggle("schedule-mode", isSchedule);
+  workspace.classList.toggle("connect-mode", isConnect);
+  if (isChannel || isFiles || isExperts || isSchedule || isConnect || isTool) {
+    setSessionFilesOpen(false);
+  }
+  document.querySelectorAll("[data-mode]").forEach((button) => {
+    button.classList.toggle("active", button.dataset.mode === mode);
+  });
+  sideViews.forEach((view) => view.classList.toggle("active", view.dataset.side === (isChannel ? "channel" : "chat")));
+  if (isChannel) {
+    panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "channel"));
+    threadTitle.textContent = "IM 频道";
+  } else if (isFiles) {
+    panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "files"));
+    threadTitle.textContent = "文件空间";
+  } else if (isExperts) {
+    panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "experts"));
+    threadTitle.textContent = "专家广场";
+  } else if (isSchedule) {
+    panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "schedule"));
+    threadTitle.textContent = "任务";
+  } else if (isConnect) {
+    panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "connect"));
+    threadTitle.textContent = "连接";
+  } else if (isTool) {
+    panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "empty"));
+    chatRows.forEach((row) => row.classList.remove("selected"));
+    prompt.value = "";
+    const toolTitles = { skills: "技能" };
+    threadTitle.textContent = toolTitles[mode];
+  } else if (!document.querySelector('.chat-view.active, .empty-view.active')) {
+    setView("chat", true);
+  } else {
+    threadTitle.textContent = "请帮我查看飞书日程，并整理一份日程表";
+  }
+}
+
+function setView(view, skipMode = false) {
+  if (!skipMode) setMode("chat");
+  panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === view));
+  chatRows.forEach((row) => row.classList.toggle("selected", row.dataset.view === view && row.textContent.includes("飞书")));
+  if (view === "empty") {
+    prompt.value = "";
+  } else {
+    prompt.value = "帮我整理一份日程表";
+  }
+  if (workspace?.classList.contains("session-files-open")) {
+    renderSessionFilesList();
+  }
+}
+
+document.querySelectorAll("[data-view]").forEach((button) => {
+  button.addEventListener("click", () => setView(button.dataset.view));
+});
+
+document.querySelectorAll("[data-mode]").forEach((button) => {
+  button.addEventListener("click", () => setMode(button.dataset.mode));
+});
+
+function filterExperts() {
+  const activeFilter = document.querySelector("[data-expert-filter].active");
+  const category = activeFilter ? activeFilter.dataset.expertFilter : "all";
+  const query = (document.querySelector("[data-expert-search]")?.value || "").trim().toLowerCase();
+  document.querySelectorAll("[data-expert-card]").forEach((card) => {
+    const matchesCategory = category === "all" || card.dataset.category === category;
+    const haystack = `${card.textContent} ${card.dataset.keywords || ""}`.toLowerCase();
+    card.hidden = !matchesCategory || (query && !haystack.includes(query));
+  });
+}
+
+document.querySelectorAll("[data-expert-filter]").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-expert-filter]").forEach((item) => item.classList.remove("active"));
+    button.classList.add("active");
+    filterExperts();
+  });
+});
+
+document.querySelector("[data-expert-search]")?.addEventListener("input", filterExperts);
+
+document.querySelector("[data-expert-grid]")?.addEventListener("click", (event) => {
+  const button = event.target.closest(".expert-add");
+  if (!button || !event.currentTarget.contains(button)) return;
+  button.textContent = "已添加";
+  button.classList.add("added");
+});
+
+function filterJobs() {
+  const query = (document.querySelector("[data-schedule-search]")?.value || "").trim().toLowerCase();
+  document.querySelectorAll("[data-job-card]").forEach((card) => {
+    const text = `${card.textContent} ${card.dataset.keywords || ""}`.toLowerCase();
+    card.hidden = Boolean(query && !text.includes(query));
+  });
+}
+
+function syncScheduleToolbarSlot(tab) {
+  document.querySelectorAll(".schedule-toolbar-slot").forEach((slot) => {
+    slot.classList.toggle("active", slot.classList.contains(`schedule-toolbar-slot--${tab}`));
+  });
+}
+
+document.querySelectorAll("[data-schedule-tab]").forEach((button) => {
+  button.addEventListener("click", () => {
+    closeAllScheduleDropdowns();
+    const tab = button.dataset.scheduleTab;
+    document.querySelectorAll("[data-schedule-tab]").forEach((item) => item.classList.toggle("active", item.dataset.scheduleTab === tab));
+    document.querySelectorAll("[data-schedule-panel]").forEach((panel) => panel.classList.toggle("active", panel.dataset.schedulePanel === tab));
+    syncScheduleToolbarSlot(tab);
+  });
+});
+
+function closeAllScheduleDropdowns() {
+  document.querySelectorAll("[data-schedule-dropdown].open").forEach((root) => {
+    root.classList.remove("open");
+    root.querySelector(".schedule-dropdown-trigger")?.setAttribute("aria-expanded", "false");
+    root.querySelector(".schedule-dropdown-menu")?.setAttribute("hidden", "");
+  });
+}
+
+document.querySelectorAll("[data-schedule-dropdown]").forEach((root) => {
+  const trigger = root.querySelector(".schedule-dropdown-trigger");
+  const menu = root.querySelector(".schedule-dropdown-menu");
+  if (!trigger || !menu) return;
+
+  trigger.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const opening = !root.classList.contains("open");
+    closeAllScheduleDropdowns();
+    if (opening) {
+      root.classList.add("open");
+      trigger.setAttribute("aria-expanded", "true");
+      menu.removeAttribute("hidden");
+    }
+  });
+
+  menu.querySelectorAll('[role="option"]').forEach((option) => {
+    option.addEventListener("click", (event) => {
+      event.stopPropagation();
+      menu.querySelectorAll('[role="option"]').forEach((item) => item.classList.remove("active"));
+      option.classList.add("active");
+      const valueEl = root.querySelector(".schedule-dropdown-value");
+      const text = option.querySelector("span")?.textContent?.trim() || "";
+      if (valueEl) valueEl.textContent = text;
+      root.classList.remove("open");
+      trigger.setAttribute("aria-expanded", "false");
+      menu.setAttribute("hidden", "");
+    });
+  });
+});
+
+document.addEventListener("click", () => {
+  closeAllScheduleDropdowns();
+  document.querySelectorAll(".job-card-more-wrap.open").forEach((wrap) => wrap.classList.remove("open"));
+});
+
+document.querySelectorAll("[data-history-range]").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-history-range]").forEach((item) => item.classList.remove("active"));
+    button.classList.add("active");
+  });
+});
+
+document.querySelector("[data-schedule-search]")?.addEventListener("input", filterJobs);
+
+function syncJobCardEnableToggle(card) {
+  const toggle = card.querySelector("[data-job-enable]");
+  if (!toggle) return;
+  const on = card.dataset.status !== "paused";
+  toggle.setAttribute("aria-checked", on ? "true" : "false");
+}
+
+function setJobCardPaused(card, paused) {
+  const status = card.querySelector(".job-status");
+  if (!status) return;
+  card.dataset.status = paused ? "paused" : "running";
+  card.classList.toggle("muted", paused);
+  status.textContent = paused ? "已暂停" : "运行中";
+  status.className = paused ? "job-status paused" : "job-status running";
+  syncJobCardEnableToggle(card);
+  filterJobs();
+}
+
+function bindJobCardActions(card) {
+  syncJobCardEnableToggle(card);
+
+  card.querySelector("[data-job-enable]")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    const toggle = event.currentTarget;
+    const turnOn = toggle.getAttribute("aria-checked") !== "true";
+    setJobCardPaused(card, !turnOn);
+  });
+
+  const moreWrap = card.querySelector(".job-card-more-wrap");
+  const moreBtn = card.querySelector(".job-card-more");
+  moreBtn?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    moreWrap?.classList.toggle("open");
+  });
+
+  card.querySelectorAll("[data-run-job]").forEach((button) => {
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const label = button.querySelector(".job-card-menu-label");
+      if (label) label.textContent = "已触发";
+      window.setTimeout(() => {
+        if (label) label.textContent = "立即运行";
+      }, 900);
+      moreWrap?.classList.remove("open");
+    });
+  });
+
+  card.querySelectorAll("[data-edit-job]").forEach((button) => {
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      moreWrap?.classList.remove("open");
+      openJobModal();
+    });
+  });
+
+  card.querySelector("[data-remove-job]")?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    card.remove();
+    filterJobs();
+  });
+}
+
+document.querySelectorAll("[data-job-card]").forEach(bindJobCardActions);
+
+const jobModal = document.querySelector(".job-modal-layer");
+
+function openJobModal() {
+  jobModal?.classList.add("open");
+  jobModal?.setAttribute("aria-hidden", "false");
+}
+
+function closeJobModal() {
+  jobModal?.classList.remove("open");
+  jobModal?.setAttribute("aria-hidden", "true");
+}
+
+document.querySelectorAll("[data-open-job-modal]").forEach((button) => {
+  button.addEventListener("click", openJobModal);
+});
+
+document.querySelectorAll("[data-close-job-modal]").forEach((button) => {
+  button.addEventListener("click", closeJobModal);
+});
+
+document.querySelectorAll("[data-new-job-plan]").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-new-job-plan]").forEach((item) => item.classList.remove("active"));
+    button.classList.add("active");
+  });
+});
+
+document.querySelector("[data-add-job]")?.addEventListener("click", () => {
+  const nameInput = document.querySelector("[data-new-job-name]");
+  const promptInput = document.querySelector("[data-new-job-prompt]");
+  const name = nameInput?.value.trim() || "新的任务";
+  const desc = promptInput?.value.trim() || "按计划自动执行的自定义任务。";
+  const grid = document.querySelector("[data-job-grid]");
+  const card = document.createElement("article");
+  card.className = "job-card";
+  card.dataset.jobCard = "";
+  card.dataset.status = "running";
+  card.dataset.keywords = `${name} ${desc}`;
+  card.innerHTML = `
+    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="启用任务" data-job-enable><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+    <div class="job-card-head">
+      <h2 class="job-card-title">${name}</h2>
+      <span class="job-status running">运行中</span>
+    </div>
+    <p>${desc}</p>
+    <div class="job-meta">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons.clock}</svg>${document.querySelector("[data-new-job-time]")?.value || "09:00"} · 每天</span>
+      <span>下次：明天</span>
+    </div>
+    <div class="job-card-more-wrap">
+      <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons.ellipsis}</svg>
+      </button>
+      <div class="job-card-menu" role="menu">
+        <button type="button" class="job-card-menu-item" role="menuitem" data-run-job>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons.play}</svg>
+          <span class="job-card-menu-label">立即运行</span>
+        </button>
+        <button type="button" class="job-card-menu-item" role="menuitem" data-edit-job>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons.pencil}</svg>
+          <span class="job-card-menu-label">编辑任务</span>
+        </button>
+        <div class="job-card-menu-sep" role="separator"></div>
+        <button type="button" class="job-card-menu-item danger" role="menuitem" data-remove-job>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons.trash}</svg>
+          <span class="job-card-menu-label">移除</span>
+        </button>
+      </div>
+    </div>
+  `;
+  grid?.prepend(card);
+  bindJobCardActions(card);
+  nameInput.value = "";
+  promptInput.value = "";
+  closeJobModal();
+  filterJobs();
+});
+
+document.querySelector(".composer").addEventListener("submit", (event) => {
+  event.preventDefault();
+  setView("chat");
+});
+
+function setBindPanel(panel) {
+  document.querySelectorAll("[data-bind-tab]").forEach((tab) => {
+    tab.classList.toggle("active", tab.dataset.bindTab === panel);
+  });
+  document.querySelectorAll("[data-bind-panel]").forEach((section) => {
+    section.classList.toggle("active", section.dataset.bindPanel === panel);
+  });
+}
+
+function openModal(channel, panel) {
+  activeChannel = channel;
+  const copy = channelCopy[channel] || channelCopy.feishu;
+  modalLogo.textContent = copy.logo;
+  modalLogo.className = `modal-logo ${channel}-logo`;
+  modalTitle.textContent = `${copy.name}设置`;
+  modalDesc.textContent = copy.desc;
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+  setBindPanel(panel || copy.mode);
+}
+
+function closeModal() {
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+}
+
+function updateChannelSummary() {
+  if (!channelSummary) return;
+  const total = document.querySelectorAll("[data-card]").length;
+  const connected = document.querySelectorAll("[data-card].connected").length;
+  channelSummary.textContent = `共 ${total} 个通道，${connected} 个已连接，2 个推荐优先接入`;
+}
+
+document.querySelectorAll("[data-open-modal]").forEach((button) => {
+  button.addEventListener("click", () => openModal(button.dataset.openModal));
+});
+
+document.querySelectorAll("[data-disconnect]").forEach((button) => {
+  button.addEventListener("click", () => openModal(button.dataset.disconnect, "disconnect"));
+});
+
+document.querySelectorAll("[data-close-modal]").forEach((button) => {
+  button.addEventListener("click", closeModal);
+});
+
+document.querySelectorAll("[data-bind-tab]").forEach((button) => {
+  button.addEventListener("click", () => setBindPanel(button.dataset.bindTab));
+});
+
+document.querySelector("[data-confirm-bind]").addEventListener("click", () => {
+  const card = document.querySelector(`[data-card="${activeChannel}"]`);
+  if (card) {
+    card.classList.add("connected");
+    card.classList.remove("disabled", "muted");
+    const badge = card.querySelector(".badge");
+    if (badge) {
+      badge.className = "badge good";
+      badge.innerHTML = "<i></i>已连接";
+    }
+    const action = card.querySelector(".pill-btn");
+    if (action) {
+      action.textContent = "管理";
+      action.className = "pill-btn secondary";
+    }
+  }
+  updateChannelSummary();
+  closeModal();
+});
+
+document.querySelector("[data-confirm-disconnect]").addEventListener("click", () => {
+  const card = document.querySelector(`[data-card="${activeChannel}"]`);
+  if (card) {
+    card.classList.remove("connected");
+    card.classList.add("disabled");
+    const badge = card.querySelector(".badge");
+    if (badge) {
+      badge.className = "badge off";
+      badge.innerHTML = "<i></i>断开";
+    }
+  }
+  updateChannelSummary();
+  closeModal();
+});
+
+document.querySelector("[data-regenerate]").addEventListener("click", (event) => {
+  event.currentTarget.textContent = "已重新生成";
+  window.setTimeout(() => {
+    event.currentTarget.textContent = "重新生成";
+  }, 1000);
+});
+
+function renderIcon(node, name) {
+  node.innerHTML = `<i data-icon="${name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || ""}</svg></i>`;
+}
+
+function setThemeMode(mode) {
+  const dark = mode === "dark";
+  document.body.classList.toggle("dark-mode", dark);
+  document.body.classList.remove("dark-theme-preview");
+  if (quickThemeButton) {
+    renderIcon(quickThemeButton, dark ? "sun" : "moon");
+    quickThemeButton.setAttribute("aria-label", dark ? "浅色模式" : "夜间模式");
+    quickThemeButton.setAttribute("title", dark ? "浅色模式" : "夜间模式");
+  }
+  document.querySelectorAll("[data-theme-choice]").forEach((item) => {
+    const target = dark ? "dark" : "light";
+    item.classList.toggle("active", item.dataset.themeChoice === target);
+  });
+}
+
+function openSettings() {
+  settingsLayer.classList.add("open");
+  settingsLayer.setAttribute("aria-hidden", "false");
+  updateMemoryCounts();
+}
+
+function closeSettings() {
+  settingsLayer.classList.remove("open");
+  settingsLayer.setAttribute("aria-hidden", "true");
+}
+
+document.querySelector("[data-open-settings]").addEventListener("click", openSettings);
+
+document.querySelectorAll("[data-close-settings]").forEach((button) => {
+  button.addEventListener("click", closeSettings);
+});
+
+document.querySelectorAll("[data-settings-tab]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const tab = button.dataset.settingsTab;
+    document.querySelectorAll("[data-settings-tab]").forEach((item) => {
+      item.classList.toggle("active", item.dataset.settingsTab === tab);
+    });
+    document.querySelectorAll("[data-settings-panel]").forEach((panel) => {
+      panel.classList.toggle("active", panel.dataset.settingsPanel === tab);
+    });
+  });
+});
+
+document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+  button.addEventListener("click", () => {
+    setThemeMode(button.dataset.themeChoice === "dark" ? "dark" : "light");
+  });
+});
+
+quickThemeButton?.addEventListener("click", () => {
+  setThemeMode(document.body.classList.contains("dark-mode") ? "light" : "dark");
+});
+
+document.querySelectorAll(".style-chip").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".style-chip").forEach((item) => item.classList.remove("active"));
+    button.classList.add("active");
+  });
+});
+
+document.querySelectorAll(".switch").forEach((button) => {
+  button.addEventListener("click", () => button.classList.toggle("on"));
+});
+
+document.querySelector("[data-edit-phone]").addEventListener("click", (event) => {
+  const phoneInput = document.querySelector("[data-phone-input]");
+  const editing = phoneInput.disabled;
+  phoneInput.disabled = !editing;
+  event.currentTarget.textContent = editing ? "保存手机号" : "变更手机号";
+  if (editing) {
+    if (phoneInput.value === "未填写") phoneInput.value = "";
+    phoneInput.focus();
+  }
+});
+
+document.querySelector("[data-avatar-input]").addEventListener("change", (event) => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const imageUrl = URL.createObjectURL(file);
+  profileAvatar.innerHTML = `<img src="${imageUrl}" alt="用户头像" />`;
+});
+
+function updateMemoryCounts() {
+  const userMemory = document.querySelector("[data-memory-user]");
+  const agentMemory = document.querySelector("[data-memory-agent]");
+  const userCount = document.querySelector('[data-memory-count="user"]');
+  const agentCount = document.querySelector('[data-memory-count="agent"]');
+  if (userMemory && userCount) userCount.textContent = `${userMemory.value.length} / 1375`;
+  if (agentMemory && agentCount) agentCount.textContent = `${agentMemory.value.length} / 2200`;
+}
+
+document.querySelectorAll("[data-memory-user], [data-memory-agent]").forEach((textarea) => {
+  textarea.addEventListener("input", updateMemoryCounts);
+});
+
+document.querySelector("[data-save-memory]").addEventListener("click", (event) => {
+  event.currentTarget.textContent = "已保存";
+  updateMemoryCounts();
+  window.setTimeout(() => {
+    event.currentTarget.textContent = "保存记忆";
+  }, 1000);
+});
+
+updateMemoryCounts();
+
+(function renderUsageChart() {
+  const container = document.querySelector(".usage-chart-bars");
+  if (!container) return;
+  const data = [
+    0,0,0,0,0,0,0,0,0,0,
+    0,0,0,0,0,0,0,0,0,0,
+    0,0,0,12,18,22,15,20,42,28
+  ];
+  const max = Math.max(...data, 1);
+  container.innerHTML = data.map((v) => {
+    const h = Math.max(2, (v / max) * 100);
+    const cls = v > 0 ? "usage-chart-bar active" : "usage-chart-bar";
+    return `<div class="${cls}" style="height:${h}%"></div>`;
+  }).join("");
+})();
+
+document.querySelectorAll("[data-file-tab]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const tabName = button.dataset.fileTab;
+    document.querySelectorAll("[data-file-tab]").forEach((item) => {
+      item.classList.toggle("active", item.dataset.fileTab === tabName);
+    });
+    document.querySelectorAll("[data-file-panel]").forEach((panel) => {
+      panel.classList.toggle("active", panel.dataset.filePanel === tabName);
+    });
+  });
+});
+
+function fileTypeMeta(filename) {
+  const lower = filename.toLowerCase();
+  if (lower.endsWith(".pdf")) return { label: "PDF", iconClass: "pdf-icon", type: "pdf文件" };
+  if (lower.endsWith(".xlsx") || lower.endsWith(".xls") || lower.endsWith(".csv")) {
+    return { label: "XLS", iconClass: "sheet-icon", type: "Excel 表格" };
+  }
+  if (lower.endsWith(".png")) return { label: "PNG", iconClass: "image-icon", type: "图片" };
+  if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return { label: "JPG", iconClass: "image-icon", type: "图片" };
+  if (lower.endsWith(".webp") || lower.endsWith(".gif")) return { label: "IMG", iconClass: "image-icon", type: "图片" };
+  if (lower.endsWith(".docx") || lower.endsWith(".doc")) return { label: "DOC", iconClass: "doc-icon", type: "Word 文档" };
+  if (lower.endsWith(".md") || lower.endsWith(".txt")) return { label: "TXT", iconClass: "doc-icon", type: "文本" };
+  if (lower.endsWith(".zip") || lower.endsWith(".rar")) return { label: "ZIP", iconClass: "doc-icon", type: "压缩包" };
+  return { label: "DOC", iconClass: "doc-icon", type: "文档" };
+}
+
+function formatDriveTime(d = new Date()) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function driveDatetimeAttr(d = new Date()) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function escapeDriveHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+let driveNodeSeq = 1;
+function driveNewId() {
+  return `drv-${driveNodeSeq++}`;
+}
+
+function makeDriveFolder(name, modified, children = []) {
+  return { id: driveNewId(), kind: "folder", name, modified: modified || new Date(), children };
+}
+
+function makeDriveFile(name, size, modified) {
+  return { id: driveNewId(), kind: "file", name, size: size || "—", modified: modified || new Date() };
+}
+
+function buildDriveRoot() {
+  driveNodeSeq = 1;
+  const root = { id: driveNewId(), kind: "folder", name: "全部文件", modified: new Date(), children: [] };
+  root.children = [
+    makeDriveFolder("111", new Date("2026-05-01T15:30:00"), [
+      makeDriveFolder("二级目录", new Date("2026-05-01T14:10:00"), [
+        makeDriveFolder("内部文档", new Date("2026-04-29T11:00:00"), [
+          makeDriveFile("README.md", "3 KB", new Date("2026-04-29T11:00:00")),
+          makeDriveFile("接口约定.pdf", "640 KB", new Date("2026-04-28T09:20:00")),
+        ]),
+        makeDriveFile("访客登记表.xlsx", "42 KB", new Date("2026-05-01T08:00:00")),
+      ]),
+      makeDriveFile("说明便签.txt", "1 KB", new Date("2026-04-27T16:45:00")),
+    ]),
+    makeDriveFolder("项目资料", new Date("2026-05-01T10:24:00"), [
+      makeDriveFolder("需求文档", new Date("2026-05-01T09:30:00"), [
+        makeDriveFile("PRD_v1.docx", "480 KB", new Date("2026-05-01T09:00:00")),
+        makeDriveFile("竞品调研.pdf", "1.1 MB", new Date("2026-04-30T17:10:00")),
+      ]),
+      makeDriveFolder("设计资源", new Date("2026-04-30T13:00:00"), [
+        makeDriveFile("首页线框.pdf", "890 KB", new Date("2026-04-30T12:40:00")),
+        makeDriveFile("切图资源.zip", "24 MB", new Date("2026-04-29T18:00:00")),
+      ]),
+      makeDriveFile("甘特图.xlsx", "220 KB", new Date("2026-04-30T10:15:00")),
+    ]),
+    makeDriveFolder("会议纪要", new Date("2026-04-30T18:30:00"), [
+      makeDriveFile("Q1复盘周会.docx", "310 KB", new Date("2026-04-30T18:30:00")),
+      makeDriveFolder("2026-四月", new Date("2026-04-30T12:00:00"), [
+        makeDriveFile("OKR同步纪要.docx", "128 KB", new Date("2026-04-30T12:00:00")),
+      ]),
+    ]),
+    makeDriveFile("每日任务模板.docx", "320 KB", new Date("2026-05-01T09:15:00")),
+    makeDriveFile("飞书日程导出.xlsx", "86 KB", new Date("2026-05-01T12:30:00")),
+    makeDriveFile("工作区截图.png", "1.8 MB", new Date("2026-04-30T16:20:00")),
+    makeDriveFile("渠道接入说明.pdf", "2.4 MB", new Date("2026-04-28T11:00:00")),
+  ];
+  return root;
+}
+
+const driveRoot = buildDriveRoot();
+let drivePathStack = [driveRoot];
+
+function getDriveCurrentFolder() {
+  return drivePathStack[drivePathStack.length - 1];
+}
+
+function countDriveFileDescendants(node) {
+  if (!node.children?.length) return 0;
+  let n = 0;
+  for (const c of node.children) {
+    if (c.kind === "file") n += 1;
+    else n += countDriveFileDescendants(c);
+  }
+  return n;
+}
+
+function driveNodeTime(node) {
+  const d = node.modified instanceof Date ? node.modified : new Date(node.modified);
+  return { timeStr: formatDriveTime(d), timeAttr: driveDatetimeAttr(d) };
+}
+
+function updateDriveCount() {
+  const grid = document.querySelector("[data-drive-grid]");
+  const status = document.querySelector("[data-drive-count]");
+  if (!grid || !status) return;
+  const n = grid.querySelectorAll(".drive-card").length;
+  status.textContent = `已全部加载，共 ${n} 个`;
+}
+
+function renderDriveBreadcrumb() {
+  const nav = document.querySelector("[data-file-breadcrumb]");
+  if (!nav) return;
+  const parts = [];
+  drivePathStack.forEach((node, i) => {
+    const label = escapeDriveHtml(node.name);
+    const isLast = i === drivePathStack.length - 1;
+    if (isLast) {
+      parts.push(`<span class="file-crumb file-crumb-current" aria-current="page">${label}</span>`);
+    } else {
+      parts.push(
+        `<button type="button" class="file-crumb file-crumb-btn" data-drive-crumb-depth="${i}" aria-label="返回 ${label}">${label}</button>`
+      );
+      parts.push('<span class="file-crumb-sep" aria-hidden="true">›</span>');
+    }
+  });
+  nav.innerHTML = `<div class="file-breadcrumb-inner">${parts.join("")}</div>`;
+}
+
+function renderDriveCardsFromTree() {
+  const grid = document.querySelector("[data-drive-grid]");
+  if (!grid) return;
+  grid.querySelectorAll(".drive-card").forEach((el) => el.remove());
+  const head = grid.querySelector(".drive-table-head");
+  const parent = getDriveCurrentFolder();
+  const children = parent.children || [];
+  const folderSvg = icons.folder
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons.folder}</svg>`
+    : "";
+  const ellipsisSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons.ellipsis}</svg>`;
+
+  let insertAfter = head;
+  for (const node of children) {
+    const card = document.createElement("article");
+    card.dataset.driveNodeId = node.id;
+    card.dataset.fileName = node.name;
+    const { timeStr, timeAttr } = driveNodeTime(node);
+
+    if (node.kind === "folder") {
+      card.className = "drive-card folder-card";
+      const fc = countDriveFileDescendants(node);
+      card.innerHTML = `
+    <div class="drive-icon folder-icon">${folderSvg}</div>
+    <div class="drive-title-wrap">
+      <h3>${escapeDriveHtml(node.name)}</h3>
+      <p class="drive-sub">${fc} 个文件 · ${timeStr}</p>
+    </div>
+    <span class="drive-col drive-col-size">—</span>
+    <span class="drive-col drive-col-type">文件夹</span>
+    <time class="drive-col drive-col-time" datetime="${timeAttr}">${timeStr}</time>
+    <button type="button" class="drive-more-btn" aria-label="更多" aria-haspopup="true" aria-expanded="false">${ellipsisSvg}</button>
+    `;
+    } else {
+      const meta = fileTypeMeta(node.name);
+      const sizeDisplay = node.size || "—";
+      card.className = "drive-card";
+      card.innerHTML = `
+    <div class="drive-icon ${meta.iconClass}">${meta.label}</div>
+    <div class="drive-title-wrap">
+      <h3>${escapeDriveHtml(node.name)}</h3>
+      <p class="drive-sub">${escapeDriveHtml(sizeDisplay)} · ${timeStr}</p>
+    </div>
+    <span class="drive-col drive-col-size">${escapeDriveHtml(sizeDisplay)}</span>
+    <span class="drive-col drive-col-type">${escapeDriveHtml(meta.type)}</span>
+    <time class="drive-col drive-col-time" datetime="${timeAttr}">${timeStr}</time>
+    <button type="button" class="drive-more-btn" aria-label="更多" aria-haspopup="true" aria-expanded="false">${ellipsisSvg}</button>
+    `;
+    }
+    if (insertAfter) insertAfter.insertAdjacentElement("afterend", card);
+    else grid.append(card);
+    insertAfter = card;
+  }
+}
+
+function renderDriveFull() {
+  renderDriveBreadcrumb();
+  renderDriveCardsFromTree();
+  updateDriveCount();
+  applyFileSearchFilter();
+}
+
+document.querySelector("[data-file-breadcrumb]")?.addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-drive-crumb-depth]");
+  if (!btn) return;
+  const depth = Number(btn.dataset.driveCrumbDepth);
+  if (Number.isNaN(depth) || depth < 0 || depth >= drivePathStack.length - 1) return;
+  drivePathStack = drivePathStack.slice(0, depth + 1);
+  const search = document.querySelector("[data-file-search]");
+  if (search) search.value = "";
+  renderDriveFull();
+});
+
+document.querySelector("[data-drive-grid]")?.addEventListener("click", (event) => {
+  if (event.target.closest(".drive-more-btn")) return;
+  const card = event.target.closest(".drive-card.folder-card");
+  const grid = document.querySelector("[data-drive-grid]");
+  if (!card || !grid?.contains(card)) return;
+  const id = card.dataset.driveNodeId;
+  const folder = getDriveCurrentFolder().children?.find((c) => c.id === id && c.kind === "folder");
+  if (!folder) return;
+  drivePathStack.push(folder);
+  const search = document.querySelector("[data-file-search]");
+  if (search) search.value = "";
+  renderDriveFull();
+});
+
+function addDriveCard({ name, folder = false, size = "" }) {
+  const parent = getDriveCurrentFolder();
+  if (!parent.children) parent.children = [];
+  if (folder) {
+    parent.children.push(makeDriveFolder(name, new Date(), []));
+  } else {
+    parent.children.push(makeDriveFile(name, size || "—", new Date()));
+  }
+  renderDriveFull();
+}
+
+const folderModal = document.querySelector(".folder-modal-layer");
+const folderNameInput = document.querySelector("[data-new-folder-name]");
+
+function openFolderModal() {
+  if (!folderModal) return;
+  if (folderNameInput) folderNameInput.value = "";
+  folderModal.classList.add("open");
+  folderModal.setAttribute("aria-hidden", "false");
+  window.requestAnimationFrame(() => {
+    folderNameInput?.focus();
+  });
+}
+
+function closeFolderModal() {
+  if (!folderModal) return;
+  folderModal.classList.remove("open");
+  folderModal.setAttribute("aria-hidden", "true");
+}
+
+document.querySelector("[data-create-folder]").addEventListener("click", () => {
+  openFolderModal();
+});
+
+document.querySelectorAll("[data-close-folder-modal]").forEach((button) => {
+  button.addEventListener("click", closeFolderModal);
+});
+
+document.querySelector("[data-confirm-new-folder]")?.addEventListener("click", () => {
+  const raw = folderNameInput?.value.trim() || "";
+  if (!raw) {
+    showDriveToast("请输入文件夹名");
+    folderNameInput?.focus();
+    return;
+  }
+  addDriveCard({ name: raw, folder: true, fileCount: 0 });
+  closeFolderModal();
+});
+
+folderNameInput?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    document.querySelector("[data-confirm-new-folder]")?.click();
+  }
+});
+
+document.querySelector("[data-upload-input]").addEventListener("change", (event) => {
+  Array.from(event.target.files || []).forEach((file) => {
+    const sizeKb = Math.max(1, Math.round(file.size / 1024));
+    const mb = file.size / (1024 * 1024);
+    const sizeLabel = mb >= 1 ? `${mb.toFixed(1)} MB` : `${sizeKb} KB`;
+    addDriveCard({ name: file.name, size: sizeLabel });
+  });
+  event.target.value = "";
+});
+
+function applyFileSearchFilter() {
+  const search = document.querySelector("[data-file-search]");
+  const query = (search?.value || "").trim().toLowerCase();
+  document.querySelectorAll("[data-file-name]").forEach((card) => {
+    card.style.display = card.dataset.fileName.toLowerCase().includes(query) ? "" : "none";
+  });
+}
+
+document.querySelector("[data-file-search]").addEventListener("input", applyFileSearchFilter);
+
+document.querySelectorAll("[data-view-style]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const style = button.dataset.viewStyle;
+    document.querySelectorAll("[data-view-style]").forEach((item) => {
+      item.classList.toggle("active", item.dataset.viewStyle === style);
+    });
+    document.querySelector("[data-drive-grid]").classList.toggle("list-mode", style === "list");
+  });
+});
+
+document.querySelector("[data-file-refresh]")?.addEventListener("click", (event) => {
+  const search = document.querySelector("[data-file-search]");
+  if (search) search.value = "";
+  renderDriveFull();
+  const svg = event.currentTarget.querySelector("svg");
+  if (!svg) return;
+  svg.classList.remove("file-refresh-spin");
+  void svg.offsetWidth;
+  svg.classList.add("file-refresh-spin");
+  window.setTimeout(() => svg.classList.remove("file-refresh-spin"), 600);
+});
+
+const driveMoreMenu = document.querySelector("[data-drive-more-menu]");
+const driveToast = document.querySelector("[data-drive-toast]");
+let driveMenuCard = null;
+let driveMenuBtn = null;
+
+function showDriveToast(message) {
+  if (!driveToast || !message) return;
+  driveToast.textContent = message;
+  driveToast.classList.add("visible");
+  window.clearTimeout(driveToast._hide);
+  driveToast._hide = window.setTimeout(() => driveToast.classList.remove("visible"), 2400);
+}
+
+function closeDriveMoreMenu() {
+  if (!driveMoreMenu) return;
+  driveMoreMenu.hidden = true;
+  driveMoreMenu.setAttribute("aria-hidden", "true");
+  if (driveMenuBtn) {
+    driveMenuBtn.setAttribute("aria-expanded", "false");
+    driveMenuBtn = null;
+  }
+  driveMenuCard = null;
+}
+
+function positionDriveMoreMenu(anchorBtn) {
+  if (!driveMoreMenu) return;
+  driveMoreMenu.hidden = false;
+  driveMoreMenu.setAttribute("aria-hidden", "false");
+  const rect = anchorBtn.getBoundingClientRect();
+  const pad = 8;
+  const mw = driveMoreMenu.offsetWidth;
+  const mh = driveMoreMenu.offsetHeight;
+  let left = rect.right - mw;
+  left = Math.min(Math.max(pad, left), window.innerWidth - mw - pad);
+  let top = rect.bottom + 4;
+  if (top + mh > window.innerHeight - pad) {
+    top = Math.max(pad, rect.top - mh - 4);
+  }
+  driveMoreMenu.style.left = `${left}px`;
+  driveMoreMenu.style.top = `${top}px`;
+}
+
+function openDriveMoreMenu(anchorBtn, card) {
+  const grid = document.querySelector("[data-drive-grid]");
+  if (!driveMoreMenu || !grid?.contains(anchorBtn) || !card) return;
+  if (driveMenuBtn === anchorBtn && !driveMoreMenu.hidden) {
+    closeDriveMoreMenu();
+    return;
+  }
+  closeDriveMoreMenu();
+  driveMenuBtn = anchorBtn;
+  driveMenuCard = card;
+  anchorBtn.setAttribute("aria-expanded", "true");
+  const isFolder = card.classList.contains("folder-card");
+  const dl = driveMoreMenu.querySelector("[data-drive-download-item]");
+  if (dl) dl.hidden = isFolder;
+  positionDriveMoreMenu(anchorBtn);
+}
+
+function copyTextToClipboard(text) {
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text).then(
+      () => showDriveToast("路径已复制"),
+      () => fallbackCopyText(text)
+    );
+    return;
+  }
+  fallbackCopyText(text);
+}
+
+function fallbackCopyText(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showDriveToast("路径已复制");
+  } catch {
+    showDriveToast("复制失败，请手动复制");
+  }
+  document.body.removeChild(ta);
+}
+
+driveMoreMenu?.addEventListener("click", (event) => {
+  const item = event.target.closest("[data-drive-action]");
+  if (!item || !driveMenuCard) return;
+  event.stopPropagation();
+  const card = driveMenuCard;
+  const name = (card.dataset.fileName || card.querySelector("h3")?.textContent || "").trim();
+  const action = item.dataset.driveAction;
+
+  if (action === "rename") {
+    const id = card.dataset.driveNodeId;
+    const list = getDriveCurrentFolder().children || [];
+    const node = list.find((x) => x.id === id);
+    const next = window.prompt("新的名称", name);
+    if (next && next.trim() && next.trim() !== name) {
+      const label = next.trim();
+      if (node) node.name = label;
+      renderDriveFull();
+      showDriveToast("已重命名");
+    }
+  } else if (action === "move") {
+    const dest = window.prompt("移动到文件夹", "");
+    if (dest != null && dest.trim()) {
+      showDriveToast(`「${name}」将移动到「${dest.trim()}」`);
+    }
+  } else if (action === "download" && !card.classList.contains("folder-card")) {
+    const blob = new Blob([`演示文件：${name}\n实际接入后将下载云端内容。`], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = name.includes(".") ? name : `${name}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showDriveToast("已开始下载");
+  } else if (action === "copy-path") {
+    const segments = [...drivePathStack.map((n) => n.name), name];
+    copyTextToClipboard(segments.join("/"));
+  } else if (action === "delete") {
+    if (window.confirm(`确定删除「${name}」？`)) {
+      const id = card.dataset.driveNodeId;
+      const list = getDriveCurrentFolder().children || [];
+      const i = list.findIndex((x) => x.id === id);
+      if (i >= 0) list.splice(i, 1);
+      renderDriveFull();
+      showDriveToast("已删除");
+    }
+  }
+  closeDriveMoreMenu();
+});
+
+document.addEventListener("click", (event) => {
+  if (driveMoreMenu && !driveMoreMenu.hidden && driveMoreMenu.contains(event.target)) return;
+  const btn = event.target.closest(".drive-more-btn");
+  const grid = document.querySelector("[data-drive-grid]");
+  if (btn && grid?.contains(btn)) {
+    event.preventDefault();
+    openDriveMoreMenu(btn, btn.closest(".drive-card"));
+    return;
+  }
+  closeDriveMoreMenu();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    if (workspace?.classList.contains("session-files-open")) {
+      setSessionFilesOpen(false);
+      return;
+    }
+    if (folderModal?.classList.contains("open")) {
+      closeFolderModal();
+      return;
+    }
+    closeDriveMoreMenu();
+  }
+});
+
+window.addEventListener(
+  "resize",
+  () => {
+    closeDriveMoreMenu();
+  },
+  { passive: true }
+);
+
+document.addEventListener(
+  "scroll",
+  () => {
+    closeDriveMoreMenu();
+  },
+  true
+);
+
+renderDriveFull();
+
+document.querySelector("[data-file-toggle]")?.addEventListener("click", (event) => {
+  event.stopPropagation();
+  toggleSessionFilesPanel();
+});
+
+document.querySelector("[data-session-files-backdrop]")?.addEventListener("click", () => {
+  setSessionFilesOpen(false);
+});
+
+document.querySelector("[data-session-files-close]")?.addEventListener("click", () => {
+  setSessionFilesOpen(false);
+});
+
+document.querySelector("[data-session-files-list]")?.addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-session-file-open]");
+  const row = event.target.closest("[data-session-file-row]");
+  if (!btn || !row) return;
+  const name = row.dataset.fileName || "";
+  showDriveToast(`演示：打开「${name}」`);
+});
+
+document.querySelector("[data-connect-grid]")?.addEventListener("click", (event) => {
+  const grid = event.currentTarget;
+  const card = event.target.closest("[data-connect-card]");
+  if (!card || !grid.contains(card)) return;
+
+  const linkBtn = event.target.closest("[data-connect-link]");
+  if (linkBtn) {
+    card.classList.add("is-connected");
+    const toggle = card.querySelector("[data-connect-toggle]");
+    if (toggle) toggle.setAttribute("aria-checked", "true");
+    return;
+  }
+
+  const toggleBtn = event.target.closest("[data-connect-toggle]");
+  if (toggleBtn && card.contains(toggleBtn)) {
+    event.preventDefault();
+    const on = toggleBtn.getAttribute("aria-checked") === "true";
+    if (on) {
+      toggleBtn.setAttribute("aria-checked", "false");
+      card.classList.remove("is-connected");
+    } else {
+      toggleBtn.setAttribute("aria-checked", "true");
+      card.classList.add("is-connected");
+    }
+    return;
+  }
+
+  if (event.target.closest("[data-connect-more]")) {
+    event.preventDefault();
+  }
+});

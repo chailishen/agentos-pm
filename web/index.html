@@ -1,0 +1,1338 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgentForge Prototype</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="rail" aria-label="主导航">
+        <button class="avatar" aria-label="个人头像"><span>👩‍💻</span></button>
+        <nav class="rail-nav">
+          <button class="rail-item active" aria-label="聊天" title="聊天" data-mode="chat">
+            <i data-icon="message-circle"></i><span>聊天</span>
+          </button>
+          <button class="rail-item" aria-label="文件" title="文件" data-mode="files">
+            <i data-icon="folder"></i><span>文件</span>
+          </button>
+          <button class="rail-item" aria-label="频道" title="频道" data-mode="channel">
+            <i data-icon="blocks"></i><span>频道</span>
+          </button>
+          <button class="rail-item" aria-label="连接" title="连接" data-mode="connect">
+            <i data-icon="plug"></i><span>连接</span>
+          </button>
+          <button class="rail-item" aria-label="任务" title="任务" data-mode="schedule">
+            <i data-icon="clock"></i><span>任务</span>
+          </button>
+          <button class="rail-item" aria-label="技能" title="技能" data-mode="skills">
+            <i data-icon="puzzle"></i><span>技能</span>
+          </button>
+          <button class="rail-item" aria-label="专家" title="专家" data-mode="experts">
+            <i data-icon="users"></i><span>专家</span>
+          </button>
+        </nav>
+        <div class="rail-bottom">
+          <button class="rail-mini theme-toggle" aria-label="夜间模式" title="夜间模式" data-quick-theme><i data-icon="moon"></i></button>
+          <button class="rail-mini" aria-label="设置" title="设置" data-open-settings><i data-icon="settings"></i></button>
+        </div>
+      </aside>
+
+      <aside class="conversation-panel" aria-label="会话列表">
+        <div class="side-view active" data-side="chat">
+          <label class="search-box">
+            <i data-icon="search"></i>
+            <input type="search" placeholder="搜索" />
+          </label>
+          <button class="new-chat" data-view="empty"><i data-icon="plus"></i>新建聊天</button>
+          <div class="section-title">
+            <span>会话记录</span>
+            <i data-icon="chevron-down"></i>
+          </div>
+          <div class="chat-list">
+            <button class="chat-row selected" data-view="chat">
+              <span>请帮我查看飞书日程，...</span><time>12:30</time>
+            </button>
+            <button class="chat-row compact" data-view="empty">
+              <span>AI技能清单概览</span>
+              <i data-icon="ellipsis"></i>
+            </button>
+            <button class="chat-row plain" data-view="empty">
+              <span>你好</span><time>10:10</time>
+            </button>
+            <button class="chat-row plain" data-view="empty">
+              <span>目前可以切换的大模型</span><time>4月28日</time>
+            </button>
+          </div>
+        </div>
+
+        <div class="side-view channel-side" data-side="channel">
+          <div class="channel-side-head">
+            <span>Hermes Agent</span>
+            <strong>IM 频道</strong>
+          </div>
+          <div class="channel-mini-tabs">
+            <button>任务</button>
+            <button class="active">频道</button>
+          </div>
+          <p class="channel-side-empty">还没有产生任何频道任务或对话，连接 IM 频道后即可开始。</p>
+          <div class="channel-side-list">
+            <button class="channel-side-row active"><i data-icon="message-circle"></i>接入总览</button>
+            <button class="channel-side-row"><i data-icon="shield"></i>本地密钥</button>
+            <button class="channel-side-row"><i data-icon="activity"></i>消息日志</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div class="brandline">
+            <div class="mark small" aria-hidden="true">
+              <span class="star star-a"></span>
+              <span class="star star-b"></span>
+            </div>
+            <strong class="brand">Agent<span>Forge</span></strong>
+            <p class="thread-title">请帮我查看飞书日程，并整理一份日程表</p>
+          </div>
+          <div class="top-actions">
+            <span class="status-dot"></span>
+            <button class="code-toggle">{ }</button>
+            <button
+              type="button"
+              class="file-toggle"
+              aria-label="本会话产出文件"
+              aria-expanded="false"
+              aria-controls="session-files-drawer"
+              data-file-toggle
+              title="本会话产出文件"
+            >
+              <i data-icon="folder"></i>
+            </button>
+            <span class="tooltip">会话文件</span>
+          </div>
+        </header>
+
+        <section class="canvas empty-view" data-panel="empty">
+          <div class="hero">
+            <div class="hero-logo">
+              <div class="mark large" aria-hidden="true">
+                <span class="star star-a"></span>
+                <span class="star star-b"></span>
+              </div>
+              <div class="hero-brand">Agent<span>Forge</span></div>
+            </div>
+            <h1>你的专属数字助手</h1>
+            <p>代理聊天 · 实时工具 · 记忆 · 全面可观测性</p>
+            <div class="quick-actions">
+              <button><i data-icon="bar-chart"></i>分析工作区</button>
+              <button><i data-icon="sliders"></i>保存偏好设置</button>
+              <button><i data-icon="folder-plus"></i>创建文件</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="canvas chat-view active" data-panel="chat">
+          <div class="messages">
+            <div class="message user">
+              <div class="bubble user-bubble">请帮我查看飞书日程，并整理一份日程表</div>
+              <div class="mini-avatar">👩‍💻</div>
+            </div>
+            <div class="message assistant">
+              <div class="bot-badge"><i data-icon="bot"></i></div>
+              <div class="bubble assistant-bubble">
+                <p>没有找到已有的“每日任务”文档。你是想让我：</p>
+                <p><b>A.</b> 查看飞书上的某个“每日任务”文档 → 请提供文档链接或名称</p>
+                <p><b>B.</b> 为你创建一份每日任务管理文档 → 我可以现在生成一份模板</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="canvas channel-view" data-panel="channel">
+          <div class="channel-page">
+            <div class="channel-hero">
+              <div class="channel-illustration" aria-hidden="true">
+                <span class="ghost-bubble bubble-a"></span>
+                <span class="ghost-bubble bubble-b"></span>
+                <span class="avatar-orb bot-orb">H</span>
+                <span class="avatar-orb user-orb">A</span>
+              </div>
+              <h1>IM 频道</h1>
+              <p class="channel-subtitle">配置钉钉、飞书、微信、企业微信等入口，让用户在熟悉的 IM 内直接唤起 Agent、接收任务结果与审批提醒。</p>
+            </div>
+
+            <div class="channel-toolbar">
+              <div>
+                <h2>通道配置</h2>
+                <p data-channel-summary>共 5 个通道，1 个已连接，2 个推荐优先接入</p>
+              </div>
+            </div>
+
+            <div class="channel-grid">
+              <article class="channel-card connected" data-card="wechat">
+                <div class="channel-logo wechat-logo">微</div>
+                <div class="channel-card-main">
+                  <div class="channel-card-title">
+                    <h3>微信</h3>
+                    <span class="badge good"><i></i>已连接</span>
+                    <span class="badge recommend">推荐</span>
+                  </div>
+                  <p>扫码关联个人微信联系人，适合轻量会话、提醒和个人助手场景。</p>
+                  <div class="channel-meta">
+                    <span>Agent: 日程助理</span>
+                    <span>最近同步: 12:30</span>
+                  </div>
+                </div>
+                <div class="channel-actions">
+                  <button type="button" class="text-btn" data-open-modal="wechat">管理</button>
+                  <button type="button" class="danger-btn" data-disconnect="wechat">断开</button>
+                </div>
+              </article>
+
+              <article class="channel-card" data-card="dingtalk">
+                <div class="channel-logo ding-logo">钉</div>
+                <div class="channel-card-main">
+                  <div class="channel-card-title">
+                    <h3>钉钉</h3>
+                    <span class="badge"><i></i>未启用</span>
+                  </div>
+                  <p>通过钉钉机器人接收并回复群聊或私聊消息，适合团队任务流转。</p>
+                  <div class="channel-meta">
+                    <span>支持扫码绑定</span>
+                    <span>支持群机器人 Webhook</span>
+                  </div>
+                </div>
+                <button type="button" class="pill-btn" data-open-modal="dingtalk">配置</button>
+              </article>
+
+              <article class="channel-card" data-card="feishu">
+                <div class="channel-logo feishu-logo">飞</div>
+                <div class="channel-card-main">
+                  <div class="channel-card-title">
+                    <h3>飞书</h3>
+                    <span class="badge"><i></i>未启用</span>
+                    <span class="badge id">ID 绑定</span>
+                  </div>
+                  <p>使用自建应用的 App ID 与 Secret 接入，支持私聊、群聊和事件订阅。</p>
+                  <div class="channel-meta">
+                    <span>回调: /webhook/feishu</span>
+                    <span>待配置 Agent</span>
+                  </div>
+                </div>
+                <button type="button" class="pill-btn" data-open-modal="feishu">配置</button>
+              </article>
+
+              <article class="channel-card" data-card="wecom">
+                <div class="channel-logo wecom-logo">企</div>
+                <div class="channel-card-main">
+                  <div class="channel-card-title">
+                    <h3>企业微信</h3>
+                    <span class="badge"><i></i>未启用</span>
+                  </div>
+                  <p>面向企业群和内部应用机器人，适合知识库问答、工单和审批提醒。</p>
+                  <div class="channel-meta">
+                    <span>支持扫码绑定</span>
+                    <span>可配置可见范围</span>
+                  </div>
+                </div>
+                <button type="button" class="pill-btn" data-open-modal="wecom">配置</button>
+              </article>
+
+              <article class="channel-card muted" data-card="qq">
+                <div class="channel-logo qq-logo">Q</div>
+                <div class="channel-card-main">
+                  <div class="channel-card-title">
+                    <h3>QQ Bot</h3>
+                    <span class="badge"><i></i>未启用</span>
+                  </div>
+                  <p>适合社群问答与轻量通知。当前为预留通道，需管理员开启。</p>
+                  <div class="channel-meta">
+                    <span>Beta</span>
+                    <span>暂未配置 Agent</span>
+                  </div>
+                </div>
+                <button type="button" class="pill-btn secondary" data-open-modal="qq">查看</button>
+              </article>
+
+            </div>
+          </div>
+        </section>
+
+        <section class="canvas connect-view" data-panel="connect">
+          <div class="connect-page">
+            <header class="connect-header">
+              <h1>连接</h1>
+              <p class="connect-subtitle">连接常用的应用，让 Agent 帮你跨工具自动完成任务</p>
+            </header>
+
+            <div class="connect-apps-grid" data-connect-grid>
+              <article class="connect-app-card" data-connect-card>
+                <div class="connect-app-icon connect-app-icon--tencentdoc" aria-hidden="true">腾</div>
+                <div class="connect-app-main">
+                  <h3>腾讯文档</h3>
+                  <p>创建、编辑与检索在线文档与表格，便于 Agent 汇总材料与协作修订。</p>
+                </div>
+                <div class="connect-app-actions">
+                  <div class="connect-when-off">
+                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
+                  </div>
+                  <div class="connect-when-on">
+                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="connect-app-card" data-connect-card>
+                <div class="connect-app-icon connect-app-icon--email" aria-hidden="true">邮</div>
+                <div class="connect-app-main">
+                  <h3>个人邮箱</h3>
+                  <p>代收待发邮件、起草回复与提取日程相关信息，适合日常通信自动化。</p>
+                </div>
+                <div class="connect-app-actions">
+                  <div class="connect-when-off">
+                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
+                  </div>
+                  <div class="connect-when-on">
+                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="connect-app-card" data-connect-card>
+                <div class="connect-app-icon connect-app-icon--wps" aria-hidden="true">金</div>
+                <div class="connect-app-main">
+                  <h3>金山文档</h3>
+                  <p>协作表格、文字与演示，支持多人编辑与版本回溯，方便 Agent 对齐口径。</p>
+                </div>
+                <div class="connect-app-actions">
+                  <div class="connect-when-off">
+                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
+                  </div>
+                  <div class="connect-when-on">
+                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="connect-app-card" data-connect-card>
+                <div class="connect-app-icon connect-app-icon--survey" aria-hidden="true">问</div>
+                <div class="connect-app-main">
+                  <h3>腾讯问卷</h3>
+                  <p>收集表单反馈并自动汇总统计，适用于调研与客户满意度回收。</p>
+                </div>
+                <div class="connect-app-actions">
+                  <div class="connect-when-off">
+                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
+                  </div>
+                  <div class="connect-when-on">
+                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="connect-app-card" data-connect-card>
+                <div class="connect-app-icon connect-app-icon--baidu" aria-hidden="true">百</div>
+                <div class="connect-app-main">
+                  <h3>百度网盘</h3>
+                  <p>按路径检索与归档云端文件，支持摘要与批量整理任务产出。</p>
+                </div>
+                <div class="connect-app-actions">
+                  <div class="connect-when-off">
+                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
+                  </div>
+                  <div class="connect-when-on">
+                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="connect-app-card" data-connect-card>
+                <div class="connect-app-icon connect-app-icon--news" aria-hidden="true">讯</div>
+                <div class="connect-app-main">
+                  <h3>腾讯新闻</h3>
+                  <p>订阅热点与垂直资讯源，辅助简报、趋势摘要与行业监控。</p>
+                </div>
+                <div class="connect-app-actions">
+                  <div class="connect-when-off">
+                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
+                  </div>
+                  <div class="connect-when-on">
+                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="connect-app-card" data-connect-card>
+                <div class="connect-app-icon connect-app-icon--ima" aria-hidden="true">i</div>
+                <div class="connect-app-main">
+                  <h3>ima</h3>
+                  <p>连接知识库与问答素材，便于 Agent 检索结构化内容与引用来源。</p>
+                </div>
+                <div class="connect-app-actions">
+                  <div class="connect-when-off">
+                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
+                  </div>
+                  <div class="connect-when-on">
+                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="connect-app-card" data-connect-card>
+                <div class="connect-app-icon connect-app-icon--clawpush" aria-hidden="true">推</div>
+                <div class="connect-app-main">
+                  <h3>QClaw 邮件推送</h3>
+                  <p>将任务结果、摘要与提醒推送到指定邮箱，适合离线查阅与归档。</p>
+                </div>
+                <div class="connect-app-actions">
+                  <div class="connect-when-off">
+                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
+                  </div>
+                  <div class="connect-when-on">
+                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="connect-app-card" data-connect-card>
+                <div class="connect-app-icon connect-app-icon--meeting" aria-hidden="true">会</div>
+                <div class="connect-app-main">
+                  <h3>腾讯会议</h3>
+                  <p>读取会议预约与纪要摘要（示意），联动日程与待办跟进。</p>
+                </div>
+                <div class="connect-app-actions">
+                  <div class="connect-when-off">
+                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
+                  </div>
+                  <div class="connect-when-on">
+                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="connect-app-card is-connected" data-connect-card>
+                <div class="connect-app-icon connect-app-icon--notion" aria-hidden="true">N</div>
+                <div class="connect-app-main">
+                  <h3>Notion</h3>
+                  <p>同步页面与数据库，跨空间检索笔记、任务与项目看板。</p>
+                </div>
+                <div class="connect-app-actions">
+                  <div class="connect-when-off">
+                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
+                  </div>
+                  <div class="connect-when-on">
+                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="connect-app-card" data-connect-card>
+                <div class="connect-app-icon connect-app-icon--weiyun" aria-hidden="true">云</div>
+                <div class="connect-app-main">
+                  <h3>腾讯微云</h3>
+                  <p>个人云盘同步与备份，支持常见办公格式的检索与下载。</p>
+                </div>
+                <div class="connect-app-actions">
+                  <div class="connect-when-off">
+                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
+                  </div>
+                  <div class="connect-when-on">
+                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="connect-app-card" data-connect-card>
+                <div class="connect-app-icon connect-app-icon--youdao" aria-hidden="true">记</div>
+                <div class="connect-app-main">
+                  <h3>有道云笔记</h3>
+                  <p>笔记检索、标签整理与摘要导出，适合知识沉淀与复习。</p>
+                </div>
+                <div class="connect-app-actions">
+                  <div class="connect-when-off">
+                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
+                  </div>
+                  <div class="connect-when-on">
+                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="canvas file-view" data-panel="files">
+          <div class="file-page">
+            <header class="file-header">
+              <div>
+                <h1>文件空间</h1>
+                <p>管理个人文件、文件夹，以及 Agent 对话中生成的任务文件。</p>
+              </div>
+              <div class="storage-meter" aria-label="空间使用情况">
+                <span class="storage-bar"><i></i></span>
+                <strong>已用 74.6MB / 8 GB</strong>
+                <button type="button" aria-label="空间说明"><i data-icon="info"></i></button>
+              </div>
+            </header>
+
+            <div class="file-tabs" role="tablist" aria-label="文件空间切换">
+              <button type="button" class="active" data-file-tab="mine">我的文件</button>
+              <button type="button" data-file-tab="tasks">任务文件</button>
+            </div>
+
+            <section class="file-panel active" data-file-panel="mine">
+              <div class="file-actions">
+                <label class="upload-file-btn">
+                  <input type="file" multiple data-upload-input />
+                  <i data-icon="upload"></i>上传文件
+                </label>
+                <button type="button" class="ghost-btn" data-create-folder><i data-icon="folder-plus"></i>创建文件夹</button>
+                <div class="file-search">
+                  <i data-icon="search"></i>
+                  <input type="search" placeholder="搜索文件或文件夹" data-file-search />
+                </div>
+                <div class="file-toolbar-end">
+                  <div class="view-toggle">
+                    <button type="button" data-view-style="grid" aria-label="宫格视图"><i data-icon="grid"></i></button>
+                    <button type="button" class="active" data-view-style="list" aria-label="列表视图"><i data-icon="list"></i></button>
+                  </div>
+                  <button type="button" class="file-refresh-btn" data-file-refresh aria-label="刷新列表">
+                    <i data-icon="refresh"></i>
+                  </button>
+                </div>
+              </div>
+
+              <nav class="file-breadcrumb" data-file-breadcrumb aria-label="当前路径"></nav>
+
+              <div class="drive-grid list-mode" data-drive-grid>
+                <header class="drive-table-head">
+                  <div class="drive-th drive-th--icon"></div>
+                  <div class="drive-th drive-th--name">
+                    <button type="button" class="drive-sort-btn">
+                      文件
+                      <i data-icon="arrow-up-down"></i>
+                    </button>
+                    <span class="drive-load-status" data-drive-count>已全部加载，共 0 个</span>
+                  </div>
+                  <div class="drive-th drive-th--size">大小</div>
+                  <div class="drive-th drive-th--type">类型</div>
+                  <div class="drive-th drive-th--time">修改时间</div>
+                  <div class="drive-th drive-th--more"></div>
+                </header>
+              </div>
+            </section>
+
+            <section class="file-panel" data-file-panel="tasks">
+              <div class="task-file-summary">
+                <div>
+                  <strong>Agent 输出文件</strong>
+                  <span>集中查看对话、任务、频道自动化流程中生成的文件。</span>
+                </div>
+                <button type="button" class="ghost-btn"><i data-icon="download"></i>批量导出</button>
+              </div>
+
+              <div class="task-file-list">
+                <article class="task-file-row">
+                  <div class="drive-icon sheet-icon">XLS</div>
+                  <div>
+                    <h3>日程整理表.xlsx</h3>
+                    <p>来源：请帮我查看飞书日程 · 今天 12:30 · 86 KB</p>
+                  </div>
+                  <span class="task-status done">已生成</span>
+                  <button type="button">打开</button>
+                </article>
+                <article class="task-file-row">
+                  <div class="drive-icon doc-icon">DOC</div>
+                  <div>
+                    <h3>每日任务管理模板.docx</h3>
+                    <p>来源：每日任务文档创建 · 今天 11:05 · 320 KB</p>
+                  </div>
+                  <span class="task-status done">已生成</span>
+                  <button type="button">打开</button>
+                </article>
+                <article class="task-file-row">
+                  <div class="drive-icon pdf-icon">PDF</div>
+                  <div>
+                    <h3>AI技能清单概览.pdf</h3>
+                    <p>来源：AI技能清单概览 · 昨天 17:42 · 1.2 MB</p>
+                  </div>
+                  <span class="task-status pending">待确认</span>
+                  <button type="button">查看</button>
+                </article>
+                <article class="task-file-row">
+                  <div class="drive-icon image-icon">PNG</div>
+                  <div>
+                    <h3>频道配置流程图.png</h3>
+                    <p>来源：IM 频道配置 · 4月29日 · 640 KB</p>
+                  </div>
+                  <span class="task-status done">已生成</span>
+                  <button type="button">打开</button>
+                </article>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="canvas schedule-view" data-panel="schedule">
+          <div class="schedule-page">
+            <header class="schedule-header">
+              <div>
+                <h1>任务</h1>
+                <p>按计划自动执行任务，也可随时手动触发。运行记录会保存在本地，方便回看与复用。</p>
+              </div>
+            </header>
+
+            <div class="schedule-toolbar">
+              <div class="schedule-tabs" role="tablist" aria-label="任务视图">
+                <button type="button" class="active" data-schedule-tab="jobs">我的任务</button>
+                <button type="button" data-schedule-tab="history">执行记录</button>
+              </div>
+              <div class="schedule-toolbar-slot schedule-toolbar-slot--jobs active">
+                <label class="schedule-search">
+                  <i data-icon="search"></i>
+                  <input type="search" placeholder="搜索任务" data-schedule-search />
+                </label>
+                <div class="schedule-toolbar-btns">
+                  <button type="button" class="schedule-primary-btn" data-open-job-modal><i data-icon="plus"></i>新建任务</button>
+                </div>
+              </div>
+              <div class="schedule-toolbar-slot schedule-toolbar-slot--history">
+                <div class="history-range-tabs" role="tablist" aria-label="记录时间范围">
+                  <button type="button" class="active" data-history-range="day">按天</button>
+                  <button type="button" data-history-range="week">按周</button>
+                  <button type="button" data-history-range="month">按月</button>
+                </div>
+                <div class="schedule-dropdown" data-schedule-dropdown>
+                  <button type="button" class="schedule-dropdown-trigger" aria-expanded="false" aria-haspopup="listbox">
+                    <span class="schedule-dropdown-value" data-history-job-label>全部任务</span>
+                    <i data-icon="chevron-down"></i>
+                  </button>
+                  <ul class="schedule-dropdown-menu" role="listbox" hidden>
+                    <li role="option" class="active" data-history-job="all"><span>全部任务</span><i data-icon="check" aria-hidden="true"></i></li>
+                    <li role="option" data-history-job="每日设计资讯推送"><span>每日设计资讯推送</span><i data-icon="check" aria-hidden="true"></i></li>
+                    <li role="option" data-history-job="1"><span>1</span><i data-icon="check" aria-hidden="true"></i></li>
+                    <li role="option" data-history-job="122"><span>122</span><i data-icon="check" aria-hidden="true"></i></li>
+                    <li role="option" data-history-job="资讯推荐"><span>资讯推荐</span><i data-icon="check" aria-hidden="true"></i></li>
+                    <li role="option" data-history-job="周报"><span>周报</span><i data-icon="check" aria-hidden="true"></i></li>
+                  </ul>
+                </div>
+                <div class="schedule-dropdown" data-schedule-dropdown>
+                  <button type="button" class="schedule-dropdown-trigger" aria-expanded="false" aria-haspopup="listbox">
+                    <span class="schedule-dropdown-value" data-history-status-label>全部状态</span>
+                    <i data-icon="chevron-down"></i>
+                  </button>
+                  <ul class="schedule-dropdown-menu" role="listbox" hidden>
+                    <li role="option" class="active" data-history-status="all"><span>全部状态</span><i data-icon="check" aria-hidden="true"></i></li>
+                    <li role="option" data-history-status="running"><span>执行中</span><i data-icon="check" aria-hidden="true"></i></li>
+                    <li role="option" data-history-status="success"><span>成功</span><i data-icon="check" aria-hidden="true"></i></li>
+                    <li role="option" data-history-status="failure"><span>失败</span><i data-icon="check" aria-hidden="true"></i></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <section class="schedule-panel active" data-schedule-panel="jobs">
+              <div class="job-grid" data-job-grid>
+                <article class="job-card" data-job-card data-status="running" data-keywords="每日设计资讯推送 ui ux figma ai 设计早报">
+                  <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="启用任务" data-job-enable><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                  <div class="job-card-head">
+                    <h2 class="job-card-title">每日设计资讯推送</h2>
+                    <span class="job-status running">运行中</span>
+                  </div>
+                  <p>搜索整理最近 1-2 天的 UI/UX、设计工具、设计系统和 AI 设计动态，输出中文设计早报。</p>
+                  <div class="job-meta">
+                    <span><i data-icon="clock"></i>09:00 · 每天</span>
+                    <span>下次：明天 09:00</span>
+                  </div>
+                  <div class="job-card-more-wrap">
+                    <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
+                    <div class="job-card-menu" role="menu">
+                      <button type="button" class="job-card-menu-item" role="menuitem" data-run-job><i data-icon="play" aria-hidden="true"></i><span class="job-card-menu-label">立即运行</span></button>
+                      <button type="button" class="job-card-menu-item" role="menuitem" data-edit-job><i data-icon="pencil" aria-hidden="true"></i><span class="job-card-menu-label">编辑任务</span></button>
+                      <div class="job-card-menu-sep" role="separator"></div>
+                      <button type="button" class="job-card-menu-item danger" role="menuitem" data-remove-job><i data-icon="trash" aria-hidden="true"></i><span class="job-card-menu-label">移除</span></button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="job-card muted" data-job-card data-status="paused" data-keywords="1 测试 cron">
+                  <button type="button" class="job-enable-toggle" role="switch" aria-checked="false" aria-label="启用任务" data-job-enable><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                  <div class="job-card-head">
+                    <h2 class="job-card-title">1</h2>
+                    <span class="job-status paused">已暂停</span>
+                  </div>
+                  <p>测试任务，保留原始提示词与每日 9 点计划，用于验证暂停和恢复流程。</p>
+                  <div class="job-meta">
+                    <span><i data-icon="clock"></i>09:00 · 每天</span>
+                    <span>上次：2026/4/30 13:53</span>
+                  </div>
+                  <div class="job-card-more-wrap">
+                    <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
+                    <div class="job-card-menu" role="menu">
+                      <button type="button" class="job-card-menu-item" role="menuitem" data-run-job><i data-icon="play" aria-hidden="true"></i><span class="job-card-menu-label">立即运行</span></button>
+                      <button type="button" class="job-card-menu-item" role="menuitem" data-edit-job><i data-icon="pencil" aria-hidden="true"></i><span class="job-card-menu-label">编辑任务</span></button>
+                      <div class="job-card-menu-sep" role="separator"></div>
+                      <button type="button" class="job-card-menu-item danger" role="menuitem" data-remove-job><i data-icon="trash" aria-hidden="true"></i><span class="job-card-menu-label">移除</span></button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="job-card muted" data-job-card data-status="paused" data-keywords="122 1231 every 30m">
+                  <button type="button" class="job-enable-toggle" role="switch" aria-checked="false" aria-label="启用任务" data-job-enable><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                  <div class="job-card-head">
+                    <h2 class="job-card-title">122</h2>
+                    <span class="job-status paused">已暂停</span>
+                  </div>
+                  <p>每 30 分钟执行一次的测试任务，当前已暂停，保留最近运行时间用于排查。</p>
+                  <div class="job-meta">
+                    <span><i data-icon="clock"></i>每 30 分钟</span>
+                    <span>上次：2026/5/1 08:35</span>
+                  </div>
+                  <div class="job-card-more-wrap">
+                    <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
+                    <div class="job-card-menu" role="menu">
+                      <button type="button" class="job-card-menu-item" role="menuitem" data-run-job><i data-icon="play" aria-hidden="true"></i><span class="job-card-menu-label">立即运行</span></button>
+                      <button type="button" class="job-card-menu-item" role="menuitem" data-edit-job><i data-icon="pencil" aria-hidden="true"></i><span class="job-card-menu-label">编辑任务</span></button>
+                      <div class="job-card-menu-sep" role="separator"></div>
+                      <button type="button" class="job-card-menu-item danger" role="menuitem" data-remove-job><i data-icon="trash" aria-hidden="true"></i><span class="job-card-menu-label">移除</span></button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="job-card" data-job-card data-status="running" data-keywords="资讯推荐 ai 新闻 推荐 every 15m">
+                  <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="启用任务" data-job-enable><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                  <div class="job-card-head">
+                    <h2 class="job-card-title">资讯推荐</h2>
+                    <span class="job-status running">运行中</span>
+                  </div>
+                  <p>持续推荐资讯内容，适合高频信息流监控与本地提醒，当前每 15 分钟运行一次。</p>
+                  <div class="job-meta">
+                    <span><i data-icon="clock"></i>每 15 分钟</span>
+                    <span>下次：15 分钟后</span>
+                  </div>
+                  <div class="job-card-more-wrap">
+                    <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
+                    <div class="job-card-menu" role="menu">
+                      <button type="button" class="job-card-menu-item" role="menuitem" data-run-job><i data-icon="play" aria-hidden="true"></i><span class="job-card-menu-label">立即运行</span></button>
+                      <button type="button" class="job-card-menu-item" role="menuitem" data-edit-job><i data-icon="pencil" aria-hidden="true"></i><span class="job-card-menu-label">编辑任务</span></button>
+                      <div class="job-card-menu-sep" role="separator"></div>
+                      <button type="button" class="job-card-menu-item danger" role="menuitem" data-remove-job><i data-icon="trash" aria-hidden="true"></i><span class="job-card-menu-label">移除</span></button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="job-card" data-job-card data-status="running" data-keywords="工作周报 synthesis 桌面文件 周报">
+                  <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="启用任务" data-job-enable><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                  <div class="job-card-head">
+                    <h2 class="job-card-title">周报</h2>
+                    <span class="job-status running">运行中</span>
+                  </div>
+                  <p>每周根据桌面的工作相关文件整理完整工作周报，覆盖项目进展、关键变更和待关注事项。</p>
+                  <div class="job-meta">
+                    <span><i data-icon="clock"></i>09:00 · 每周一</span>
+                    <span>1 个技能：synthesis</span>
+                  </div>
+                  <div class="job-card-more-wrap">
+                    <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
+                    <div class="job-card-menu" role="menu">
+                      <button type="button" class="job-card-menu-item" role="menuitem" data-run-job><i data-icon="play" aria-hidden="true"></i><span class="job-card-menu-label">立即运行</span></button>
+                      <button type="button" class="job-card-menu-item" role="menuitem" data-edit-job><i data-icon="pencil" aria-hidden="true"></i><span class="job-card-menu-label">编辑任务</span></button>
+                      <div class="job-card-menu-sep" role="separator"></div>
+                      <button type="button" class="job-card-menu-item danger" role="menuitem" data-remove-job><i data-icon="trash" aria-hidden="true"></i><span class="job-card-menu-label">移除</span></button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="job-card" data-job-card data-status="running" data-keywords="AI资讯 每天8点 推荐5条">
+                  <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="启用任务" data-job-enable><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
+                  <div class="job-card-head">
+                    <h2 class="job-card-title">资讯推荐</h2>
+                    <span class="job-status running">运行中</span>
+                  </div>
+                  <p>每天推荐 5 条 AI 资讯，适合作为每日早间信息摘要任务模板。</p>
+                  <div class="job-meta">
+                    <span><i data-icon="clock"></i>09:00 · 每天</span>
+                    <span>上次：从未运行</span>
+                  </div>
+                  <div class="job-card-more-wrap">
+                    <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
+                    <div class="job-card-menu" role="menu">
+                      <button type="button" class="job-card-menu-item" role="menuitem" data-run-job><i data-icon="play" aria-hidden="true"></i><span class="job-card-menu-label">立即运行</span></button>
+                      <button type="button" class="job-card-menu-item" role="menuitem" data-edit-job><i data-icon="pencil" aria-hidden="true"></i><span class="job-card-menu-label">编辑任务</span></button>
+                      <div class="job-card-menu-sep" role="separator"></div>
+                      <button type="button" class="job-card-menu-item danger" role="menuitem" data-remove-job><i data-icon="trash" aria-hidden="true"></i><span class="job-card-menu-label">移除</span></button>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <section class="schedule-panel" data-schedule-panel="history">
+              <div class="history-empty">
+                <div class="history-clock"><i data-icon="clock"></i></div>
+                <h2>暂无执行记录</h2>
+                <p>当任务开始执行后，记录将显示在这里。</p>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="canvas experts-view" data-panel="experts">
+          <div class="experts-page">
+            <header class="experts-header">
+              <div>
+                <h1>专家广场</h1>
+                <p>展示当前 Agent 已安装的插件能力，选择专家后即可带着对应工具进入对话。</p>
+              </div>
+            </header>
+
+            <div class="expert-tabs-row">
+              <div class="expert-tabs" role="tablist" aria-label="专家分类">
+                <button type="button" class="active" data-expert-filter="all">全部</button>
+                <button type="button" data-expert-filter="office">办公协同部</button>
+                <button type="button" data-expert-filter="creative">创意生产部</button>
+                <button type="button" data-expert-filter="engineering">工程部</button>
+                <button type="button" data-expert-filter="research">学术教育部</button>
+              </div>
+              <label class="experts-search">
+                <i data-icon="search"></i>
+                <input type="search" placeholder="搜索专家" data-expert-search />
+              </label>
+            </div>
+
+            <div class="expert-grid" data-expert-grid>
+              <article class="expert-card featured" data-expert-card data-category="engineering" data-keywords="browser use 浏览器 自动化 测试">
+                <button type="button" class="expert-add">添加</button>
+                <div class="expert-avatar browser-avatar"><i data-icon="monitor"></i></div>
+                <h2>浏览器操作专家</h2>
+                <p>打开、点击、填写与截图本地页面，适合验证前端流程和定位界面问题。</p>
+                <div class="expert-meta">
+                  <span><i class="source-dot"></i>Browser Use</span>
+                  <span><i data-icon="flame"></i>8.4k</span>
+                  <span><i data-icon="thumbs-up"></i>912</span>
+                </div>
+              </article>
+
+              <article class="expert-card" data-expert-card data-category="office" data-keywords="documents docx 文档 redline">
+                <button type="button" class="expert-add">添加</button>
+                <div class="expert-avatar docs-avatar"><i data-icon="file-text"></i></div>
+                <h2>文档整理归档师</h2>
+                <p>创建、编辑、批注和渲染 DOCX，把散乱内容整理成可交付文档。</p>
+                <div class="expert-meta">
+                  <span><i class="source-dot"></i>Documents</span>
+                  <span><i data-icon="flame"></i>1.6w</span>
+                  <span><i data-icon="thumbs-up"></i>1.2k</span>
+                </div>
+              </article>
+
+              <article class="expert-card" data-expert-card data-category="office" data-keywords="presentations ppt slides 幻灯片">
+                <button type="button" class="expert-add">添加</button>
+                <div class="expert-avatar slides-avatar"><i data-icon="presentation"></i></div>
+                <h2>演示文稿设计师</h2>
+                <p>生成和修改 PPTX，负责版式、视觉检查与导出交付。</p>
+                <div class="expert-meta">
+                  <span><i class="source-dot"></i>Presentations</span>
+                  <span><i data-icon="flame"></i>9.7k</span>
+                  <span><i data-icon="thumbs-up"></i>806</span>
+                </div>
+              </article>
+
+              <article class="expert-card" data-expert-card data-category="office" data-keywords="spreadsheets xlsx csv 表格 数据">
+                <button type="button" class="expert-add">添加</button>
+                <div class="expert-avatar sheet-avatar"><i data-icon="table"></i></div>
+                <h2>表格分析专家</h2>
+                <p>处理 XLSX、CSV、公式、图表和数据透视，快速产出可读分析表。</p>
+                <div class="expert-meta">
+                  <span><i class="source-dot"></i>Spreadsheets</span>
+                  <span><i data-icon="flame"></i>1.2w</span>
+                  <span><i data-icon="thumbs-up"></i>1.1k</span>
+                </div>
+              </article>
+
+              <article class="expert-card" data-expert-card data-category="creative" data-keywords="imagegen 图片 生成 编辑 视觉">
+                <button type="button" class="expert-add">添加</button>
+                <div class="expert-avatar image-avatar"><i data-icon="image"></i></div>
+                <h2>图像提示词工程师</h2>
+                <p>生成或编辑位图资产，适合插画、纹理、界面素材与视觉变体。</p>
+                <div class="expert-meta">
+                  <span><i class="source-dot"></i>imagegen</span>
+                  <span><i data-icon="flame"></i>2.3w</span>
+                  <span><i data-icon="thumbs-up"></i>1.8k</span>
+                </div>
+              </article>
+
+              <article class="expert-card" data-expert-card data-category="research" data-keywords="openai docs api 模型 文档">
+                <button type="button" class="expert-add">添加</button>
+                <div class="expert-avatar api-avatar"><i data-icon="book-open"></i></div>
+                <h2>OpenAI 文档顾问</h2>
+                <p>查阅官方文档，帮你选择最新模型、接口和迁移方案。</p>
+                <div class="expert-meta">
+                  <span><i class="source-dot"></i>openai-docs</span>
+                  <span><i data-icon="flame"></i>7.5k</span>
+                  <span><i data-icon="thumbs-up"></i>642</span>
+                </div>
+              </article>
+
+              <article class="expert-card" data-expert-card data-category="engineering" data-keywords="playwright e2e 测试 浏览器">
+                <button type="button" class="expert-add">添加</button>
+                <div class="expert-avatar test-avatar"><i data-icon="activity"></i></div>
+                <h2>端到端测试工程师</h2>
+                <p>用真实浏览器跑流程、截图和断言，让关键路径更可验证。</p>
+                <div class="expert-meta">
+                  <span><i class="source-dot"></i>playwright</span>
+                  <span><i data-icon="flame"></i>6.8k</span>
+                  <span><i data-icon="thumbs-up"></i>521</span>
+                </div>
+              </article>
+
+              <article class="expert-card" data-expert-card data-category="research" data-keywords="pdf 阅读 生成 审阅">
+                <button type="button" class="expert-add">添加</button>
+                <div class="expert-avatar pdf-avatar"><i data-icon="file-text"></i></div>
+                <h2>PDF 审阅专家</h2>
+                <p>阅读、生成和检查 PDF 页面，适合合同、报告与版面核验。</p>
+                <div class="expert-meta">
+                  <span><i class="source-dot"></i>pdf</span>
+                  <span><i data-icon="flame"></i>5.9k</span>
+                  <span><i data-icon="thumbs-up"></i>388</span>
+                </div>
+              </article>
+
+              <article class="expert-card" data-expert-card data-category="engineering" data-keywords="plugin creator 插件 脚手架">
+                <button type="button" class="expert-add">添加</button>
+                <div class="expert-avatar plugin-avatar"><i data-icon="plug"></i></div>
+                <h2>插件脚手架工程师</h2>
+                <p>创建本地 Codex 插件目录、元数据和发布前结构。</p>
+                <div class="expert-meta">
+                  <span><i class="source-dot"></i>plugin-creator</span>
+                  <span><i data-icon="flame"></i>4.1k</span>
+                  <span><i data-icon="thumbs-up"></i>267</span>
+                </div>
+              </article>
+
+              <article class="expert-card" data-expert-card data-category="engineering" data-keywords="skill creator 技能 workflow">
+                <button type="button" class="expert-add">添加</button>
+                <div class="expert-avatar skill-avatar"><i data-icon="sparkles"></i></div>
+                <h2>技能编排专家</h2>
+                <p>把稳定工作流沉淀成可复用 Skill，让 Agent 后续执行更稳。</p>
+                <div class="expert-meta">
+                  <span><i class="source-dot"></i>skill-creator</span>
+                  <span><i data-icon="flame"></i>3.6k</span>
+                  <span><i data-icon="thumbs-up"></i>244</span>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <form class="composer" aria-label="消息输入">
+          <textarea id="prompt" rows="1" placeholder="可以描述任务或提问任何问题">帮我整理一份日程表</textarea>
+          <div class="composer-tools">
+            <div class="left-tools">
+              <button type="button" class="icon-button" aria-label="添加"><i data-icon="plus"></i></button>
+              <button type="button" class="model-button">deepseek-chat</button>
+            </div>
+            <div class="right-tools">
+              <button type="button" class="icon-button mic" aria-label="语音"><i data-icon="mic"></i></button>
+              <button type="submit" class="send-button" aria-label="发送"><i data-icon="arrow-up"></i></button>
+            </div>
+          </div>
+        </form>
+
+        <div
+          class="session-files-backdrop"
+          data-session-files-backdrop
+          aria-hidden="true"
+        ></div>
+        <aside
+          class="session-files-drawer"
+          id="session-files-drawer"
+          data-session-files-drawer
+          aria-hidden="true"
+          aria-label="本会话产出文件"
+        >
+          <div class="session-files-drawer-head">
+            <div>
+              <h2 class="session-files-drawer-title">本会话产出</h2>
+              <p class="session-files-drawer-desc">当前对话中生成或引用的文件</p>
+            </div>
+            <button type="button" class="session-files-close" aria-label="关闭" data-session-files-close>
+              <i data-icon="x"></i>
+            </button>
+          </div>
+          <div class="session-files-body">
+            <div class="session-files-empty" data-session-files-empty hidden>
+              <div class="session-files-empty-icon"><i data-icon="folder"></i></div>
+              <p>当前会话还没有产出文件</p>
+              <span>生成表格、文档或导出结果后将出现在这里</span>
+            </div>
+            <ul class="session-files-list" data-session-files-list></ul>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <div class="job-modal-layer" aria-hidden="true">
+      <div class="job-modal-backdrop" data-close-job-modal></div>
+      <section class="job-modal" role="dialog" aria-modal="true" aria-labelledby="job-modal-title">
+        <button type="button" class="job-modal-close" aria-label="关闭" data-close-job-modal><i data-icon="x"></i></button>
+        <h2 id="job-modal-title">添加任务</h2>
+        <div class="job-form">
+          <label>
+            <span>名称</span>
+            <input type="text" maxlength="20" placeholder="例如：AI新闻监控" data-new-job-name />
+          </label>
+          <label>
+            <span>任务描述</span>
+            <textarea rows="6" placeholder="例如：为我收集 3-5 条 AI 领域的新闻，分析对于未来人类工作方式的影响" data-new-job-prompt></textarea>
+          </label>
+          <div class="job-form-group">
+            <span>计划时间</span>
+            <div class="job-time-tabs">
+              <button type="button" class="active" data-new-job-plan="daily">每天</button>
+              <button type="button" data-new-job-plan="weekly">每周</button>
+              <button type="button" data-new-job-plan="once">单次</button>
+              <button type="button" data-new-job-plan="interval">间隔</button>
+              <button type="button" data-new-job-plan="custom">自定义</button>
+            </div>
+          </div>
+          <div class="job-date-row">
+            <label>
+              <span>起止日期</span>
+              <input type="date" value="2026-05-01" />
+            </label>
+            <label>
+              <span>&nbsp;</span>
+              <input type="date" value="2026-05-08" />
+            </label>
+          </div>
+          <label class="job-time-select">
+            <span>执行时间</span>
+            <select data-new-job-time>
+              <option>09:00</option>
+              <option>12:00</option>
+              <option>17:00</option>
+              <option>21:30</option>
+            </select>
+          </label>
+          <div class="job-modal-actions">
+            <button type="button" class="ghost-btn" data-close-job-modal>取消</button>
+            <button type="button" class="primary-btn" data-add-job>添加</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="folder-modal-layer" aria-hidden="true">
+      <div class="folder-modal-backdrop" data-close-folder-modal></div>
+      <section class="folder-modal" role="dialog" aria-modal="true" aria-labelledby="folder-modal-title">
+        <header class="folder-modal-head">
+          <span class="folder-modal-info" aria-hidden="true"><i data-icon="info"></i></span>
+          <h2 id="folder-modal-title">新建文件夹</h2>
+          <button type="button" class="folder-modal-close" aria-label="关闭" data-close-folder-modal>
+            <i data-icon="x"></i>
+          </button>
+        </header>
+        <div class="folder-modal-body">
+          <input type="text" class="folder-modal-input" placeholder="文件夹名" maxlength="120" autocomplete="off" data-new-folder-name />
+        </div>
+        <footer class="folder-modal-actions">
+          <button type="button" class="folder-modal-cancel" data-close-folder-modal>取消</button>
+          <button type="button" class="folder-modal-confirm" data-confirm-new-folder>确定</button>
+        </footer>
+      </section>
+    </div>
+
+    <div class="modal-layer" aria-hidden="true">
+      <div class="modal-backdrop" data-close-modal></div>
+      <section class="bind-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button type="button" class="modal-close" aria-label="关闭" data-close-modal><i data-icon="x"></i></button>
+        <div class="modal-head">
+          <div class="modal-logo" data-modal-logo>飞</div>
+          <div>
+            <h2 id="modal-title">飞书设置</h2>
+            <p data-modal-desc>接入 Hermes Agent 通道</p>
+          </div>
+        </div>
+        <div class="bind-tabs">
+          <button type="button" class="active" data-bind-tab="qr">扫码绑定</button>
+          <button type="button" data-bind-tab="id">ID 绑定</button>
+        </div>
+        <div class="bind-panel active" data-bind-panel="qr">
+          <div class="qr-wrap">
+            <div class="fake-qr" aria-label="二维码示意"></div>
+          </div>
+          <h3>扫码登录</h3>
+          <p>使用对应 IM 客户端扫描二维码，将 Hermes Agent 添加到联系人或工作台。</p>
+          <button type="button" class="primary-btn wide" data-regenerate>重新生成</button>
+        </div>
+        <div class="bind-panel" data-bind-panel="id">
+          <label>
+            <span>App ID</span>
+            <input type="text" placeholder="请输入应用 App ID" />
+          </label>
+          <label>
+            <span>App Secret</span>
+            <input type="password" placeholder="请输入应用 App Secret" />
+          </label>
+          <label>
+            <span>Webhook Token</span>
+            <input type="text" placeholder="可选，用于消息签名校验" />
+          </label>
+          <div class="local-tip"><i data-icon="shield"></i>凭据将以本地配置形式保存，用于模拟 Hermes Agent 后台连接状态。</div>
+          <div class="modal-actions">
+            <button type="button" class="ghost-btn" data-close-modal>取消</button>
+            <button type="button" class="primary-btn" data-confirm-bind>确认绑定</button>
+          </div>
+        </div>
+        <div class="bind-panel" data-bind-panel="disconnect">
+          <div class="disconnect-icon"><i data-icon="unlink"></i></div>
+          <h3>断开当前连接？</h3>
+          <p>断开后将停止接收该 IM 的消息，已生成的本地密钥和回调状态会被清除。</p>
+          <div class="modal-actions">
+            <button type="button" class="ghost-btn" data-close-modal>取消</button>
+            <button type="button" class="danger-solid" data-confirm-disconnect>断开连接</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="settings-layer" aria-hidden="true">
+      <div class="settings-backdrop" data-close-settings></div>
+      <section class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <aside class="settings-nav">
+          <h2 id="settings-title">设置</h2>
+          <div class="settings-menu">
+            <button type="button" class="settings-menu-item active" data-settings-tab="profile">
+              <i data-icon="user"></i><span>个人信息</span>
+            </button>
+            <button type="button" class="settings-menu-item" data-settings-tab="usage">
+              <i data-icon="bar-chart"></i><span>用量</span>
+            </button>
+            <button type="button" class="settings-menu-item" data-settings-tab="memory">
+              <i data-icon="file-text"></i><span>记忆</span>
+            </button>
+            <button type="button" class="settings-menu-item" data-settings-tab="general">
+              <i data-icon="settings"></i><span>通用设置</span>
+            </button>
+          </div>
+          <div class="settings-account">
+            <div class="settings-account-avatar">👩‍💻</div>
+            <div>
+              <strong>三环小霸王</strong>
+              <span>Free Plan</span>
+            </div>
+          </div>
+          <button type="button" class="logout-button"><i data-icon="log-out"></i>退出登录</button>
+        </aside>
+
+        <main class="settings-content">
+          <button type="button" class="settings-close" aria-label="关闭设置" data-close-settings><i data-icon="x"></i></button>
+
+          <section class="settings-panel" data-settings-panel="general">
+            <header class="settings-panel-head">
+              <h3>通用设置</h3>
+              <p>外观主题、Agent 回复风格与基础偏好</p>
+            </header>
+
+            <div class="settings-section">
+              <h4>外观</h4>
+              <div class="theme-options">
+                <button type="button" class="theme-card active" data-theme-choice="light">
+                  <span class="theme-preview light-preview"><i></i><i></i><i></i></span>
+                  <strong>浅色模式</strong>
+                </button>
+                <button type="button" class="theme-card" data-theme-choice="dark">
+                  <span class="theme-preview dark-preview"><i></i><i></i><i></i></span>
+                  <strong>深色模式</strong>
+                </button>
+                <button type="button" class="theme-card" data-theme-choice="system">
+                  <span class="theme-preview system-preview"><i></i><i></i><i></i></span>
+                  <strong>跟随系统</strong>
+                </button>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <h4>Agent 回复风格</h4>
+              <div class="style-options">
+                <button type="button" class="style-chip active">默认</button>
+                <button type="button" class="style-chip">简洁</button>
+                <button type="button" class="style-chip">创意</button>
+                <button type="button" class="style-chip">详尽</button>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <div class="setting-row">
+                <div>
+                  <strong>保持系统唤醒</strong>
+                  <span>长时间任务运行时不进入休眠</span>
+                </div>
+                <button type="button" class="switch on" aria-label="保持系统唤醒"></button>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <strong>自动展开工作区</strong>
+                  <span>对话时自动展开右侧工作区预览</span>
+                </div>
+                <button type="button" class="switch" aria-label="自动展开工作区"></button>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-panel active" data-settings-panel="profile">
+            <header class="settings-panel-head">
+              <h3>个人信息</h3>
+              <p>头像可更换，手机号可变更；姓名、公司与部门来自组织通讯录，仅可查看。</p>
+            </header>
+
+            <div class="profile-card">
+              <div class="profile-avatar-wrap">
+                <div class="profile-avatar" data-profile-avatar>👩‍💻</div>
+                <label class="upload-avatar">
+                  <input type="file" accept="image/*" data-avatar-input />
+                  <i data-icon="upload"></i>更换头像
+                </label>
+              </div>
+              <div class="profile-fields">
+                <div class="profile-readonly">
+                  <span>姓名</span>
+                  <strong>三环小霸王</strong>
+                  <em>由组织账号同步</em>
+                </div>
+                <label>
+                  <span>手机号</span>
+                  <div class="phone-edit">
+                    <input type="tel" value="未填写" data-phone-input disabled />
+                    <button type="button" data-edit-phone>变更手机号</button>
+                  </div>
+                </label>
+                <div class="profile-org-grid">
+                  <div class="profile-readonly">
+                    <span>公司</span>
+                    <strong>AgentForge</strong>
+                    <em>企业主体</em>
+                  </div>
+                  <div class="profile-readonly">
+                    <span>部门</span>
+                    <strong>产品体验组</strong>
+                    <em>组织架构同步</em>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-panel" data-settings-panel="usage">
+            <header class="settings-panel-head">
+              <h3>用量</h3>
+              <p>查看当前账户的 Token 消耗与会话使用统计</p>
+            </header>
+
+            <div class="usage-stats-grid">
+              <div class="usage-stat-card">
+                <span class="usage-stat-label">总会话数</span>
+                <strong class="usage-stat-value">355</strong>
+                <span class="usage-stat-sub">日均 ~88.8</span>
+              </div>
+              <div class="usage-stat-card">
+                <span class="usage-stat-label">总 Token 数</span>
+                <strong class="usage-stat-value">6.9M</strong>
+                <span class="usage-stat-sub">6.8M 输入 / 55.4K 输出</span>
+              </div>
+              <div class="usage-stat-card usage-stat-card--wide">
+                <span class="usage-stat-label">剩余用量</span>
+                <div class="usage-quota">
+                  <strong class="usage-quota-num"><span data-usage-used>16</span>美元 <span class="usage-quota-total">/ 20 美元</span></strong>
+                  <div class="usage-progress">
+                    <div class="usage-progress-bar" style="width:80%"></div>
+                  </div>
+                  <span class="usage-stat-sub">重置于 2026年5月25日</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="usage-chart-section">
+              <h4>每日用量（近 30 天）</h4>
+              <div class="usage-chart" data-usage-chart>
+                <div class="usage-chart-bars"></div>
+                <div class="usage-chart-axis">
+                  <span>04-02</span>
+                  <span>05-01</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-panel" data-settings-panel="memory">
+            <header class="settings-panel-head">
+              <h3>记忆</h3>
+              <p>Hermes 使用本地记忆文件保存长期偏好，并在新会话开始时注入上下文快照</p>
+            </header>
+
+            <div class="memory-explain">
+              <div>
+                <strong>USER.md</strong>
+                <span>用户档案、沟通风格和长期偏好，建议控制在 1,375 字符以内。</span>
+              </div>
+              <div>
+                <strong>MEMORY.md</strong>
+                <span>Agent 的环境事实、项目约定和已学习内容，建议控制在 2,200 字符以内。</span>
+              </div>
+            </div>
+
+            <div class="memory-editor">
+              <label>
+                <span>USER.md · 个人记忆文件</span>
+                <textarea data-memory-user rows="7"># User Profile
+- 用户常在 Asia/Shanghai 时区工作。
+- 偏好中文界面与清晰直接的交互文案。
+- 回复风格默认保持专业、简洁，必要时给出可执行步骤。</textarea>
+                <em data-memory-count="user">0 / 1375</em>
+              </label>
+              <label>
+                <span>MEMORY.md · Agent 工作记忆</span>
+                <textarea data-memory-agent rows="8"># Agent Memory
+- 当前原型包含聊天、IM 频道和设置弹窗。
+- IM 频道用于配置微信、钉钉、飞书、企业微信和 QQ Bot。
+- 设置中的记忆编辑只模拟 Hermes 本地文件，不进行云端同步。</textarea>
+                <em data-memory-count="agent">0 / 2200</em>
+              </label>
+            </div>
+
+            <div class="memory-actions">
+              <button type="button" class="ghost-btn">重置</button>
+              <button type="button" class="primary-btn" data-save-memory>保存记忆</button>
+            </div>
+          </section>
+        </main>
+      </section>
+    </div>
+    <div class="drive-more-menu" data-drive-more-menu hidden role="menu" aria-hidden="true">
+      <button type="button" class="drive-more-menu-item" role="menuitem" data-drive-action="rename">重命名</button>
+      <button type="button" class="drive-more-menu-item" role="menuitem" data-drive-action="move">移动到</button>
+      <button type="button" class="drive-more-menu-item" role="menuitem" data-drive-action="download" data-drive-download-item hidden>
+        下载
+      </button>
+      <button type="button" class="drive-more-menu-item" role="menuitem" data-drive-action="copy-path">复制路径</button>
+      <button type="button" class="drive-more-menu-item drive-more-menu-item--danger" role="menuitem" data-drive-action="delete">
+        删除
+      </button>
+    </div>
+    <div class="drive-toast" data-drive-toast aria-live="polite"></div>
+    <script src="./script.js"></script>
+  </body>
+</html>

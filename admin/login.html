@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgentForge 管理端 — 登录</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="admin-login-body">
+  <div class="login-wrapper">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="login-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m12 3 1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8Z"></path>
+          </svg>
+        </div>
+        <h1>AgentForge</h1>
+        <p>管理端控制台</p>
+      </div>
+      <form class="login-form" data-login-form>
+        <div class="form-item">
+          <label>用户名</label>
+          <input type="text" placeholder="请输入用户名" value="admin" data-login-user>
+        </div>
+        <div class="form-item">
+          <label>密码</label>
+          <input type="password" placeholder="请输入密码" value="admin123" data-login-pass>
+        </div>
+        <div class="login-options">
+          <label class="admin-checkbox"><input type="checkbox" checked> 记住我</label>
+          <a href="#">忘记密码？</a>
+        </div>
+        <button type="submit" class="admin-btn admin-btn-primary admin-btn-block">登 录</button>
+      </form>
+      <p class="login-footer">AgentForge &copy; 2026</p>
+    </div>
+  </div>
+  <script>
+    document.querySelector('[data-login-form]').addEventListener('submit', function(e) {
+      e.preventDefault();
+      window.location.href = './index.html';
+    });
+  </script>
+</body>
+</html>

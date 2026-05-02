@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgentForge 管理端</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="admin-sider">
+      <div class="sider-logo">
+        <div class="sider-logo-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m12 3 1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8Z"></path>
+          </svg>
+        </div>
+        <span class="sider-logo-text">AgentForge</span>
+      </div>
+      <nav class="sider-menu">
+        <button class="menu-item active" data-page="dashboard">
+          <i data-icon="dashboard"></i><span class="menu-item-text">首页看板</span>
+        </button>
+
+        <div class="menu-group-title">用户与内容</div>
+        <button class="menu-item" data-page="users">
+          <i data-icon="users"></i><span class="menu-item-text">用户管理</span>
+        </button>
+        <button class="menu-item" data-page="orgs">
+          <i data-icon="building"></i><span class="menu-item-text">组织管理</span>
+        </button>
+        <button class="menu-item" data-page="agents">
+          <i data-icon="bot"></i><span class="menu-item-text">Agent 管理</span>
+        </button>
+        <button class="menu-item" data-page="models">
+          <i data-icon="cpu"></i><span class="menu-item-text">模型管理</span>
+        </button>
+        <button class="menu-item" data-page="channels">
+          <i data-icon="blocks"></i><span class="menu-item-text">频道管理</span>
+        </button>
+        <button class="menu-item" data-page="experts">
+          <i data-icon="puzzle"></i><span class="menu-item-text">专家管理</span>
+        </button>
+
+        <div class="menu-group-title">运营监控</div>
+        <button class="menu-item" data-page="tasks">
+          <i data-icon="clock"></i><span class="menu-item-text">任务监控</span>
+        </button>
+        <button class="menu-item" data-page="tokens">
+          <i data-icon="bar-chart"></i><span class="menu-item-text">Token 统计</span>
+        </button>
+        <button class="menu-item" data-page="storage">
+          <i data-icon="database"></i><span class="menu-item-text">存储管理</span>
+        </button>
+        <button class="menu-item" data-page="plans">
+          <i data-icon="credit-card"></i><span class="menu-item-text">套餐管理</span>
+        </button>
+
+        <div class="menu-group-title">系统设置</div>
+        <button class="menu-item" data-page="roles">
+          <i data-icon="shield"></i><span class="menu-item-text">角色权限</span>
+        </button>
+        <button class="menu-item" data-page="audit">
+          <i data-icon="scroll"></i><span class="menu-item-text">操作日志</span>
+        </button>
+        <button class="menu-item" data-page="settings">
+          <i data-icon="sliders"></i><span class="menu-item-text">全局参数</span>
+        </button>
+      </nav>
+      <div class="sider-bottom">
+        <button class="sider-collapse-btn" data-toggle-sider aria-label="折叠侧边栏">
+          <i data-icon="chevron-left"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ========== MAIN ========== -->
+    <div class="admin-main">
+      <!-- Topbar -->
+      <header class="admin-topbar">
+        <nav class="admin-breadcrumb" data-breadcrumb>
+          <span class="crumb-current">首页看板</span>
+        </nav>
+        <div class="topbar-actions">
+          <button class="topbar-icon-btn" data-toggle-theme aria-label="切换主题">
+            <i data-icon="moon"></i>
+          </button>
+          <div class="topbar-avatar">
+            <span class="mini-avatar">管</span>
+            <span class="topbar-avatar-name">管理员</span>
+          </div>
+          <button class="topbar-icon-btn" data-logout aria-label="退出登录">
+            <i data-icon="log-out"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <div class="admin-content">
+
+        <!-- ===== PAGE: Dashboard ===== -->
+        <section class="admin-page active" data-page-panel="dashboard">
+          <div class="page-header">
+            <div>
+              <h1>首页看板</h1>
+              <p class="page-header-sub">平台运营数据概览</p>
+            </div>
+          </div>
+          <div class="stat-cards-grid" data-dashboard-stats></div>
+          <div class="charts-row" data-dashboard-charts>
+            <div class="admin-card chart-card">
+              <div class="admin-card-title">用户增长趋势（近 30 天）</div>
+              <div class="css-bar-chart" data-chart-users></div>
+              <div class="chart-axis"><span>04-03</span><span>04-17</span><span>05-02</span></div>
+            </div>
+            <div class="admin-card chart-card">
+              <div class="admin-card-title">Token 消耗趋势（近 7 天）</div>
+              <div class="css-bar-chart" data-chart-tokens></div>
+              <div class="chart-axis"><span>04-26</span><span>04-29</span><span>05-02</span></div>
+            </div>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-title">最新动态</div>
+            <div class="activity-list" data-activity-list></div>
+          </div>
+        </section>
+
+        <!-- ===== PAGE: Users ===== -->
+        <section class="admin-page" data-page-panel="users">
+          <div class="page-header">
+            <h1>用户管理</h1>
+            <button class="admin-btn admin-btn-primary"><i data-icon="plus"></i> 新增用户</button>
+          </div>
+          <div class="admin-card">
+            <div class="table-toolbar">
+              <input type="search" class="admin-input" placeholder="搜索昵称 / 手机号" data-user-search>
+              <select class="admin-select" data-user-filter-status>
+                <option value="">全部状态</option>
+                <option value="active">正常</option>
+                <option value="banned">封禁</option>
+              </select>
+              <select class="admin-select" data-user-filter-plan>
+                <option value="">全部套餐</option>
+                <option value="free">Free</option>
+                <option value="pro">Pro</option>
+                <option value="enterprise">Enterprise</option>
+              </select>
+            </div>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>用户</th>
+                  <th>手机号</th>
+                  <th>组织 / 部门</th>
+                  <th>套餐</th>
+                  <th>状态</th>
+                  <th>最后活跃</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody data-user-tbody></tbody>
+            </table>
+            <div class="admin-pagination" data-user-pagination></div>
+          </div>
+        </section>
+
+        <!-- ===== PAGE: Agents ===== -->
+        <section class="admin-page" data-page-panel="agents">
+          <div class="page-header">
+            <h1>Agent 管理</h1>
+            <button class="admin-btn admin-btn-primary"><i data-icon="plus"></i> 新增 Agent</button>
+          </div>
+          <div class="admin-card">
+            <div class="table-toolbar">
+              <input type="search" class="admin-input" placeholder="搜索 Agent 名称" data-agent-search>
+              <select class="admin-select" data-agent-filter-status>
+                <option value="">全部状态</option>
+                <option value="running">运行中</option>
+                <option value="stopped">已停用</option>
+              </select>
+            </div>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Agent 名称</th>
+                  <th>状态</th>
+                  <th>关联模型</th>
+                  <th>创建人</th>
+                  <th>使用人数</th>
+                  <th>对话总量</th>
+                  <th>创建时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody data-agent-tbody></tbody>
+            </table>
+            <div class="admin-pagination" data-agent-pagination></div>
+          </div>
+        </section>
+
+        <!-- ===== PAGE: Channels ===== -->
+        <section class="admin-page" data-page-panel="channels">
+          <div class="page-header">
+            <h1>频道管理</h1>
+          </div>
+          <div class="channel-status-bar" data-channel-summary></div>
+          <div class="channel-admin-grid" data-channel-grid></div>
+        </section>
+
+        <!-- ===== PAGE: Experts ===== -->
+        <section class="admin-page" data-page-panel="experts">
+          <div class="page-header">
+            <h1>专家管理</h1>
+            <button class="admin-btn admin-btn-primary"><i data-icon="plus"></i> 新增专家</button>
+          </div>
+          <div class="admin-card">
+            <div class="table-toolbar">
+              <input type="search" class="admin-input" placeholder="搜索专家名称" data-expert-search>
+              <select class="admin-select" data-expert-filter-cat>
+                <option value="">全部分类</option>
+                <option value="office">办公协同部</option>
+                <option value="creative">创意生产部</option>
+                <option value="engineering">工程部</option>
+                <option value="research">学术教育部</option>
+              </select>
+              <select class="admin-select" data-expert-filter-status>
+                <option value="">全部状态</option>
+                <option value="published">已上架</option>
+                <option value="reviewing">审核中</option>
+                <option value="offline">已下架</option>
+              </select>
+            </div>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>专家名称</th>
+                  <th>分类</th>
+                  <th>来源</th>
+                  <th>状态</th>
+                  <th>热度</th>
+                  <th>好评</th>
+                  <th>添加量</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody data-expert-tbody></tbody>
+            </table>
+            <div class="admin-pagination" data-expert-pagination></div>
+          </div>
+        </section>
+
+        <!-- ===== PAGE: Tasks ===== -->
+        <section class="admin-page" data-page-panel="tasks">
+          <div class="page-header">
+            <h1>任务监控</h1>
+          </div>
+          <div class="admin-card">
+            <div class="table-toolbar">
+              <input type="search" class="admin-input" placeholder="搜索任务名称" data-task-search>
+              <select class="admin-select" data-task-filter-status>
+                <option value="">全部状态</option>
+                <option value="running">运行中</option>
+                <option value="paused">已暂停</option>
+                <option value="failed">失败</option>
+              </select>
+            </div>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>任务名称</th>
+                  <th>所属用户</th>
+                  <th>状态</th>
+                  <th>执行频率</th>
+                  <th>上次执行</th>
+                  <th>下次执行</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody data-task-tbody></tbody>
+            </table>
+            <div class="admin-pagination" data-task-pagination></div>
+          </div>
+        </section>
+
+        <!-- ===== PAGE: Token Statistics ===== -->
+        <section class="admin-page" data-page-panel="tokens">
+          <div class="page-header">
+            <div>
+              <h1>Token 统计</h1>
+              <p class="page-header-sub">模型消耗与费用概览</p>
+            </div>
+          </div>
+          <div class="stat-cards-grid" data-token-stats></div>
+          <div class="charts-row">
+            <div class="admin-card chart-card">
+              <div class="admin-card-title">按模型消耗分布</div>
+              <div class="model-bars" data-model-bars></div>
+            </div>
+            <div class="admin-card chart-card">
+              <div class="admin-card-title">每日消耗趋势（近 7 天）</div>
+              <div class="css-bar-chart" data-chart-token-daily></div>
+              <div class="chart-axis"><span>04-26</span><span>04-29</span><span>05-02</span></div>
+            </div>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-title">用户消耗排行 Top 10</div>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>排名</th>
+                  <th>用户</th>
+                  <th>Token 消耗</th>
+                  <th>费用估算</th>
+                  <th>占比</th>
+                </tr>
+              </thead>
+              <tbody data-token-rank-tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== PAGE: Organizations ===== -->
+        <section class="admin-page" data-page-panel="orgs">
+          <div class="page-header">
+            <h1>组织管理</h1>
+            <button class="admin-btn admin-btn-primary"><i data-icon="plus"></i> 新增组织</button>
+          </div>
+          <div class="stat-cards-grid" data-org-stats></div>
+          <div class="admin-card">
+            <div class="admin-card-title">组织列表</div>
+            <table class="admin-table">
+              <thead>
+                <tr><th>组织名称</th><th>部门数</th><th>成员数</th><th>Token 额度</th><th>存储配额</th><th>已用存储</th><th>操作</th></tr>
+              </thead>
+              <tbody data-org-tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== PAGE: Models ===== -->
+        <section class="admin-page" data-page-panel="models">
+          <div class="page-header">
+            <h1>模型管理</h1>
+            <button class="admin-btn admin-btn-primary"><i data-icon="plus"></i> 接入模型</button>
+          </div>
+          <div class="admin-card">
+            <table class="admin-table">
+              <thead>
+                <tr><th>模型名称</th><th>提供商</th><th>输入单价</th><th>输出单价</th><th>并发上限</th><th>状态</th><th>操作</th></tr>
+              </thead>
+              <tbody data-model-tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== PAGE: Storage ===== -->
+        <section class="admin-page" data-page-panel="storage">
+          <div class="page-header">
+            <div><h1>存储管理</h1><p class="page-header-sub">文件存储用量与配额管控</p></div>
+          </div>
+          <div class="stat-cards-grid" data-storage-stats></div>
+          <div class="charts-row">
+            <div class="admin-card chart-card">
+              <div class="admin-card-title">文件类型分布</div>
+              <div class="model-bars" data-file-type-bars></div>
+            </div>
+            <div class="admin-card chart-card">
+              <div class="admin-card-title">存储增长趋势（近 30 天）</div>
+              <div class="css-bar-chart" data-chart-storage-trend></div>
+              <div class="chart-axis"><span>04-03</span><span>04-17</span><span>05-02</span></div>
+            </div>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-title">组织存储排行</div>
+            <table class="admin-table">
+              <thead>
+                <tr><th>排名</th><th>组织</th><th>已用存储</th><th>配额</th><th>使用率</th><th>文件数</th></tr>
+              </thead>
+              <tbody data-storage-rank-tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== PAGE: Plans ===== -->
+        <section class="admin-page" data-page-panel="plans">
+          <div class="page-header">
+            <h1>套餐管理</h1>
+            <button class="admin-btn admin-btn-primary"><i data-icon="plus"></i> 新增套餐</button>
+          </div>
+          <div class="plan-cards-grid" data-plan-cards></div>
+          <div class="admin-card">
+            <div class="admin-card-title">套餐订阅统计</div>
+            <table class="admin-table">
+              <thead>
+                <tr><th>套餐</th><th>当前用户数</th><th>月收入</th><th>Token 额度</th><th>存储配额</th><th>状态</th><th>操作</th></tr>
+              </thead>
+              <tbody data-plan-tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== PAGE: Roles ===== -->
+        <section class="admin-page" data-page-panel="roles">
+          <div class="page-header">
+            <h1>角色权限</h1>
+            <button class="admin-btn admin-btn-primary"><i data-icon="plus"></i> 新增角色</button>
+          </div>
+          <div class="role-cards-grid" data-role-cards></div>
+          <div class="admin-card">
+            <div class="admin-card-title">管理员列表</div>
+            <table class="admin-table">
+              <thead>
+                <tr><th>管理员</th><th>角色</th><th>邮箱</th><th>最后登录</th><th>状态</th><th>操作</th></tr>
+              </thead>
+              <tbody data-admin-tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== PAGE: Audit Log ===== -->
+        <section class="admin-page" data-page-panel="audit">
+          <div class="page-header">
+            <h1>操作日志</h1>
+          </div>
+          <div class="admin-card">
+            <div class="table-toolbar">
+              <input type="search" class="admin-input" placeholder="搜索操作人 / 内容" data-audit-search>
+              <select class="admin-select" data-audit-filter-module>
+                <option value="">全部模块</option>
+                <option value="用户管理">用户管理</option>
+                <option value="Agent 管理">Agent 管理</option>
+                <option value="专家管理">专家管理</option>
+                <option value="频道管理">频道管理</option>
+                <option value="系统设置">系统设置</option>
+              </select>
+            </div>
+            <table class="admin-table">
+              <thead>
+                <tr><th>时间</th><th>操作人</th><th>模块</th><th>操作类型</th><th>详情</th><th>IP</th></tr>
+              </thead>
+              <tbody data-audit-tbody></tbody>
+            </table>
+            <div class="admin-pagination" data-audit-pagination></div>
+          </div>
+        </section>
+
+        <!-- ===== PAGE: Settings ===== -->
+        <section class="admin-page" data-page-panel="settings">
+          <div class="page-header">
+            <h1>全局参数</h1>
+          </div>
+          <div class="settings-grid" data-settings-form></div>
+        </section>
+
+      </div><!-- /.admin-content -->
+    </div><!-- /.admin-main -->
+  </div><!-- /.admin-layout -->
+
+  <!-- ========== USER DETAIL MODAL ========== -->
+  <div class="admin-modal-layer" data-user-detail-modal aria-hidden="true">
+    <div class="admin-modal-backdrop" data-close-user-detail></div>
+    <div class="admin-modal admin-modal--wide">
+      <button class="admin-modal-close" data-close-user-detail aria-label="关闭"><i data-icon="x"></i></button>
+      <div data-user-detail-content></div>
+    </div>
+  </div>
+
+  <!-- ========== AGENT CONFIG MODAL ========== -->
+  <div class="admin-modal-layer" data-agent-config-modal aria-hidden="true">
+    <div class="admin-modal-backdrop" data-close-agent-config></div>
+    <div class="admin-modal admin-modal--wide">
+      <button class="admin-modal-close" data-close-agent-config aria-label="关闭"><i data-icon="x"></i></button>
+      <div data-agent-config-content></div>
+    </div>
+  </div>
+
+  <!-- ========== EXPERT REVIEW MODAL ========== -->
+  <div class="admin-modal-layer" data-expert-review-modal aria-hidden="true">
+    <div class="admin-modal-backdrop" data-close-expert-review></div>
+    <div class="admin-modal admin-modal--wide">
+      <button class="admin-modal-close" data-close-expert-review aria-label="关闭"><i data-icon="x"></i></button>
+      <div data-expert-review-content></div>
+    </div>
+  </div>
+
+  <!-- ========== TASK LOG MODAL ========== -->
+  <div class="admin-modal-layer" data-task-log-modal aria-hidden="true">
+    <div class="admin-modal-backdrop" data-close-task-log></div>
+    <div class="admin-modal admin-modal--wide">
+      <button class="admin-modal-close" data-close-task-log aria-label="关闭"><i data-icon="x"></i></button>
+      <div data-task-log-content></div>
+    </div>
+  </div>
+
+  <!-- ========== CHANNEL LOG MODAL ========== -->
+  <div class="admin-modal-layer" data-channel-log-modal aria-hidden="true">
+    <div class="admin-modal-backdrop" data-close-channel-log></div>
+    <div class="admin-modal admin-modal--wide">
+      <button class="admin-modal-close" data-close-channel-log aria-label="关闭"><i data-icon="x"></i></button>
+      <div data-channel-log-content></div>
+    </div>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
