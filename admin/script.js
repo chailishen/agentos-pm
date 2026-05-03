@@ -37,6 +37,7 @@ const icons = {
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path>',
   flame: '<path d="M8.5 14.5A3.5 3.5 0 0 0 12 18a3.5 3.5 0 0 0 3.5-3.5c0-1.8-.9-2.8-1.8-3.8-.8-.9-1.7-1.9-1.7-3.7-2.8 1.6-5 4.1-5 7.2A5 5 0 0 0 12 19a5 5 0 0 0 5-5c0-3.2-2-5.8-5-9"></path>',
   building: '<rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M9 22v-4h6v4"></path><path d="M8 6h.01"></path><path d="M16 6h.01"></path><path d="M8 10h.01"></path><path d="M16 10h.01"></path><path d="M8 14h.01"></path><path d="M16 14h.01"></path><path d="M12 6h.01"></path><path d="M12 10h.01"></path><path d="M12 14h.01"></path>',
+  briefcase: '<rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>',
   cpu: '<rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M9 9h6v6H9z"></path><path d="M9 1v3"></path><path d="M15 1v3"></path><path d="M9 20v3"></path><path d="M15 20v3"></path><path d="M20 9h3"></path><path d="M20 14h3"></path><path d="M1 9h3"></path><path d="M1 14h3"></path>',
   database: '<ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"></path>',
   "credit-card": '<rect x="1" y="4" width="22" height="16" rx="2"></rect><path d="M1 10h22"></path>',
@@ -62,7 +63,7 @@ const menuItems = document.querySelectorAll('.menu-item[data-page]');
 const pageNames = {
   dashboard: '首页看板',
   users: '用户管理',
-  orgs: '组织管理',
+  depts: '部门管理',
   agents: 'Agent 管理',
   models: '模型管理',
   channels: '频道管理',
@@ -73,6 +74,7 @@ const pageNames = {
   plans: '套餐管理',
   roles: '角色权限',
   audit: '操作日志',
+  enterprise: '企业设置',
   settings: '全局参数',
 };
 
@@ -115,27 +117,68 @@ const avatarColors = ['avatar-bg-1','avatar-bg-2','avatar-bg-3','avatar-bg-4','a
 function avatarClass(i) { return avatarColors[i % avatarColors.length]; }
 
 const mockUsers = [
-  { id:'u001', name:'三环小霸王', avatar:'三', phone:'138****1234', org:'AgentForge', dept:'产品体验组', plan:'pro', status:'active', lastActive:'2026-05-02 10:30', registered:'2026-03-15', tokens:245600, sessions:128, channels:['微信','飞书'], experts:3, tasks:2 },
-  { id:'u002', name:'李思远', avatar:'李', phone:'139****5678', org:'AgentForge', dept:'工程部', plan:'enterprise', status:'active', lastActive:'2026-05-02 09:15', registered:'2026-02-20', tokens:892400, sessions:356, channels:['钉钉'], experts:5, tasks:4 },
-  { id:'u003', name:'王芳', avatar:'王', phone:'136****9012', org:'AgentForge', dept:'设计部', plan:'pro', status:'active', lastActive:'2026-05-01 18:42', registered:'2026-03-01', tokens:156800, sessions:89, channels:['飞书'], experts:2, tasks:1 },
-  { id:'u004', name:'张伟', avatar:'张', phone:'135****3456', org:'创新科技', dept:'研发部', plan:'free', status:'active', lastActive:'2026-05-02 08:20', registered:'2026-04-10', tokens:42300, sessions:35, channels:[], experts:1, tasks:0 },
-  { id:'u005', name:'赵敏', avatar:'赵', phone:'137****7890', org:'创新科技', dept:'市场部', plan:'pro', status:'banned', lastActive:'2026-04-28 14:10', registered:'2026-03-20', tokens:78600, sessions:62, channels:['微信'], experts:2, tasks:1 },
-  { id:'u006', name:'刘洋', avatar:'刘', phone:'158****2345', org:'数据智能Lab', dept:'算法组', plan:'enterprise', status:'active', lastActive:'2026-05-02 11:05', registered:'2026-01-15', tokens:1245000, sessions:520, channels:['企业微信','钉钉'], experts:7, tasks:6 },
-  { id:'u007', name:'陈静', avatar:'陈', phone:'159****6789', org:'数据智能Lab', dept:'数据组', plan:'pro', status:'active', lastActive:'2026-05-01 16:30', registered:'2026-02-28', tokens:345600, sessions:178, channels:['飞书'], experts:4, tasks:3 },
-  { id:'u008', name:'孙鹏', avatar:'孙', phone:'133****0123', org:'AgentForge', dept:'运营部', plan:'free', status:'active', lastActive:'2026-04-30 09:15', registered:'2026-04-20', tokens:15200, sessions:12, channels:[], experts:0, tasks:0 },
-  { id:'u009', name:'周琳', avatar:'周', phone:'186****4567', org:'创新科技', dept:'产品部', plan:'pro', status:'active', lastActive:'2026-05-02 07:50', registered:'2026-03-10', tokens:198400, sessions:145, channels:['微信','飞书'], experts:3, tasks:2 },
-  { id:'u010', name:'吴昊', avatar:'吴', phone:'188****8901', org:'AgentForge', dept:'工程部', plan:'enterprise', status:'active', lastActive:'2026-05-01 20:30', registered:'2026-02-01', tokens:567800, sessions:289, channels:['钉钉','企业微信'], experts:6, tasks:5 },
-  { id:'u011', name:'郑雨', avatar:'郑', phone:'152****2346', org:'数据智能Lab', dept:'前端组', plan:'free', status:'active', lastActive:'2026-04-29 11:20', registered:'2026-04-15', tokens:28900, sessions:21, channels:[], experts:1, tasks:0 },
-  { id:'u012', name:'冯超', avatar:'冯', phone:'155****5670', org:'创新科技', dept:'AI部', plan:'pro', status:'banned', lastActive:'2026-04-25 15:00', registered:'2026-03-05', tokens:95400, sessions:76, channels:['钉钉'], experts:2, tasks:1 },
-  { id:'u013', name:'黄蕾', avatar:'黄', phone:'131****9013', org:'AgentForge', dept:'HR', plan:'free', status:'active', lastActive:'2026-05-02 09:00', registered:'2026-04-01', tokens:8700, sessions:8, channels:[], experts:0, tasks:0 },
-  { id:'u014', name:'杨帆', avatar:'杨', phone:'189****3457', org:'数据智能Lab', dept:'算法组', plan:'enterprise', status:'active', lastActive:'2026-05-02 10:45', registered:'2026-01-20', tokens:980200, sessions:412, channels:['飞书','企业微信'], experts:5, tasks:4 },
-  { id:'u015', name:'徐明', avatar:'徐', phone:'180****7891', org:'创新科技', dept:'后端组', plan:'pro', status:'active', lastActive:'2026-04-30 17:20', registered:'2026-03-25', tokens:213400, sessions:132, channels:['钉钉'], experts:3, tasks:2 },
+  { id:'u001', name:'三环小霸王', avatar:'三', phone:'138****1234', dept:'研发中心 / 产品体验组', plan:'pro', status:'active', lastActive:'2026-05-02 10:30', registered:'2026-03-15', tokens:245600, sessions:128, channels:['微信','飞书'], experts:3, tasks:2 },
+  { id:'u002', name:'李思远', avatar:'李', phone:'139****5678', dept:'研发中心 / 工程部', plan:'enterprise', status:'active', lastActive:'2026-05-02 09:15', registered:'2026-02-20', tokens:892400, sessions:356, channels:['钉钉'], experts:5, tasks:4 },
+  { id:'u003', name:'王芳', avatar:'王', phone:'136****9012', dept:'研发中心 / 设计部', plan:'pro', status:'active', lastActive:'2026-05-01 18:42', registered:'2026-03-01', tokens:156800, sessions:89, channels:['飞书'], experts:2, tasks:1 },
+  { id:'u004', name:'张伟', avatar:'张', phone:'135****3456', dept:'市场与客户成功 / 后端交付组', plan:'free', status:'active', lastActive:'2026-05-02 08:20', registered:'2026-04-10', tokens:42300, sessions:35, channels:[], experts:1, tasks:0 },
+  { id:'u005', name:'赵敏', avatar:'赵', phone:'137****7890', dept:'市场与客户成功 / 市场部', plan:'pro', status:'banned', lastActive:'2026-04-28 14:10', registered:'2026-03-20', tokens:78600, sessions:62, channels:['微信'], experts:2, tasks:1 },
+  { id:'u006', name:'刘洋', avatar:'刘', phone:'158****2345', dept:'数据平台 / 算法组', plan:'enterprise', status:'active', lastActive:'2026-05-02 11:05', registered:'2026-01-15', tokens:1245000, sessions:520, channels:['企业微信','钉钉'], experts:7, tasks:6 },
+  { id:'u007', name:'陈静', avatar:'陈', phone:'159****6789', dept:'数据平台 / 数据组', plan:'pro', status:'active', lastActive:'2026-05-01 16:30', registered:'2026-02-28', tokens:345600, sessions:178, channels:['飞书'], experts:4, tasks:3 },
+  { id:'u008', name:'孙鹏', avatar:'孙', phone:'133****0123', dept:'研发中心 / 运营部', plan:'free', status:'active', lastActive:'2026-04-30 09:15', registered:'2026-04-20', tokens:15200, sessions:12, channels:[], experts:0, tasks:0 },
+  { id:'u009', name:'周琳', avatar:'周', phone:'186****4567', dept:'市场与客户成功 / 产品部', plan:'pro', status:'active', lastActive:'2026-05-02 07:50', registered:'2026-03-10', tokens:198400, sessions:145, channels:['微信','飞书'], experts:3, tasks:2 },
+  { id:'u010', name:'吴昊', avatar:'吴', phone:'188****8901', dept:'研发中心 / 工程部', plan:'enterprise', status:'active', lastActive:'2026-05-01 20:30', registered:'2026-02-01', tokens:567800, sessions:289, channels:['钉钉','企业微信'], experts:6, tasks:5 },
+  { id:'u011', name:'郑雨', avatar:'郑', phone:'152****2346', dept:'数据平台 / 前端组', plan:'free', status:'active', lastActive:'2026-04-29 11:20', registered:'2026-04-15', tokens:28900, sessions:21, channels:[], experts:1, tasks:0 },
+  { id:'u012', name:'冯超', avatar:'冯', phone:'155****5670', dept:'市场与客户成功 / AI 创新组', plan:'pro', status:'banned', lastActive:'2026-04-25 15:00', registered:'2026-03-05', tokens:95400, sessions:76, channels:['钉钉'], experts:2, tasks:1 },
+  { id:'u013', name:'黄蕾', avatar:'黄', phone:'131****9013', dept:'研发中心 / HR 与行政', plan:'free', status:'active', lastActive:'2026-05-02 09:00', registered:'2026-04-01', tokens:8700, sessions:8, channels:[], experts:0, tasks:0 },
+  { id:'u014', name:'杨帆', avatar:'杨', phone:'189****3457', dept:'数据平台 / 算法组', plan:'enterprise', status:'active', lastActive:'2026-05-02 10:45', registered:'2026-01-20', tokens:980200, sessions:412, channels:['飞书','企业微信'], experts:5, tasks:4 },
+  { id:'u015', name:'徐明', avatar:'徐', phone:'180****7891', dept:'市场与客户成功 / 后端交付组', plan:'pro', status:'active', lastActive:'2026-04-30 17:20', registered:'2026-03-25', tokens:213400, sessions:132, channels:['钉钉'], experts:3, tasks:2 },
 ];
 
 const mockAgents = [
-  { id:'a001', name:'Hermes Agent', status:'running', model:'deepseek-chat', creator:'三环小霸王', userCount:42, sessionCount:1580, created:'2026-03-01' },
-  { id:'a002', name:'日程助理', status:'running', model:'gpt-4o', creator:'李思远', userCount:18, sessionCount:420, created:'2026-03-15' },
-  { id:'a003', name:'文档摘要Bot', status:'stopped', model:'claude-3.5-sonnet', creator:'王芳', userCount:0, sessionCount:85, created:'2026-04-10' },
+  {
+    id:'a001', name:'Hermes Agent', status:'running', model:'deepseek-chat', creator:'三环小霸王', userCount:42, sessionCount:1580, created:'2026-03-01',
+    detail: {
+      description:'分析业务上下文、串联工具与知识库，面向协作场景的稳定应答。',
+      template:'enterprise',
+      runtime:'14d 7h',
+      systemPrompt:'你是 Hermes Agent，服务企业内部协作：\n1. 基于知识库与上下文回答问题\n2. 协助摘要、改写与起草草稿\n3. 按需建议可调用的工具链路\n行为准则：中文回复、引用来源、不确定时明确说明；不输出机密与外泄风险内容。',
+      tasks24h:87,
+      tokens24h:'124K',
+      cost24h:'¥186',
+      activeTasks:1,
+      maxConcurrency:3,
+      channels:[
+        { name:'飞书', emoji:'🐦', enabled:true },
+        { name:'Slack', emoji:'💬', enabled:true },
+      ],
+      counts:{ skills:4, tools:18, subAgents:3, memory:14, env:1, security:2, automation:3 },
+    },
+  },
+  {
+    id:'a002', name:'日程助理', status:'running', model:'gpt-4o', creator:'李思远', userCount:18, sessionCount:420, created:'2026-03-15',
+    detail: {
+      description:'解析自然语言日程意图，同步日历与提醒。',
+      template:'calendar',
+      runtime:'9d 2h',
+      tasks24h:34,
+      tokens24h:'52K',
+      cost24h:'¥78',
+      activeTasks:2,
+      channels:[ { name:'钉钉', emoji:'📌', enabled:true }, { name:'企业微信', emoji:'🏢', enabled:false } ],
+      counts:{ skills:3, tools:8, subAgents:1, memory:6, env:1, security:1, automation:2 },
+    },
+  },
+  {
+    id:'a003', name:'文档摘要Bot', status:'stopped', model:'claude-3.5-sonnet', creator:'王芳', userCount:0, sessionCount:85, created:'2026-04-10',
+    detail: {
+      description:'长文档分段摘要与要点提取（当前已停用）。',
+      template:'docs',
+      runtime:'—',
+      activeTasks:0,
+      channels:[ { name:'飞书', emoji:'🐦', enabled:false } ],
+      counts:{ skills:2, tools:5, subAgents:0, memory:3, env:0, security:1, automation:0 },
+    },
+  },
   { id:'a004', name:'代码审查助手', status:'running', model:'deepseek-chat', creator:'刘洋', userCount:28, sessionCount:960, created:'2026-02-15' },
   { id:'a005', name:'客服应答机器人', status:'running', model:'qwen-max', creator:'周琳', userCount:35, sessionCount:2100, created:'2026-01-20' },
   { id:'a006', name:'数据分析助理', status:'stopped', model:'gpt-4o', creator:'陈静', userCount:0, sessionCount:210, created:'2026-04-05' },
@@ -221,16 +264,16 @@ const tokenByModel = [
 ];
 
 const tokenUserRanking = [
-  { rank:1, name:'刘洋', dept:'数据智能Lab', tokens:'1,245K', cost:'¥248', percent:'9.7%' },
-  { rank:2, name:'杨帆', dept:'数据智能Lab', tokens:'980K', cost:'¥196', percent:'7.7%' },
-  { rank:3, name:'李思远', dept:'AgentForge', tokens:'892K', cost:'¥178', percent:'6.9%' },
-  { rank:4, name:'吴昊', dept:'AgentForge', tokens:'568K', cost:'¥113', percent:'4.4%' },
-  { rank:5, name:'陈静', dept:'数据智能Lab', tokens:'346K', cost:'¥69', percent:'2.7%' },
-  { rank:6, name:'三环小霸王', dept:'AgentForge', tokens:'246K', cost:'¥49', percent:'1.9%' },
-  { rank:7, name:'徐明', dept:'创新科技', tokens:'213K', cost:'¥42', percent:'1.7%' },
-  { rank:8, name:'周琳', dept:'创新科技', tokens:'198K', cost:'¥39', percent:'1.5%' },
-  { rank:9, name:'王芳', dept:'AgentForge', tokens:'157K', cost:'¥31', percent:'1.2%' },
-  { rank:10, name:'冯超', dept:'创新科技', tokens:'95K', cost:'¥19', percent:'0.7%' },
+  { rank:1, name:'刘洋', dept:'数据平台 / 算法组', tokens:'1,245K', cost:'¥248', percent:'9.7%' },
+  { rank:2, name:'杨帆', dept:'数据平台 / 算法组', tokens:'980K', cost:'¥196', percent:'7.7%' },
+  { rank:3, name:'李思远', dept:'研发中心 / 工程部', tokens:'892K', cost:'¥178', percent:'6.9%' },
+  { rank:4, name:'吴昊', dept:'研发中心 / 工程部', tokens:'568K', cost:'¥113', percent:'4.4%' },
+  { rank:5, name:'陈静', dept:'数据平台 / 数据组', tokens:'346K', cost:'¥69', percent:'2.7%' },
+  { rank:6, name:'三环小霸王', dept:'研发中心 / 产品体验组', tokens:'246K', cost:'¥49', percent:'1.9%' },
+  { rank:7, name:'徐明', dept:'市场与客户成功 / 后端交付组', tokens:'213K', cost:'¥42', percent:'1.7%' },
+  { rank:8, name:'周琳', dept:'市场与客户成功 / 产品部', tokens:'198K', cost:'¥39', percent:'1.5%' },
+  { rank:9, name:'王芳', dept:'研发中心 / 设计部', tokens:'157K', cost:'¥31', percent:'1.2%' },
+  { rank:10, name:'冯超', dept:'市场与客户成功 / AI 创新组', tokens:'95K', cost:'¥19', percent:'0.7%' },
 ];
 
 // ----------------------------------------------------------
@@ -240,6 +283,61 @@ function formatNum(n) {
   if (n >= 10000) return (n / 10000).toFixed(1) + 'w';
   if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
   return String(n);
+}
+
+/** 列表与详情中统一脱敏展示手机号；已是脱敏格式则原样返回 */
+function displayPhone(phone) {
+  const d = String(phone || '').replace(/\D/g, '');
+  if (d.length === 11) return d.slice(0, 3) + '****' + d.slice(-4);
+  return phone || '—';
+}
+
+function normalizePhone11(raw) {
+  const d = String(raw || '').replace(/\D/g, '');
+  return d.length === 11 ? d : '';
+}
+
+function nextUserId() {
+  let max = 0;
+  mockUsers.forEach(u => {
+    const m = /^u(\d+)$/.exec(u.id);
+    if (m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  return 'u' + String(max + 1).padStart(3, '0');
+}
+
+function userAvatarChar(name) {
+  const t = String(name || '').trim();
+  if (!t) return '?';
+  return [...t][0];
+}
+
+function todayDateStr() {
+  const t = new Date();
+  const y = t.getFullYear();
+  const m = String(t.getMonth() + 1).padStart(2, '0');
+  const d = String(t.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function isPhoneTaken(digits11) {
+  return mockUsers.some(u => normalizePhone11(u.phone) === digits11);
+}
+
+function departmentFullPath(d) {
+  return d.parent === '—' ? d.name : `${d.parent} / ${d.name}`;
+}
+
+function refreshUserCreateDeptDatalist() {
+  const dl = document.getElementById('user-create-dept-list');
+  if (!dl) return;
+  dl.replaceChildren();
+  const paths = [...new Set(mockDepartments.map(departmentFullPath))].sort();
+  paths.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p;
+    dl.appendChild(opt);
+  });
 }
 
 const planTagMap = {
@@ -357,7 +455,9 @@ function getFilteredUsers() {
   const statusF = document.querySelector('[data-user-filter-status]')?.value || '';
   const planF = document.querySelector('[data-user-filter-plan]')?.value || '';
   return mockUsers.filter(u => {
-    if (search && !u.name.toLowerCase().includes(search) && !u.phone.includes(search)) return false;
+    const phoneDisp = displayPhone(u.phone);
+    const phoneMatch = u.phone.includes(search) || phoneDisp.includes(search) || normalizePhone11(u.phone).includes(search);
+    if (search && !u.name.toLowerCase().includes(search) && !phoneMatch) return false;
     if (statusF && u.status !== statusF) return false;
     if (planF && u.plan !== planF) return false;
     return true;
@@ -375,9 +475,9 @@ function renderUserTable() {
       const pt = planTagMap[u.plan] || planTagMap.free;
       const st = statusTagMap[u.status] || statusTagMap.active;
       return `<tr>
-        <td><div class="user-cell"><span class="user-cell-avatar ${avatarClass(start + i)}">${u.avatar}</span><div class="user-cell-info"><div class="user-cell-name">${u.name}</div><div class="user-cell-sub">${u.org} · ${u.dept}</div></div></div></td>
-        <td>${u.phone}</td>
-        <td>${u.org} / ${u.dept}</td>
+        <td><div class="user-cell"><span class="user-cell-avatar ${avatarClass(start + i)}">${u.avatar}</span><div class="user-cell-info"><div class="user-cell-name">${u.name}</div><div class="user-cell-sub">${u.dept}</div></div></div></td>
+        <td>${displayPhone(u.phone)}</td>
+        <td>${u.dept}</td>
         <td>${renderTag(pt.text, pt.cls)}</td>
         <td>${renderTag(st.text, st.cls)}</td>
         <td class="text-muted">${u.lastActive}</td>
@@ -407,7 +507,7 @@ function openUserDetail(userId) {
       <span class="user-detail-avatar ${avatarClass(idx)}">${u.avatar}</span>
       <div>
         <div class="user-detail-name">${u.name} ${renderTag(st.text, st.cls)} ${renderTag(pt.text, pt.cls)}</div>
-        <div class="user-detail-meta">${u.phone} · ${u.org} · ${u.dept} · 注册于 ${u.registered}</div>
+        <div class="user-detail-meta">${displayPhone(u.phone)} · ${u.dept} · 注册于 ${u.registered}</div>
       </div>
     </div>
     <div class="user-detail-stats">
@@ -445,9 +545,204 @@ function closeUserDetail() {
   modal.setAttribute('aria-hidden', 'true');
 }
 
+// --- User Create Modal ---
+function openUserCreateModal() {
+  refreshUserCreateDeptDatalist();
+  const modal = document.querySelector('[data-user-create-modal]');
+  const form = document.querySelector('[data-user-create-form]');
+  const err = document.querySelector('[data-user-create-error]');
+  if (form) {
+    form.reset();
+    const plan = form.querySelector('[name="plan"]');
+    const status = form.querySelector('[name="status"]');
+    if (plan) plan.value = 'free';
+    if (status) status.value = 'active';
+  }
+  if (err) {
+    err.hidden = true;
+    err.textContent = '';
+  }
+  if (modal) {
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    const first = document.getElementById('user-create-name');
+    requestAnimationFrame(() => first?.focus());
+  }
+}
+
+function closeUserCreateModal() {
+  const modal = document.querySelector('[data-user-create-modal]');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+}
+
+function submitUserCreateForm(form) {
+  const errEl = document.querySelector('[data-user-create-error]');
+  const name = (form.name?.value || '').trim();
+  const phoneRaw = normalizePhone11(form.phone?.value);
+  const dept = (form.dept?.value || '').trim();
+  const plan = form.plan?.value || 'free';
+  const status = form.status?.value || 'active';
+
+  if (!name) {
+    if (errEl) { errEl.textContent = '请填写昵称。'; errEl.hidden = false; }
+    return;
+  }
+  if (!/^1[3-9]\d{9}$/.test(phoneRaw)) {
+    if (errEl) { errEl.textContent = '请输入有效的 11 位手机号。'; errEl.hidden = false; }
+    return;
+  }
+  if (isPhoneTaken(phoneRaw)) {
+    if (errEl) { errEl.textContent = '该手机号已存在，请更换或其他用户已占用。'; errEl.hidden = false; }
+    return;
+  }
+  if (!dept) {
+    if (errEl) { errEl.textContent = '请选择或填写所属部门。'; errEl.hidden = false; }
+    return;
+  }
+  if (errEl) errEl.hidden = true;
+
+  mockUsers.push({
+    id: nextUserId(),
+    name,
+    avatar: userAvatarChar(name),
+    phone: phoneRaw,
+    dept,
+    plan,
+    status,
+    lastActive: '从未登录',
+    registered: todayDateStr(),
+    tokens: 0,
+    sessions: 0,
+    channels: [],
+    experts: 0,
+    tasks: 0,
+  });
+
+  userPage = 1;
+  renderUserTable();
+  closeUserCreateModal();
+}
+
+function fillDeptParentSelect() {
+  const sel = document.getElementById('dept-create-parent');
+  if (!sel) return;
+  while (sel.options.length > 1) sel.remove(1);
+  mockDepartments.forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d.name;
+    opt.textContent = departmentFullPath(d);
+    sel.appendChild(opt);
+  });
+}
+
+function openDeptCreateModal() {
+  fillDeptParentSelect();
+  const modal = document.querySelector('[data-dept-create-modal]');
+  const form = document.querySelector('[data-dept-create-form]');
+  const err = document.querySelector('[data-dept-create-error]');
+  if (form) {
+    form.reset();
+    const st = form.querySelector('[name="status"]');
+    if (st) st.value = 'active';
+  }
+  if (err) {
+    err.hidden = true;
+    err.textContent = '';
+  }
+  if (modal) {
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.getElementById('dept-create-name')?.focus();
+  }
+}
+
+function closeDeptCreateModal() {
+  const modal = document.querySelector('[data-dept-create-modal]');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+}
+
+function submitDeptCreateForm(form) {
+  const errEl = document.querySelector('[data-dept-create-error]');
+  const name = (form.name?.value || '').trim();
+  const code = (form.code?.value || '').trim();
+  const parentVal = (form.parent?.value || '').trim();
+  const parentDisp = parentVal ? parentVal : '—';
+  const manager = (form.manager?.value || '').trim();
+  let tokenQuota = (form.tokenQuota?.value || '').trim();
+  let storageQuota = (form.storageQuota?.value || '').trim();
+  const status = form.status?.value === 'disabled' ? 'disabled' : 'active';
+  const remark = (form.remark?.value || '').trim();
+
+  if (!name) {
+    if (errEl) { errEl.textContent = '请填写部门名称。'; errEl.hidden = false; }
+    return;
+  }
+  if (mockDepartments.some(d => d.name === name && d.parent === parentDisp)) {
+    if (errEl) { errEl.textContent = '同级下已存在同名部门。'; errEl.hidden = false; }
+    return;
+  }
+  if (parentDisp === '—') {
+    if (!tokenQuota || !storageQuota) {
+      if (errEl) { errEl.textContent = '顶级部门请填写 Token 额度与存储配额。'; errEl.hidden = false; }
+      return;
+    }
+  } else {
+    if (!tokenQuota) tokenQuota = '继承';
+    if (!storageQuota) storageQuota = '继承';
+  }
+
+  const parentDept = parentVal ? mockDepartments.find(x => x.name === parentVal) : null;
+  if (parentVal && !parentDept) {
+    if (errEl) { errEl.textContent = '上级部门无效。'; errEl.hidden = false; }
+    return;
+  }
+
+  if (errEl) errEl.hidden = true;
+
+  if (parentDept) parentDept.childCount = (parentDept.childCount || 0) + 1;
+
+  mockDepartments.push({
+    id: nextDeptId(),
+    name,
+    parent: parentDisp,
+    manager: manager || '—',
+    code: code || '—',
+    childCount: 0,
+    members: 0,
+    tokenQuota,
+    storageQuota,
+    usedStorage: '—',
+    status,
+    ...(remark ? { remark } : {}),
+  });
+
+  refreshUserCreateDeptDatalist();
+  renderDeptsPage();
+  closeDeptCreateModal();
+}
+
 // --- Agents ---
 let agentPage = 1;
 const agentPageSize = 8;
+let agentViewMode = 'list';
+
+function applyAgentViewMode() {
+  const listWrap = document.querySelector('[data-agent-view-list]');
+  const cardWrap = document.querySelector('[data-agent-view-card]');
+  document.querySelectorAll('[data-agent-view]').forEach(btn => {
+    const active = btn.dataset.agentView === agentViewMode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  if (listWrap) listWrap.hidden = agentViewMode !== 'list';
+  if (cardWrap) cardWrap.hidden = agentViewMode !== 'card';
+}
 
 function getFilteredAgents() {
   const search = (document.querySelector('[data-agent-search]')?.value || '').toLowerCase();
@@ -459,22 +754,185 @@ function getFilteredAgents() {
   });
 }
 
+function escapeHtml(text) {
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildAgentDetail(a) {
+  const d = a.detail || {};
+  const channels = d.channels || [{ name:'微信', emoji:'💬', enabled: a.status === 'running' }];
+  const activeCh = typeof d.activeChannels === 'number'
+    ? d.activeChannels
+    : channels.filter(c => c.enabled).length;
+  const counts = {
+    skills: d.counts?.skills ?? 2,
+    tools: d.counts?.tools ?? 6,
+    subAgents: d.counts?.subAgents ?? 1,
+    memory: d.counts?.memory ?? 4,
+    env: d.counts?.env ?? 1,
+    security: d.counts?.security ?? 1,
+    automation: d.counts?.automation ?? 1,
+  };
+  const tokEst = Math.floor((a.sessionCount || 0) * 68);
+  const tokensDefault = tokEst >= 1000
+    ? `${(tokEst / 1000).toFixed(tokEst >= 10000 ? 0 : 1)}K`.replace(/\.0K$/, 'K')
+    : String(tokEst);
+  return {
+    description: d.description || `由 ${a.creator} 创建，模型 ${a.model}。`,
+    template: d.template || 'default',
+    runtime: d.runtime !== undefined ? d.runtime : '—',
+    systemPrompt: d.systemPrompt || '你是一个专业的 AI 助手，请用中文回复用户的问题。保持回答简洁、准确。',
+    tasks24h: d.tasks24h ?? Math.min(120, Math.max(0, Math.floor((a.sessionCount || 0) / 20))),
+    tokens24h: d.tokens24h ?? tokensDefault,
+    cost24h: d.cost24h ?? `¥${Math.max(1, Math.floor((a.sessionCount || 0) * 0.1))}`,
+    activeTasks: d.activeTasks !== undefined ? d.activeTasks : (a.status === 'running' ? 1 : 0),
+    maxConcurrency: d.maxConcurrency ?? 3,
+    channels,
+    counts,
+    activeChannels: activeCh,
+  };
+}
+
+function bindAgentDetailTabs(root) {
+  const tabs = root.querySelectorAll('[data-agent-detail-tab]');
+  const panels = root.querySelectorAll('[data-agent-detail-panel]');
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.agentDetailTab;
+      tabs.forEach(b => b.classList.toggle('agent-detail-tab--active', b.dataset.agentDetailTab === id));
+      panels.forEach(p => { p.hidden = p.dataset.agentDetailPanel !== id; });
+    });
+  });
+}
+
+function renderAgentDetailPage(agent) {
+  const root = document.querySelector('[data-agent-detail-root]');
+  if (!root) return;
+  const a = typeof agent === 'string' ? mockAgents.find(x => x.id === agent) : agent;
+  if (!a) return;
+  const st = agentStatusMap[a.status] || agentStatusMap.running;
+  const info = buildAgentDetail(a);
+  const c = info.counts;
+  const tabRow = [
+    { id:'overview', label:'概览' },
+    { id:'skills', label:'技能', count: c.skills },
+    { id:'tools', label:'工具', count: c.tools },
+    { id:'sub', label:'SubAgent', count: c.subAgents },
+    { id:'memory', label:'记忆', count: c.memory },
+    { id:'env', label:'环境', count: c.env },
+    { id:'security', label:'安全', count: c.security },
+    { id:'auto', label:'自动化', count: c.automation },
+    { id:'activity', label:'活动' },
+    { id:'settings', label:'设置' },
+  ];
+  root.innerHTML = `
+    <header class="agent-detail-hero">
+      <div class="agent-detail-hero__main">
+        <div class="agent-detail-hero__icon">${iconSvg('bot')}</div>
+        <div class="agent-detail-hero__text">
+          <div class="agent-detail-hero__title-row">
+            <h1 class="agent-detail-hero__title">${escapeHtml(a.name)}</h1>
+            ${renderTag(st.text, st.cls)}
+          </div>
+          <p class="agent-detail-hero__desc">${escapeHtml(info.description)}</p>
+        </div>
+      </div>
+      <div class="agent-detail-hero__actions">
+        <button type="button" class="admin-btn admin-btn-default">${iconSvg('pause')} 暂停</button>
+        <button type="button" class="admin-btn admin-btn-primary">${iconSvg('play')} 重启</button>
+      </div>
+    </header>
+    <nav class="agent-detail-tabs" role="tablist">
+      ${tabRow.map((t, i) => `
+        <button type="button" role="tab" class="agent-detail-tab ${i === 0 ? 'agent-detail-tab--active' : ''}"
+          data-agent-detail-tab="${t.id}" aria-selected="${i === 0 ? 'true' : 'false'}">
+          ${escapeHtml(t.label)}${t.count !== undefined ? ` <span class="agent-detail-tab__count">${t.count}</span>` : ''}
+        </button>
+      `).join('')}
+    </nav>
+    <div class="agent-detail-panels">
+      <div class="agent-detail-panel" data-agent-detail-panel="overview">
+        <div class="admin-card agent-detail-card">
+          <div class="agent-detail-card__head"><span class="admin-card-title" style="margin:0">智能体信息</span></div>
+          <dl class="agent-detail-meta-grid">
+            <div><dt>智能体 ID</dt><dd><code>${escapeHtml(a.id)}</code></dd></div>
+            <div><dt>模型</dt><dd>${escapeHtml(a.model)}</dd></div>
+            <div><dt>模板</dt><dd><code>${escapeHtml(info.template)}</code></dd></div>
+            <div><dt>运行时长</dt><dd>${escapeHtml(info.runtime)}</dd></div>
+            <div><dt>创建时间</dt><dd>${escapeHtml(a.created)}</dd></div>
+          </dl>
+        </div>
+        <div class="agent-detail-metrics">
+          <div class="agent-detail-metric"><span class="agent-detail-metric__val">${info.tasks24h}</span><span class="agent-detail-metric__label">任务数（24 小时）</span></div>
+          <div class="agent-detail-metric"><span class="agent-detail-metric__val">${escapeHtml(info.tokens24h)}</span><span class="agent-detail-metric__label">Token 用量（24 小时）</span></div>
+          <div class="agent-detail-metric"><span class="agent-detail-metric__val">${escapeHtml(info.cost24h)}</span><span class="agent-detail-metric__label">成本（24 小时）</span></div>
+          <div class="agent-detail-metric"><span class="agent-detail-metric__val">${info.activeTasks} / ${info.maxConcurrency}</span><span class="agent-detail-metric__label">活跃任务 / 最大并发</span></div>
+          <div class="agent-detail-metric"><span class="agent-detail-metric__val">${info.activeChannels}</span><span class="agent-detail-metric__label">活跃渠道</span></div>
+        </div>
+        <div class="admin-card agent-detail-card">
+          <div class="agent-detail-card__head agent-detail-card__head--split">
+            <span class="admin-card-title" style="margin:0">已绑定渠道</span>
+            <span class="agent-detail-hint">在「设置」页签编辑</span>
+          </div>
+          <div class="agent-detail-channels">
+            ${info.channels.map(ch => `
+              <div class="agent-detail-channel-pill ${ch.enabled ? '' : 'agent-detail-channel-pill--off'}">
+                <span class="agent-detail-channel-pill__emoji">${ch.emoji || '💬'}</span>
+                <span>${escapeHtml(ch.name)}</span>
+                ${renderTag(ch.enabled ? '已启用' : '未启用', ch.enabled ? 'admin-tag--success' : 'admin-tag--default')}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+      ${['skills','tools','sub','memory','env','security','auto','activity','settings'].map(id => `
+        <div class="agent-detail-panel agent-detail-panel--placeholder" data-agent-detail-panel="${id}" hidden>
+          <div class="admin-card"><p class="text-muted" style="margin:0;font-size:14px;line-height:1.7">
+            「${tabRow.find(t => t.id === id)?.label || id}」模块为原型占位，配置请在「设置」页签中扩展。</p></div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  bindAgentDetailTabs(root);
+}
+
+function showAgentDetailPage(agentId) {
+  const a = mockAgents.find(x => x.id === agentId);
+  if (!a) return;
+  menuItems.forEach(item => item.classList.toggle('active', item.dataset.page === 'agents'));
+  document.querySelectorAll('[data-page-panel]').forEach(panel =>
+    panel.classList.toggle('active', panel.dataset.pagePanel === 'agent-detail')
+  );
+  const bc = document.querySelector('[data-breadcrumb]');
+  if (bc) {
+    bc.innerHTML = `<button type="button" class="crumb-link" data-crumb-agents>Agent 管理</button><span class="crumb-sep">/</span><span class="crumb-current">${escapeHtml(a.name)}</span>`;
+  }
+  renderAgentDetailPage(a);
+}
+
+function closeAgentDetailPage() {
+  setPage('agents');
+}
+
 function renderAgentTable() {
   const filtered = getFilteredAgents();
   const start = (agentPage - 1) * agentPageSize;
   const pageData = filtered.slice(start, start + agentPageSize);
   const tbody = document.querySelector('[data-agent-tbody]');
+  const cardGrid = document.querySelector('[data-agent-card-grid]');
 
   if (tbody) {
     tbody.innerHTML = pageData.map(a => {
       const st = agentStatusMap[a.status] || agentStatusMap.running;
       return `<tr>
-        <td><strong>${a.name}</strong></td>
+        <td><span class="admin-table__cell-link" role="link" tabindex="0" data-agent-detail="${a.id}">${escapeHtml(a.creator)}</span></td>
+        <td><span class="admin-table__cell-link" role="link" tabindex="0" data-agent-detail="${a.id}"><code style="font-size:12px;color:var(--admin-text-3);background:var(--admin-bg-head);padding:2px 6px;border-radius:3px">${a.id}</code></span></td>
+        <td><span class="admin-table__cell-link admin-table__cell-link--strong" role="link" tabindex="0" data-agent-detail="${a.id}">${escapeHtml(a.name)}</span></td>
         <td>${renderTag(st.text, st.cls)}</td>
-        <td><code style="font-size:12px;color:var(--admin-text-3);background:var(--admin-bg-head);padding:2px 6px;border-radius:3px">${a.model}</code></td>
-        <td>${a.creator}</td>
-        <td>${a.userCount}</td>
-        <td>${formatNum(a.sessionCount)}</td>
         <td class="text-muted">${a.created}</td>
         <td class="table-actions">
           <button class="admin-btn-text" data-config-agent="${a.id}">${iconSvg('pencil')} 编辑</button>
@@ -484,8 +942,40 @@ function renderAgentTable() {
     }).join('');
   }
 
+  if (cardGrid) {
+    cardGrid.innerHTML = pageData.map(a => {
+      const st = agentStatusMap[a.status] || agentStatusMap.running;
+      return `<div class="agent-admin-card agent-admin-card--clickable" data-agent-detail="${a.id}">
+        <div class="agent-admin-card__head">
+          <div class="agent-admin-card__icon">${iconSvg('bot')}</div>
+          <div class="agent-admin-card__title-block">
+            <div class="agent-admin-card__title">${escapeHtml(a.name)}</div>
+            <div class="agent-admin-card__meta">
+              <code>${a.id}</code>
+              <span>${escapeHtml(a.creator)}</span>
+            </div>
+          </div>
+          ${renderTag(st.text, st.cls)}
+        </div>
+        <div class="agent-admin-card__meta-row">
+          <span class="agent-admin-card__meta-label">员工姓名</span>
+          <span class="agent-admin-card__meta-value">${a.creator}</span>
+          <span class="agent-admin-card__meta-label">创建时间</span>
+          <span class="agent-admin-card__meta-value text-muted">${a.created}</span>
+        </div>
+        <div class="agent-admin-card__foot">
+          <div class="table-actions">
+            <button class="admin-btn-text" data-config-agent="${a.id}">${iconSvg('pencil')} 编辑</button>
+            <button class="admin-btn-text ${a.status === 'running' ? 'danger' : ''}">${a.status === 'running' ? '停用' : '启用'}</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
   const pagEl = document.querySelector('[data-agent-pagination]');
   if (pagEl) renderPagination(pagEl, agentPage, filtered.length, agentPageSize);
+  applyAgentViewMode();
 }
 
 // --- Channels ---
@@ -660,11 +1150,32 @@ function renderTokenPage() {
 // 5b. New Module Mock Data
 // ----------------------------------------------------------
 
-const mockOrgs = [
-  { name:'AgentForge', depts:5, members:42, tokenQuota:'50M', storageQuota:'500GB', usedStorage:'186GB' },
-  { name:'创新科技', depts:4, members:28, tokenQuota:'20M', storageQuota:'200GB', usedStorage:'95GB' },
-  { name:'数据智能Lab', depts:3, members:18, tokenQuota:'30M', storageQuota:'300GB', usedStorage:'210GB' },
+let mockDepartments = [
+  { id:'d01', name:'研发中心', parent:'—', manager:'王磊', code:'ROOT-RD', childCount:5, members:2, tokenQuota:'50M', storageQuota:'500GB', usedStorage:'186GB', status:'active' },
+  { id:'d02', name:'工程部', parent:'研发中心', manager:'李思远', code:'RD-ENG', childCount:0, members:9, tokenQuota:'继承', storageQuota:'继承', usedStorage:'112GB', status:'active' },
+  { id:'d03', name:'设计部', parent:'研发中心', manager:'王芳', code:'RD-DES', childCount:0, members:4, tokenQuota:'继承', storageQuota:'继承', usedStorage:'28GB', status:'active' },
+  { id:'d04', name:'产品体验组', parent:'研发中心', manager:'三环小霸王', code:'RD-PD', childCount:0, members:3, tokenQuota:'继承', storageQuota:'继承', usedStorage:'18GB', status:'active' },
+  { id:'d05', name:'运营部', parent:'研发中心', manager:'孙鹏', code:'RD-OPS', childCount:0, members:2, tokenQuota:'继承', storageQuota:'继承', usedStorage:'12GB', status:'active' },
+  { id:'d06', name:'HR 与行政', parent:'研发中心', manager:'黄蕾', code:'RD-HR', childCount:0, members:1, tokenQuota:'继承', storageQuota:'继承', usedStorage:'4GB', status:'active' },
+  { id:'d07', name:'市场与客户成功', parent:'—', manager:'赵丽', code:'CS', childCount:4, members:1, tokenQuota:'20M', storageQuota:'200GB', usedStorage:'95GB', status:'active' },
+  { id:'d08', name:'市场部', parent:'市场与客户成功', manager:'赵敏', code:'CS-MKT', childCount:0, members:4, tokenQuota:'继承', storageQuota:'继承', usedStorage:'22GB', status:'active' },
+  { id:'d09', name:'产品部', parent:'市场与客户成功', manager:'周琳', code:'CS-PM', childCount:0, members:3, tokenQuota:'继承', storageQuota:'继承', usedStorage:'31GB', status:'active' },
+  { id:'d10', name:'AI 创新组', parent:'市场与客户成功', manager:'冯超', code:'CS-AI', childCount:0, members:2, tokenQuota:'继承', storageQuota:'继承', usedStorage:'15GB', status:'active' },
+  { id:'d11', name:'后端交付组', parent:'市场与客户成功', manager:'徐明', code:'CS-BE', childCount:0, members:4, tokenQuota:'继承', storageQuota:'继承', usedStorage:'27GB', status:'active' },
+  { id:'d12', name:'数据平台', parent:'—', manager:'刘洋', code:'DP', childCount:3, members:2, tokenQuota:'30M', storageQuota:'300GB', usedStorage:'210GB', status:'active' },
+  { id:'d13', name:'算法组', parent:'数据平台', manager:'杨帆', code:'DP-ALG', childCount:0, members:6, tokenQuota:'继承', storageQuota:'继承', usedStorage:'98GB', status:'active' },
+  { id:'d14', name:'数据组', parent:'数据平台', manager:'陈静', code:'DP-DATA', childCount:0, members:4, tokenQuota:'继承', storageQuota:'继承', usedStorage:'62GB', status:'active' },
+  { id:'d15', name:'前端组', parent:'数据平台', manager:'郑雨', code:'DP-FE', childCount:0, members:3, tokenQuota:'继承', storageQuota:'继承', usedStorage:'40GB', status:'active' },
 ];
+
+function nextDeptId() {
+  let max = 0;
+  mockDepartments.forEach(d => {
+    const m = /^d(\d+)$/.exec(d.id);
+    if (m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  return 'd' + String(max + 1).padStart(2, '0');
+}
 
 const mockModels = [
   { name:'deepseek-chat', provider:'DeepSeek', inputPrice:'¥1/M', outputPrice:'¥2/M', concurrency:100, status:'enabled', isDefault:true },
@@ -677,7 +1188,7 @@ const mockModels = [
 
 const storageStats = [
   { label:'总用量', value:'491GB', sub:'文件 389GB / 缓存 102GB', icon:'database', iconStyle:'icon-blue' },
-  { label:'总容量', value:'1TB', sub:'3 个组织配额合计', icon:'database', iconStyle:'icon-green' },
+  { label:'总容量', value:'1TB', sub:'顶级部门配额合计', icon:'database', iconStyle:'icon-green' },
   { label:'使用率', value:'47.8%', sub:'较上月 +3.2%', icon:'activity', iconStyle:'icon-orange' },
 ];
 const storageTrend = [310,318,325,328,335,340,348,352,358,365,370,378,382,389,395,400,408,412,418,425,430,438,442,448,455,460,468,472,480,491];
@@ -689,9 +1200,9 @@ const fileTypeData = [
   { type:'其他', size:20, color:'#FF4D4F' },
 ];
 const storageRanking = [
-  { rank:1, org:'数据智能Lab', used:'210GB', quota:'300GB', percent:'70.0%', files:'12,480' },
-  { rank:2, org:'AgentForge', used:'186GB', quota:'500GB', percent:'37.2%', files:'9,360' },
-  { rank:3, org:'创新科技', used:'95GB', quota:'200GB', percent:'47.5%', files:'5,120' },
+  { rank:1, dept:'数据平台', used:'210GB', quota:'300GB', percent:'70.0%', files:'12,480' },
+  { rank:2, dept:'研发中心', used:'186GB', quota:'500GB', percent:'37.2%', files:'9,360' },
+  { rank:3, dept:'市场与客户成功', used:'95GB', quota:'200GB', percent:'47.5%', files:'5,120' },
 ];
 
 const mockPlans = [
@@ -701,16 +1212,16 @@ const mockPlans = [
 ];
 
 const mockRoles = [
-  { name:'超级管理员', desc:'全局权限，管理所有组织和系统配置', members:2, permissions:['用户管理','Agent 管理','频道管理','专家管理','任务监控','Token 统计','存储管理','套餐管理','角色权限','操作日志','全局参数'], color:'#FF4D4F' },
-  { name:'组织管理员', desc:'管理本组织下的用户、Agent、配额', members:5, permissions:['用户管理','Agent 管理','频道管理','任务监控'], color:'#1677FF' },
+  { name:'超级管理员', desc:'全局权限，管理部门架构与系统配置', members:2, permissions:['用户管理','Agent 管理','频道管理','专家管理','任务监控','Token 统计','存储管理','套餐管理','角色权限','操作日志','全局参数'], color:'#FF4D4F' },
+  { name:'部门管理员', desc:'管理本部门及下级部门的用户、Agent、配额', members:5, permissions:['用户管理','Agent 管理','频道管理','任务监控'], color:'#1677FF' },
   { name:'运营人员', desc:'内容审核、专家市场管理、数据统计', members:8, permissions:['专家管理','任务监控','Token 统计','操作日志'], color:'#52C41A' },
 ];
 const mockAdmins = [
   { name:'系统管理员', role:'超级管理员', email:'admin@agentforge.ai', lastLogin:'2026-05-02 10:30', status:'active' },
   { name:'张伟', role:'超级管理员', email:'zhangwei@agentforge.ai', lastLogin:'2026-05-02 09:00', status:'active' },
-  { name:'李思远', role:'组织管理员', email:'lisiyuan@agentforge.ai', lastLogin:'2026-05-01 18:30', status:'active' },
-  { name:'周琳', role:'组织管理员', email:'zhoulin@chuangxin.com', lastLogin:'2026-05-02 08:15', status:'active' },
-  { name:'杨帆', role:'组织管理员', email:'yangfan@datalab.ai', lastLogin:'2026-04-30 17:20', status:'active' },
+  { name:'李思远', role:'部门管理员', email:'lisiyuan@agentforge.ai', lastLogin:'2026-05-01 18:30', status:'active' },
+  { name:'周琳', role:'部门管理员', email:'zhoulin@chuangxin.com', lastLogin:'2026-05-02 08:15', status:'active' },
+  { name:'杨帆', role:'部门管理员', email:'yangfan@datalab.ai', lastLogin:'2026-04-30 17:20', status:'active' },
   { name:'王芳', role:'运营人员', email:'wangfang@agentforge.ai', lastLogin:'2026-05-02 11:05', status:'active' },
   { name:'孙鹏', role:'运营人员', email:'sunpeng@agentforge.ai', lastLogin:'2026-04-29 09:40', status:'active' },
   { name:'陈静', role:'运营人员', email:'chenjing@datalab.ai', lastLogin:'2026-05-01 16:45', status:'disabled' },
@@ -731,7 +1242,7 @@ const mockAuditLogs = [
   { time:'2026-05-01 16:45', user:'王芳', module:'专家管理', action:'审核', detail:'驳回专家"文案纠错助手"，原因：描述不规范', ip:'10.0.1.22' },
   { time:'2026-05-01 14:20', user:'李思远', module:'Agent 管理', action:'停用', detail:'停用 Agent"营销文案助手"', ip:'10.0.2.8' },
   { time:'2026-05-01 11:30', user:'系统管理员', module:'系统设置', action:'创建', detail:'新增角色"数据分析师"', ip:'10.0.1.15' },
-  { time:'2026-05-01 09:00', user:'系统管理员', module:'用户管理', action:'导入', detail:'批量导入 8 名用户至"创新科技"组织', ip:'10.0.1.15' },
+  { time:'2026-05-01 09:00', user:'系统管理员', module:'用户管理', action:'导入', detail:'批量导入 8 名用户至「市场与客户成功」下设部门', ip:'10.0.1.15' },
 ];
 
 const globalSettings = [
@@ -787,16 +1298,83 @@ const mockTaskExecLogs = [
 // 5c. New Module Render Functions
 // ----------------------------------------------------------
 
-// --- Organizations ---
-function renderOrgsPage() {
-  const statsEl = document.querySelector('[data-org-stats]');
+// --- Departments ---
+const deptTreeCollapsed = new Set();
+
+function buildDepartmentsByParent() {
+  const byParent = new Map();
+  mockDepartments.forEach(d => {
+    const key = d.parent === '—' ? '__root__' : d.parent;
+    if (!byParent.has(key)) byParent.set(key, []);
+    byParent.get(key).push(d);
+  });
+  byParent.forEach(arr => arr.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN')));
+  return byParent;
+}
+
+function flattenDepartmentTreeRows(byParent, collapsedIds) {
+  const roots = byParent.get('__root__') || [];
+  const rows = [];
+  function walk(nodes, depth) {
+    for (const d of nodes) {
+      rows.push({ dept: d, depth });
+      const children = byParent.get(d.name) || [];
+      if (children.length && !collapsedIds.has(d.id)) {
+        walk(children, depth + 1);
+      }
+    }
+  }
+  walk(roots, 0);
+  return rows;
+}
+
+function collectDepartmentSubtreeIds(deptId) {
+  const root = mockDepartments.find(x => x.id === deptId);
+  if (!root) return [];
+  const byParent = buildDepartmentsByParent();
+  const ids = [];
+  function walk(node) {
+    ids.push(node.id);
+    const kids = byParent.get(node.name) || [];
+    kids.forEach(walk);
+  }
+  walk(root);
+  return ids;
+}
+
+function recalcDeptChildCountsFromTree() {
+  const bp = buildDepartmentsByParent();
+  mockDepartments.forEach(d => {
+    d.childCount = (bp.get(d.name) || []).length;
+  });
+}
+
+function deleteDepartmentSubtree(deptId) {
+  const root = mockDepartments.find(x => x.id === deptId);
+  if (!root) return;
+  const removeIds = new Set(collectDepartmentSubtreeIds(deptId));
+  const subCount = removeIds.size - 1;
+  const msg = subCount > 0
+    ? `将删除「${root.name}」及其下属共 ${subCount} 个子部门（整棵子树）。确定？`
+    : `确定删除部门「${root.name}」？`;
+  if (!confirm(msg)) return;
+
+  mockDepartments = mockDepartments.filter(d => !removeIds.has(d.id));
+  removeIds.forEach(id => deptTreeCollapsed.delete(id));
+  recalcDeptChildCountsFromTree();
+  refreshUserCreateDeptDatalist();
+  renderDeptsPage();
+}
+
+function renderDeptsPage() {
+  const statsEl = document.querySelector('[data-dept-stats]');
   if (statsEl) {
-    const totalDepts = mockOrgs.reduce((s,o)=>s+o.depts,0);
-    const totalMembers = mockOrgs.reduce((s,o)=>s+o.members,0);
+    const treeEdgeCount = mockDepartments.filter(d => d.parent !== '—').length;
+    const totalMembers = mockDepartments.reduce((s, d) => s + (d.members || 0), 0);
     statsEl.innerHTML = [
-      { label:'组织数', value:mockOrgs.length, icon:'building', iconStyle:'icon-blue' },
-      { label:'部门总数', value:totalDepts, icon:'blocks', iconStyle:'icon-green' },
-      { label:'成员总数', value:totalMembers, icon:'users', iconStyle:'icon-purple' },
+      { label:'部门总数', value:mockDepartments.length, icon:'building', iconStyle:'icon-blue' },
+      { label:'父子关系边数', value:treeEdgeCount, icon:'blocks', iconStyle:'icon-green' },
+      { label:'直属成员合计', value:totalMembers, icon:'users', iconStyle:'icon-purple' },
     ].map(s => `
       <div class="stat-card">
         <div class="stat-card-label">${s.label}</div>
@@ -805,17 +1383,42 @@ function renderOrgsPage() {
       </div>
     `).join('');
   }
-  const tbody = document.querySelector('[data-org-tbody]');
+  const tbody = document.querySelector('[data-dept-tbody]');
   if (tbody) {
-    tbody.innerHTML = mockOrgs.map(o => `<tr>
-      <td><strong>${o.name}</strong></td>
-      <td>${o.depts}</td><td>${o.members}</td>
-      <td>${o.tokenQuota}</td><td>${o.storageQuota}</td><td>${o.usedStorage}</td>
-      <td class="table-actions">
-        <button class="admin-btn-text">${iconSvg('pencil')} 编辑</button>
-        <button class="admin-btn-text">${iconSvg('users')} 成员</button>
+    const byParent = buildDepartmentsByParent();
+    const rowItems = flattenDepartmentTreeRows(byParent, deptTreeCollapsed);
+    tbody.innerHTML = rowItems.map(({ dept: d, depth }) => {
+      const codeRaw = d.code && d.code !== '—' ? d.code : '';
+      const codeCell = codeRaw ? `<code class="dept-code-pill">${codeRaw}</code>` : '—';
+      const childList = byParent.get(d.name) || [];
+      const childN = childList.length;
+      const hasChildren = childN > 0;
+      const expanded = !deptTreeCollapsed.has(d.id);
+      const toggleBtn = hasChildren
+        ? `<button type="button" class="dept-tree-toggle" data-dept-toggle="${d.id}" aria-expanded="${expanded}" title="${expanded ? '收起子部门' : '展开子部门'}">${iconSvg(expanded ? 'chevron-down' : 'chevron-right')}</button>`
+        : '<span class="dept-tree-toggle-spacer"></span>';
+      const indentPx = depth * 20;
+      return `<tr class="dept-tree-row" data-dept-id="${d.id}" data-dept-depth="${depth}">
+      <td class="dept-tree-cell">
+        <div class="dept-tree-cell-inner">
+          <span class="dept-tree-indent" style="width:${indentPx}px"></span>
+          ${toggleBtn}
+          <span class="dept-tree-name"><strong>${d.name}</strong></span>
+        </div>
       </td>
-    </tr>`).join('');
+      <td>${codeCell}</td>
+      <td>${d.manager || '—'}</td>
+      <td>${d.members}</td>
+      <td>${d.tokenQuota}</td>
+      <td>${d.storageQuota}</td>
+      <td>${d.usedStorage}</td>
+      <td class="table-actions">
+        <button type="button" class="admin-btn-text">${iconSvg('pencil')} 编辑</button>
+        <button type="button" class="admin-btn-text">${iconSvg('users')} 成员</button>
+        <button type="button" class="admin-btn-text danger" data-dept-delete="${d.id}" title="删除本部门及下属整棵子树">${iconSvg('trash')} 删除</button>
+      </td>
+    </tr>`;
+    }).join('');
   }
 }
 
@@ -870,7 +1473,7 @@ function renderStoragePage() {
   if (rankTbody) {
     rankTbody.innerHTML = storageRanking.map(r => `<tr>
       <td><strong style="color:var(--admin-primary)">${r.rank}</strong></td>
-      <td><strong>${r.org}</strong></td>
+      <td><strong>${r.dept}</strong></td>
       <td>${r.used}</td><td>${r.quota}</td><td>${r.percent}</td><td>${r.files}</td>
     </tr>`).join('');
   }
@@ -936,7 +1539,7 @@ function renderRolesPage() {
   }
   const tbody = document.querySelector('[data-admin-tbody]');
   if (tbody) {
-    const adminRoleMap = { '超级管理员':'admin-tag--error', '组织管理员':'admin-tag--primary', '运营人员':'admin-tag--success' };
+    const adminRoleMap = { '超级管理员':'admin-tag--error', '部门管理员':'admin-tag--primary', '运营人员':'admin-tag--success' };
     tbody.innerHTML = mockAdmins.map((a,i) => `<tr>
       <td><div class="user-cell"><span class="user-cell-avatar ${avatarClass(i)}">${a.name[0]}</span><div class="user-cell-info"><div class="user-cell-name">${a.name}</div></div></div></td>
       <td>${renderTag(a.role, adminRoleMap[a.role]||'admin-tag--default')}</td>
@@ -985,6 +1588,48 @@ function renderAuditPage() {
 }
 
 // --- Settings ---
+// --- Enterprise settings ---
+const defaultEnterpriseSettings = {
+  enterpriseName: '示例科技有限公司',
+  adminAccount: 'corp_admin',
+  adminPhone: '13800138000',
+  adminEmail: 'admin@example.com',
+  logoDataUrl: null,
+};
+let mockEnterpriseSettings = { ...defaultEnterpriseSettings };
+
+function syncEnterpriseLogoPreview(hasImage) {
+  const img = document.querySelector('[data-enterprise-logo-img]');
+  const ph = document.querySelector('[data-enterprise-logo-placeholder]');
+  if (!img || !ph) return;
+  img.hidden = !hasImage;
+  ph.hidden = hasImage;
+}
+
+function renderEnterprisePage() {
+  const form = document.querySelector('[data-enterprise-form]');
+  if (!form) return;
+  form.querySelector('[data-enterprise-name]').value = mockEnterpriseSettings.enterpriseName;
+  form.querySelector('[data-enterprise-admin-account]').value = mockEnterpriseSettings.adminAccount;
+  form.querySelector('[data-enterprise-admin-phone]').value = mockEnterpriseSettings.adminPhone;
+  form.querySelector('[data-enterprise-admin-email]').value = mockEnterpriseSettings.adminEmail;
+  const fileInput = form.querySelector('[data-enterprise-logo-input]');
+  if (fileInput) fileInput.value = '';
+  const img = form.querySelector('[data-enterprise-logo-img]');
+  if (mockEnterpriseSettings.logoDataUrl) {
+    img.src = mockEnterpriseSettings.logoDataUrl;
+    syncEnterpriseLogoPreview(true);
+  } else {
+    img.removeAttribute('src');
+    syncEnterpriseLogoPreview(false);
+  }
+  const hint = form.querySelector('[data-enterprise-save-hint]');
+  if (hint) {
+    hint.hidden = true;
+    hint.textContent = '';
+  }
+}
+
 function renderSettingsPage() {
   const el = document.querySelector('[data-settings-form]');
   if (!el) return;
@@ -1011,12 +1656,13 @@ function renderSettingsPage() {
 
 function refreshPageForRoute(page) {
   switch (page) {
-    case 'orgs': renderOrgsPage(); break;
+    case 'depts': renderDeptsPage(); break;
     case 'models': renderModelsPage(); break;
     case 'storage': renderStoragePage(); break;
     case 'plans': renderPlansPage(); break;
     case 'roles': renderRolesPage(); break;
     case 'audit': renderAuditPage(); break;
+    case 'enterprise': renderEnterprisePage(); break;
     case 'settings': renderSettingsPage(); break;
     default: break;
   }
@@ -1051,7 +1697,7 @@ function openAgentConfig(agentId) {
       <div class="config-section">
         <div class="config-section-title">发布设置</div>
         <div class="settings-item"><label class="settings-label">可见范围</label>
-          <select class="admin-select"><option>全平台</option><option>指定组织</option><option>私有</option></select>
+          <select class="admin-select"><option>全平台</option><option>指定部门</option><option>私有</option></select>
         </div>
       </div>
     </div>
@@ -1215,9 +1861,83 @@ document.querySelectorAll('[data-close-user-detail]').forEach(btn =>
   btn.addEventListener('click', closeUserDetail)
 );
 
+document.querySelector('[data-open-user-create]')?.addEventListener('click', openUserCreateModal);
+
+document.querySelectorAll('[data-close-user-create]').forEach(btn =>
+  btn.addEventListener('click', closeUserCreateModal)
+);
+
+document.querySelector('[data-user-create-form]')?.addEventListener('submit', e => {
+  e.preventDefault();
+  submitUserCreateForm(e.target);
+});
+
+document.querySelector('[data-open-dept-create]')?.addEventListener('click', openDeptCreateModal);
+document.querySelectorAll('[data-close-dept-create]').forEach(btn =>
+  btn.addEventListener('click', closeDeptCreateModal)
+);
+document.querySelector('[data-dept-create-form]')?.addEventListener('submit', e => {
+  e.preventDefault();
+  submitDeptCreateForm(e.target);
+});
+
+document.querySelector('[data-dept-tbody]')?.addEventListener('click', e => {
+  const delBtn = e.target.closest('[data-dept-delete]');
+  if (delBtn) {
+    e.preventDefault();
+    deleteDepartmentSubtree(delBtn.dataset.deptDelete);
+    return;
+  }
+  const btn = e.target.closest('[data-dept-toggle]');
+  if (!btn) return;
+  e.preventDefault();
+  const id = btn.dataset.deptToggle;
+  if (deptTreeCollapsed.has(id)) deptTreeCollapsed.delete(id);
+  else deptTreeCollapsed.add(id);
+  renderDeptsPage();
+});
+
 // Agent search / filter
 document.querySelector('[data-agent-search]')?.addEventListener('input', () => { agentPage = 1; renderAgentTable(); });
 document.querySelector('[data-agent-filter-status]')?.addEventListener('change', () => { agentPage = 1; renderAgentTable(); });
+
+document.querySelectorAll('[data-agent-view]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const mode = btn.dataset.agentView;
+    if (!mode || mode === agentViewMode) return;
+    agentViewMode = mode;
+    applyAgentViewMode();
+  });
+});
+
+document.querySelector('[data-page-panel="agents"]')?.addEventListener('click', e => {
+  const cfg = e.target.closest('[data-config-agent]');
+  if (cfg) {
+    openAgentConfig(cfg.dataset.configAgent);
+    return;
+  }
+  const rowLink = e.target.closest('[data-agent-detail]');
+  if (rowLink?.dataset.agentDetail) showAgentDetailPage(rowLink.dataset.agentDetail);
+});
+
+document.querySelector('[data-agent-detail-back]')?.addEventListener('click', () => closeAgentDetailPage());
+
+document.querySelector('[data-breadcrumb]')?.addEventListener('click', e => {
+  const crumb = e.target.closest('[data-crumb-agents]');
+  if (crumb) closeAgentDetailPage();
+});
+
+document.querySelector('[data-agent-tbody]')?.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const link = e.target.closest('[data-agent-detail]');
+  if (!link) return;
+  e.preventDefault();
+  showAgentDetailPage(link.dataset.agentDetail);
+});
+
+document.querySelectorAll('[data-close-agent-config]').forEach(btn =>
+  btn.addEventListener('click', closeAgentConfig)
+);
 
 document.querySelector('[data-agent-pagination]')?.addEventListener('click', e => {
   const btn = e.target.closest('button');
@@ -1270,6 +1990,40 @@ document.querySelector('[data-audit-pagination]')?.addEventListener('click', e =
   else if (btn.dataset.pagNext !== undefined) auditPage++;
   else if (btn.dataset.pagPage) auditPage = Number(btn.dataset.pagPage);
   renderAuditPage();
+});
+
+document.querySelector('[data-enterprise-logo-input]')?.addEventListener('change', e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    mockEnterpriseSettings.logoDataUrl = reader.result;
+    const img = document.querySelector('[data-enterprise-logo-img]');
+    if (img) {
+      img.src = reader.result;
+      syncEnterpriseLogoPreview(true);
+    }
+  };
+  reader.readAsDataURL(file);
+});
+
+document.querySelector('[data-enterprise-form]')?.addEventListener('submit', ev => {
+  ev.preventDefault();
+  const form = ev.target;
+  mockEnterpriseSettings.enterpriseName = form.querySelector('[data-enterprise-name]').value.trim();
+  mockEnterpriseSettings.adminAccount = form.querySelector('[data-enterprise-admin-account]').value.trim();
+  mockEnterpriseSettings.adminPhone = form.querySelector('[data-enterprise-admin-phone]').value.trim();
+  mockEnterpriseSettings.adminEmail = form.querySelector('[data-enterprise-admin-email]').value.trim();
+  const hint = form.querySelector('[data-enterprise-save-hint]');
+  if (hint) {
+    hint.textContent = '已保存（原型数据仅在当前会话内存中生效）。';
+    hint.hidden = false;
+  }
+});
+
+document.querySelector('[data-enterprise-reset]')?.addEventListener('click', () => {
+  mockEnterpriseSettings = { ...defaultEnterpriseSettings, logoDataUrl: null };
+  renderEnterprisePage();
 });
 
 // ----------------------------------------------------------

@@ -27,8 +27,8 @@
         <button class="menu-item" data-page="users">
           <i data-icon="users"></i><span class="menu-item-text">用户管理</span>
         </button>
-        <button class="menu-item" data-page="orgs">
-          <i data-icon="building"></i><span class="menu-item-text">组织管理</span>
+        <button class="menu-item" data-page="depts">
+          <i data-icon="building"></i><span class="menu-item-text">部门管理</span>
         </button>
         <button class="menu-item" data-page="agents">
           <i data-icon="bot"></i><span class="menu-item-text">Agent 管理</span>
@@ -58,6 +58,9 @@
         </button>
 
         <div class="menu-group-title">系统设置</div>
+        <button class="menu-item" data-page="enterprise">
+          <i data-icon="briefcase"></i><span class="menu-item-text">企业设置</span>
+        </button>
         <button class="menu-item" data-page="roles">
           <i data-icon="shield"></i><span class="menu-item-text">角色权限</span>
         </button>
@@ -130,7 +133,7 @@
         <section class="admin-page" data-page-panel="users">
           <div class="page-header">
             <h1>用户管理</h1>
-            <button class="admin-btn admin-btn-primary"><i data-icon="plus"></i> 新增用户</button>
+            <button type="button" class="admin-btn admin-btn-primary" data-open-user-create><i data-icon="plus"></i> 新增用户</button>
           </div>
           <div class="admin-card">
             <div class="table-toolbar">
@@ -152,7 +155,7 @@
                 <tr>
                   <th>用户</th>
                   <th>手机号</th>
-                  <th>组织 / 部门</th>
+                  <th>所属部门</th>
                   <th>套餐</th>
                   <th>状态</th>
                   <th>最后活跃</th>
@@ -179,23 +182,43 @@
                 <option value="running">运行中</option>
                 <option value="stopped">已停用</option>
               </select>
+              <div class="table-toolbar-spacer" aria-hidden="true"></div>
+              <div class="admin-view-toggle" role="group" aria-label="展示形式">
+                <button type="button" class="admin-view-toggle__btn active" data-agent-view="list" aria-pressed="true">列表</button>
+                <button type="button" class="admin-view-toggle__btn" data-agent-view="card" aria-pressed="false">卡片</button>
+              </div>
             </div>
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>Agent 名称</th>
-                  <th>状态</th>
-                  <th>关联模型</th>
-                  <th>创建人</th>
-                  <th>使用人数</th>
-                  <th>对话总量</th>
-                  <th>创建时间</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
-              <tbody data-agent-tbody></tbody>
-            </table>
+            <div data-agent-view-list>
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>员工姓名</th>
+                    <th>ID</th>
+                    <th>Agent 名称</th>
+                    <th>状态</th>
+                    <th>创建时间</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody data-agent-tbody></tbody>
+              </table>
+            </div>
+            <div class="agent-admin-grid-wrap" data-agent-view-card hidden>
+              <div class="agent-admin-grid" data-agent-card-grid></div>
+            </div>
             <div class="admin-pagination" data-agent-pagination></div>
+          </div>
+        </section>
+
+        <!-- ===== PAGE: Agent 详情（自列表进入） ===== -->
+        <section class="admin-page" data-page-panel="agent-detail">
+          <div class="agent-detail-page">
+            <div class="agent-detail-toolbar">
+              <button type="button" class="agent-detail-back admin-btn admin-btn-default" data-agent-detail-back aria-label="返回 Agent 列表">
+                <i data-icon="chevron-left"></i> 返回列表
+              </button>
+            </div>
+            <div data-agent-detail-root></div>
           </div>
         </section>
 
@@ -320,20 +343,21 @@
           </div>
         </section>
 
-        <!-- ===== PAGE: Organizations ===== -->
-        <section class="admin-page" data-page-panel="orgs">
+        <!-- ===== PAGE: Departments ===== -->
+        <section class="admin-page" data-page-panel="depts">
           <div class="page-header">
-            <h1>组织管理</h1>
-            <button class="admin-btn admin-btn-primary"><i data-icon="plus"></i> 新增组织</button>
+            <h1>部门管理</h1>
+            <button type="button" class="admin-btn admin-btn-primary" data-open-dept-create><i data-icon="plus"></i> 新增部门</button>
           </div>
-          <div class="stat-cards-grid" data-org-stats></div>
+          <div class="stat-cards-grid" data-dept-stats></div>
           <div class="admin-card">
-            <div class="admin-card-title">组织列表</div>
-            <table class="admin-table">
+            <div class="admin-card-title">部门列表</div>
+            <p class="page-header-sub" style="margin:0 0 12px;font-size:12px;color:var(--admin-text-3)">树表展示部门层级；点击行首箭头可展开/收起子部门。配额可在顶级部门配置，子部门可继承或单独覆盖（原型展示）。</p>
+            <table class="admin-table admin-table--dept-tree">
               <thead>
-                <tr><th>组织名称</th><th>部门数</th><th>成员数</th><th>Token 额度</th><th>存储配额</th><th>已用存储</th><th>操作</th></tr>
+                <tr><th>部门名称</th><th>部门编码</th><th>负责人</th><th>直属成员</th><th>Token 额度</th><th>存储配额</th><th>已用存储</th><th>操作</th></tr>
               </thead>
-              <tbody data-org-tbody></tbody>
+              <tbody data-dept-tbody></tbody>
             </table>
           </div>
         </section>
@@ -372,10 +396,10 @@
             </div>
           </div>
           <div class="admin-card">
-            <div class="admin-card-title">组织存储排行</div>
+            <div class="admin-card-title">部门存储排行</div>
             <table class="admin-table">
               <thead>
-                <tr><th>排名</th><th>组织</th><th>已用存储</th><th>配额</th><th>使用率</th><th>文件数</th></tr>
+                <tr><th>排名</th><th>部门</th><th>已用存储</th><th>配额</th><th>使用率</th><th>文件数</th></tr>
               </thead>
               <tbody data-storage-rank-tbody></tbody>
             </table>
@@ -433,6 +457,7 @@
                 <option value="专家管理">专家管理</option>
                 <option value="频道管理">频道管理</option>
                 <option value="系统设置">系统设置</option>
+                <option value="企业设置">企业设置</option>
               </select>
             </div>
             <table class="admin-table">
@@ -442,6 +467,62 @@
               <tbody data-audit-tbody></tbody>
             </table>
             <div class="admin-pagination" data-audit-pagination></div>
+          </div>
+        </section>
+
+        <!-- ===== PAGE: Enterprise ===== -->
+        <section class="admin-page" data-page-panel="enterprise">
+          <div class="page-header">
+            <div>
+              <h1>企业设置</h1>
+              <p class="page-header-sub">配置企业展示名称、平台 Logo 与主管理员账号信息</p>
+            </div>
+          </div>
+          <div class="admin-card">
+            <form class="config-form" data-enterprise-form novalidate>
+              <div class="config-section">
+                <div class="config-section-title">品牌与展示</div>
+                <div class="settings-item">
+                  <label class="settings-label" for="enterprise-name">企业名称</label>
+                  <input id="enterprise-name" name="enterpriseName" class="admin-input" type="text" autocomplete="organization" placeholder="用于登录页、邮件等与用户可见文案" maxlength="128" data-enterprise-name>
+                </div>
+                <div class="settings-item settings-item--top">
+                  <label class="settings-label" for="enterprise-logo">平台 Logo</label>
+                  <div class="settings-item-stack enterprise-logo-stack">
+                    <div class="enterprise-logo-row">
+                      <div class="enterprise-logo-preview" data-enterprise-logo-preview aria-hidden="true">
+                        <img alt="" width="48" height="48" data-enterprise-logo-img hidden>
+                        <span class="enterprise-logo-placeholder" data-enterprise-logo-placeholder>未上传</span>
+                      </div>
+                      <div class="enterprise-logo-actions">
+                        <input id="enterprise-logo" name="logo" type="file" class="enterprise-logo-file" accept="image/png,image/jpeg,image/svg+xml,image/webp,.svg" data-enterprise-logo-input>
+                        <p class="enterprise-logo-hint">建议 PNG / SVG，透明底，短边不低于 32px；连接后端后可同步至 CDN。</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="config-section">
+                <div class="config-section-title">主管理员</div>
+                <div class="settings-item">
+                  <label class="settings-label" for="enterprise-admin-account">管理员账号</label>
+                  <input id="enterprise-admin-account" name="adminAccount" class="admin-input" type="text" autocomplete="username" placeholder="登录名或工号，唯一标识" maxlength="64" data-enterprise-admin-account>
+                </div>
+                <div class="settings-item">
+                  <label class="settings-label" for="enterprise-admin-phone">管理员手机号</label>
+                  <input id="enterprise-admin-phone" name="adminPhone" class="admin-input" type="tel" inputmode="numeric" autocomplete="tel" placeholder="用于短信验证与安全通知" maxlength="11" pattern="1[3-9]\d{9}" data-enterprise-admin-phone>
+                </div>
+                <div class="settings-item">
+                  <label class="settings-label" for="enterprise-admin-email">管理员邮箱</label>
+                  <input id="enterprise-admin-email" name="adminEmail" class="admin-input" type="email" autocomplete="email" placeholder="用于账单、告警与找回流程" maxlength="128" data-enterprise-admin-email>
+                </div>
+              </div>
+              <p class="enterprise-save-hint" data-enterprise-save-hint hidden></p>
+              <div class="enterprise-form-actions">
+                <button type="submit" class="admin-btn admin-btn-primary">保存</button>
+                <button type="button" class="admin-btn admin-btn-default" data-enterprise-reset>重置</button>
+              </div>
+            </form>
           </div>
         </section>
 
@@ -463,6 +544,128 @@
     <div class="admin-modal admin-modal--wide">
       <button class="admin-modal-close" data-close-user-detail aria-label="关闭"><i data-icon="x"></i></button>
       <div data-user-detail-content></div>
+    </div>
+  </div>
+
+  <!-- ========== USER CREATE MODAL ========== -->
+  <div class="admin-modal-layer" data-user-create-modal aria-hidden="true">
+    <div class="admin-modal-backdrop" data-close-user-create></div>
+    <div class="admin-modal admin-modal--wide">
+      <button type="button" class="admin-modal-close" data-close-user-create aria-label="关闭"><i data-icon="x"></i></button>
+      <h2 class="user-create-title">新增用户</h2>
+      <p class="user-create-desc">创建平台账号并指定所属部门与套餐，原型环境下数据仅保存在当前页面。</p>
+      <form class="user-create-form" data-user-create-form novalidate>
+        <div class="config-section">
+          <div class="config-section-title">基本信息</div>
+          <div class="settings-item">
+            <label class="settings-label" for="user-create-name">昵称</label>
+            <input id="user-create-name" name="name" class="admin-input" type="text" autocomplete="off" placeholder="用户显示名称" required maxlength="32">
+          </div>
+          <div class="settings-item">
+            <label class="settings-label" for="user-create-phone">手机号</label>
+            <input id="user-create-phone" name="phone" class="admin-input" type="tel" inputmode="numeric" autocomplete="off" placeholder="11 位中国大陆手机号" required maxlength="11" pattern="1[3-9]\d{9}">
+          </div>
+          <div class="settings-item settings-item--top">
+            <label class="settings-label" for="user-create-dept-only">所属部门</label>
+            <div class="settings-item-stack">
+              <input id="user-create-dept-only" name="dept" class="admin-input" type="text" list="user-create-dept-list" placeholder="选择或输入完整路径，如 研发中心 / 工程部" required maxlength="128">
+              <datalist id="user-create-dept-list"></datalist>
+            </div>
+          </div>
+        </div>
+        <div class="config-section">
+          <div class="config-section-title">权限与套餐</div>
+          <div class="settings-item">
+            <label class="settings-label" for="user-create-plan">套餐</label>
+            <select id="user-create-plan" name="plan" class="admin-select" required>
+              <option value="free">Free</option>
+              <option value="pro">Pro</option>
+              <option value="enterprise">Enterprise</option>
+            </select>
+          </div>
+          <div class="settings-item">
+            <label class="settings-label" for="user-create-status">账号状态</label>
+            <select id="user-create-status" name="status" class="admin-select">
+              <option value="active" selected>正常</option>
+              <option value="banned">封禁</option>
+            </select>
+          </div>
+        </div>
+        <div class="config-section">
+          <div class="config-section-title">安全（可选）</div>
+          <div class="settings-item">
+            <label class="settings-label" for="user-create-password">初始密码</label>
+            <input id="user-create-password" name="password" class="admin-input" type="password" autocomplete="new-password" placeholder="留空则用户首次登录时重置密码" maxlength="64">
+          </div>
+          <p class="user-create-form-hint">以上为原型字段，提交后将在列表中立即展示；连接后端时可对接邀请邮件与密码策略。</p>
+        </div>
+        <p class="user-create-error" data-user-create-error hidden></p>
+        <div class="user-create-actions">
+          <button type="submit" class="admin-btn admin-btn-primary">创建用户</button>
+          <button type="button" class="admin-btn admin-btn-default" data-close-user-create>取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== DEPARTMENT CREATE MODAL ========== -->
+  <div class="admin-modal-layer" data-dept-create-modal aria-hidden="true">
+    <div class="admin-modal-backdrop" data-close-dept-create></div>
+    <div class="admin-modal admin-modal--wide">
+      <button type="button" class="admin-modal-close" data-close-dept-create aria-label="关闭"><i data-icon="x"></i></button>
+      <h2 class="user-create-title">新增部门</h2>
+      <p class="user-create-desc">在部门树中新增节点；提交后立即出现在列表与「新增用户」可选部门中（原型数据仅存当前页）。</p>
+      <form class="user-create-form" data-dept-create-form novalidate>
+        <div class="config-section">
+          <div class="config-section-title">部门信息</div>
+          <div class="settings-item">
+            <label class="settings-label" for="dept-create-name">部门名称</label>
+            <input id="dept-create-name" name="name" class="admin-input" type="text" autocomplete="off" placeholder="如 质量保障组" required maxlength="64">
+          </div>
+          <div class="settings-item">
+            <label class="settings-label" for="dept-create-code">部门编码</label>
+            <input id="dept-create-code" name="code" class="admin-input" type="text" autocomplete="off" placeholder="如 RD-QA（英文/数字，便于对接）" maxlength="32">
+          </div>
+          <div class="settings-item">
+            <label class="settings-label" for="dept-create-parent">上级部门</label>
+            <select id="dept-create-parent" name="parent" class="admin-select">
+              <option value="">— 顶级部门（无上级）</option>
+            </select>
+          </div>
+          <div class="settings-item">
+            <label class="settings-label" for="dept-create-manager">负责人</label>
+            <input id="dept-create-manager" name="manager" class="admin-input" type="text" autocomplete="off" placeholder="选填，部门负责人姓名" maxlength="32">
+          </div>
+        </div>
+        <div class="config-section">
+          <div class="config-section-title">配额与状态</div>
+          <div class="settings-item">
+            <label class="settings-label" for="dept-create-token">Token 月度额度</label>
+            <input id="dept-create-token" name="tokenQuota" class="admin-input" type="text" placeholder="顶级部门必填，如 10M；子部门可填「继承」" maxlength="32">
+          </div>
+          <div class="settings-item">
+            <label class="settings-label" for="dept-create-storage">存储配额</label>
+            <input id="dept-create-storage" name="storageQuota" class="admin-input" type="text" placeholder="如 200GB 或「继承」" maxlength="32">
+          </div>
+          <div class="settings-item">
+            <label class="settings-label" for="dept-create-status">状态</label>
+            <select id="dept-create-status" name="status" class="admin-select">
+              <option value="active" selected>启用</option>
+              <option value="disabled">停用</option>
+            </select>
+          </div>
+          <div class="settings-item settings-item--top">
+            <label class="settings-label" for="dept-create-remark">备注</label>
+            <textarea id="dept-create-remark" name="remark" class="admin-textarea" rows="2" placeholder="选填：职能说明、对接系统等" maxlength="200"></textarea>
+          </div>
+        </div>
+        <p class="user-create-form-hint">子部门默认直属成员为 0、已用存储为 —；上级部门的「下级部门数」在刷新页面后会随列表重算（当前原型在提交时同步 +1）。</p>
+        <p class="user-create-error" data-dept-create-error hidden></p>
+        <div class="user-create-actions">
+          <button type="submit" class="admin-btn admin-btn-primary">创建部门</button>
+          <button type="button" class="admin-btn admin-btn-default" data-close-dept-create>取消</button>
+        </div>
+      </form>
     </div>
   </div>
 
