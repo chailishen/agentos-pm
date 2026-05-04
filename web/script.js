@@ -63,24 +63,218 @@ const threadTitle = document.querySelector(".thread-title");
 const chatRows = document.querySelectorAll(".chat-row");
 const prompt = document.querySelector("#prompt");
 const modal = document.querySelector(".modal-layer");
+const bindModal = document.querySelector(".bind-modal");
 const modalLogo = document.querySelector("[data-modal-logo]");
 const modalTitle = document.querySelector("#modal-title");
 const modalDesc = document.querySelector("[data-modal-desc]");
 const channelSummary = document.querySelector("[data-channel-summary]");
+const integrationModalLayer = document.querySelector("[data-integration-modal-layer]");
+const integrationModalDialog = document.querySelector("[data-integration-modal-dialog]");
+const integrationModalLogo = document.querySelector("[data-integration-modal-logo]");
+const integrationModalTitle = document.querySelector("[data-integration-modal-title]");
+const integrationModalDesc = document.querySelector("[data-integration-modal-desc]");
+const integrationConfigurePane = document.querySelector("[data-integration-configure-pane]");
+const integrationManagePane = document.querySelector("[data-integration-manage-pane]");
 const settingsLayer = document.querySelector(".settings-layer");
 const profileAvatar = document.querySelector("[data-profile-avatar]");
 const quickThemeButton = document.querySelector("[data-quick-theme]");
 let activeChannel = "wechat";
 
 const channelCopy = {
-  wechat: { name: "微信", logo: "微", desc: "扫码关联个人微信，适合首次绑定和轻量会话。", mode: "qr" },
-  dingtalk: { name: "钉钉", logo: "钉", desc: "接入钉钉机器人，支持扫码绑定和群机器人回调。", mode: "qr" },
-  feishu: { name: "飞书", logo: "飞", desc: "飞书企业自建应用，建议使用 App ID 与 Secret 绑定。", mode: "id" },
-  wecom: { name: "企业微信", logo: "企", desc: "扫码或企业应用凭据接入，适合内部 IM 场景。", mode: "qr" },
-  qq: { name: "QQ Bot", logo: "Q", desc: "预留通道，可查看接入方式，暂不启用。", mode: "qr" },
-  wps: { name: "WPS 协作", logo: "W", desc: "连接已断开，可重新绑定文档协作消息入口。", mode: "id" },
-  log: { name: "消息日志", logo: "L", desc: "查看 Hermes Agent 最近的 IM 回调处理记录。", mode: "id" }
+  wechat: {
+    name: "微信",
+    logo: "微",
+    desc: "终端展示二维码，微信扫码确认，经 iLink 桥接接入，适合个人助手与轻量提醒。",
+    modalDesc: "无需填写 Token：在终端查看二维码并用微信扫码确认即可。",
+    mode: "qr",
+    bindLayout: "qr",
+    bindQrTitle: "扫码登录",
+    bindQrDesc: "终端展示二维码，使用微信扫码确认；连接经 iLink 桥接至 Hermes Agent。"
+  },
+  dingtalk: {
+    name: "钉钉",
+    logo: "钉",
+    desc: "在钉钉开放平台创建机器人，使用 Client ID 与 Client Secret 配置回调与会话。",
+    modalDesc: "填写开放平台机器人的 Client ID 与 Client Secret。",
+    mode: "id",
+    bindLayout: "id",
+    idLead: "使用钉钉开放平台机器人的 Client ID 与 Client Secret，与 Hermes Agent 建立回调。",
+    credentials: {
+      labelA: "Client ID",
+      labelB: "Client Secret",
+      placeholderA: "钉钉开放平台 Client ID",
+      placeholderB: "Client Secret"
+    }
+  },
+  feishu: {
+    name: "飞书",
+    logo: "飞",
+    desc: "以 App ID 与 App Secret 接入自建应用为主，同时支持 device-code：终端二维码由飞书或 Lark App 扫码。",
+    modalDesc: "可使用凭据绑定，或通过 device-code 在终端扫码完成注册。",
+    mode: "id",
+    bindLayout: "both",
+    defaultBindPanel: "id",
+    idLead: "填写飞书自建应用的 App ID 与 App Secret；亦可切换到「扫码绑定」使用 device-code。",
+    credentials: {
+      labelA: "App ID",
+      labelB: "App Secret",
+      placeholderA: "飞书应用 App ID",
+      placeholderB: "飞书应用 App Secret"
+    },
+    bindQrTitle: "Device Code 扫码",
+    bindQrDesc: "终端展示二维码，请使用飞书或 Lark App 扫码完成注册与绑定。"
+  },
+  wecom: {
+    name: "企业微信",
+    logo: "企",
+    desc: "以 Bot ID 与 Secret 为主，亦支持扫码获取凭证，适合内部群、工单与审批提醒。",
+    modalDesc: "填写机器人凭据，或使用扫码方式获取凭证后建立连接。",
+    mode: "id",
+    bindLayout: "both",
+    defaultBindPanel: "id",
+    idLead: "填写企业微信机器人的 Bot ID 与 Secret；亦可使用扫码方式获取凭证。",
+    credentials: {
+      labelA: "Bot ID",
+      labelB: "Secret",
+      placeholderA: "企业微信机器人 Bot ID",
+      placeholderB: "Secret"
+    },
+    bindQrTitle: "扫码获取凭证",
+    bindQrDesc: "终端展示二维码，使用企业微信扫码以获取并授权连接凭证。"
+  },
+  qq: {
+    name: "QQ Bot",
+    logo: "Q",
+    desc: "在 QQ 开放平台创建应用，使用 App ID 与 Client Secret 接入 QQ 机器人。",
+    modalDesc: "填写 QQ 开放平台应用的 App ID 与 Client Secret。",
+    mode: "id",
+    bindLayout: "id",
+    idLead: "在 QQ 开放平台创建应用后，填写 App ID 与 Client Secret。",
+    credentials: {
+      labelA: "App ID",
+      labelB: "Client Secret",
+      placeholderA: "QQ 开放平台 App ID",
+      placeholderB: "Client Secret"
+    }
+  },
+  wps: { name: "WPS 协作", logo: "W", desc: "连接已断开，可重新绑定文档协作消息入口。", mode: "id", bindLayout: "both" },
+  log: { name: "消息日志", logo: "L", desc: "查看 Hermes Agent 最近的 IM 回调处理记录。", mode: "id", bindLayout: "both" }
 };
+
+const imChannelIds = ["wechat", "dingtalk", "feishu", "wecom", "qq"];
+
+/** 主智能体 Hermes + 参考智能体.png 的三名专家（图标为圆角字标，与频道卡片风格一致） */
+const channelAgentRoster = [
+  {
+    id: "hermes",
+    name: "Hermes",
+    subtitle: "主智能体 · 统一调度与记忆",
+    logo: "H",
+    logoClass: "agent-mini-logo--hermes"
+  },
+  {
+    id: "presales",
+    name: "售前工程师",
+    subtitle: "技术方案 + Demo + POC",
+    logo: "售",
+    logoClass: "agent-mini-logo--presales"
+  },
+  {
+    id: "meeting",
+    name: "会议效率专家",
+    subtitle: "飞书 / 钉钉 / 腾讯会议与例会效率",
+    logo: "会",
+    logoClass: "agent-mini-logo--meeting"
+  },
+  {
+    id: "prompt",
+    name: "提示词工程师",
+    subtitle: "大模型提示设计、优化与评测",
+    logo: "提",
+    logoClass: "agent-mini-logo--prompt"
+  }
+];
+
+/** 每个 IM 通道已绑定的智能体 id 列表（原型内存） */
+const channelAgentLinks = {
+  wechat: ["hermes"],
+  dingtalk: [],
+  feishu: ["presales", "meeting"],
+  wecom: [],
+  qq: []
+};
+
+function getAgentDef(agentId) {
+  return channelAgentRoster.find((a) => a.id === agentId);
+}
+
+function getAvailableAgentIds(imId) {
+  const linked = new Set(channelAgentLinks[imId] || []);
+  return channelAgentRoster.map((a) => a.id).filter((id) => !linked.has(id));
+}
+
+function getConnectedAgentDefs(imId) {
+  return (channelAgentLinks[imId] || []).map((id) => getAgentDef(id)).filter(Boolean);
+}
+
+/** 每个集成应用已绑定的智能体 id（原型；腾讯文档 / 百度网盘为示例数据） */
+const integrationAgentLinks = {
+  tencentdoc: ["hermes", "prompt"],
+  baidu: ["presales", "meeting"],
+  email: [],
+  wps: [],
+  survey: [],
+  news: [],
+  ima: [],
+  clawpush: [],
+  meeting: [],
+  notion: [],
+  weiyun: [],
+  youdao: []
+};
+
+let activeIntegrationApp = null;
+
+function getIntegrationAvailableIds(appId) {
+  const linked = new Set(integrationAgentLinks[appId] || []);
+  return channelAgentRoster.map((a) => a.id).filter((id) => !linked.has(id));
+}
+
+function getIntegrationConnectedDefs(appId) {
+  return (integrationAgentLinks[appId] || []).map((id) => getAgentDef(id)).filter(Boolean);
+}
+
+const defaultBindQrTitle = "扫码登录";
+const defaultBindQrDesc = "使用对应 IM 客户端扫描二维码，将 Hermes Agent 添加到联系人或工作台。";
+
+function applyBindModalCredentials(copy) {
+  const lead = document.querySelector("[data-bind-id-lead]");
+  const cred = copy.credentials;
+  if (lead) {
+    if (cred) {
+      lead.hidden = false;
+      lead.textContent = copy.idLead ?? "将开放平台或管理后台提供的凭据填入下方字段，用于建立与 Hermes Agent 的回调连接。";
+    } else {
+      lead.hidden = true;
+    }
+  }
+  const labelA = document.querySelector("[data-cred-label-a]");
+  const labelB = document.querySelector("[data-cred-label-b]");
+  const inputA = document.querySelector("[data-cred-input-a]");
+  const inputB = document.querySelector("[data-cred-input-b]");
+  if (!cred || !labelA || !labelB || !inputA || !inputB) return;
+  labelA.textContent = cred.labelA;
+  labelB.textContent = cred.labelB;
+  inputA.placeholder = cred.placeholderA;
+  inputB.placeholder = cred.placeholderB;
+}
+
+function applyBindModalQrCopy(copy) {
+  const titleEl = document.querySelector("[data-bind-qr-title]");
+  const descEl = document.querySelector("[data-bind-qr-desc]");
+  if (titleEl) titleEl.textContent = copy.bindQrTitle ?? defaultBindQrTitle;
+  if (descEl) descEl.textContent = copy.bindQrDesc ?? defaultBindQrDesc;
+}
 
 function setSessionFilesOpen(open) {
   if (!workspace) return;
@@ -170,7 +364,7 @@ function setMode(mode) {
     threadTitle.textContent = "任务";
   } else if (isConnect) {
     panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "connect"));
-    threadTitle.textContent = "连接";
+    threadTitle.textContent = "集成";
   } else if (isTool) {
     panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "empty"));
     chatRows.forEach((row) => row.classList.remove("selected"));
@@ -467,36 +661,386 @@ function setBindPanel(panel) {
   });
 }
 
-function openModal(channel, panel) {
+function populateBindAgentSelect() {
+  const select = document.querySelector("[data-bind-agent-select]");
+  const hint = document.querySelector("[data-bind-agent-hint]");
+  if (!select || !hint) return;
+  const avail = getAvailableAgentIds(activeChannel);
+  select.innerHTML = avail
+    .map((id) => {
+      const a = getAgentDef(id);
+      return `<option value="${id}">${a.name}</option>`;
+    })
+    .join("");
+  const canBind = avail.length > 0;
+  select.disabled = !canBind;
+  hint.hidden = canBind;
+  if (canBind) select.value = avail[0];
+}
+
+function renderManageAgentList() {
+  const list = document.querySelector("[data-manage-list]");
+  const empty = document.querySelector("[data-manage-empty]");
+  if (!list || !empty) return;
+  const defs = getConnectedAgentDefs(activeChannel);
+  list.innerHTML = "";
+  if (!defs.length) {
+    empty.hidden = false;
+    return;
+  }
+  empty.hidden = true;
+  defs.forEach((agent) => {
+    const li = document.createElement("li");
+    li.className = "channel-manage-row";
+    const main = document.createElement("div");
+    main.className = "channel-manage-agent";
+    const logo = document.createElement("span");
+    logo.className = `agent-mini-logo ${agent.logoClass}`;
+    logo.textContent = agent.logo;
+    const textWrap = document.createElement("div");
+    const strong = document.createElement("strong");
+    strong.textContent = agent.name;
+    const sub = document.createElement("span");
+    sub.className = "channel-manage-sub";
+    sub.textContent = agent.subtitle;
+    textWrap.appendChild(strong);
+    textWrap.appendChild(sub);
+    main.appendChild(logo);
+    main.appendChild(textWrap);
+    const disc = document.createElement("button");
+    disc.type = "button";
+    disc.className = "danger-btn channel-manage-disconnect";
+    disc.dataset.manageDisconnect = agent.id;
+    disc.textContent = "断开";
+    li.appendChild(main);
+    li.appendChild(disc);
+    list.appendChild(li);
+  });
+}
+
+function renderChannelMetaRow(card, channelId) {
+  const meta = card.querySelector("[data-channel-meta-row]");
+  if (!meta) return;
+  const ids = channelAgentLinks[channelId] || [];
+  const n = ids.length;
+  meta.classList.remove("channel-meta--agents", "channel-meta--pending");
+  meta.replaceChildren();
+  if (n > 0) {
+    meta.classList.add("channel-meta--agents");
+    ids.forEach((agentId) => {
+      const agent = getAgentDef(agentId);
+      if (!agent) return;
+      const span = document.createElement("span");
+      span.className = `agent-mini-logo ${agent.logoClass}`;
+      span.textContent = agent.logo;
+      span.title = agent.name;
+      span.setAttribute("role", "img");
+      span.setAttribute("aria-label", `${agent.name}，已连接本通道`);
+      meta.appendChild(span);
+    });
+  } else {
+    meta.classList.add("channel-meta--pending");
+    const pill = document.createElement("span");
+    pill.className = "channel-meta-pill";
+    pill.textContent = "尚未绑定到智能体";
+    meta.appendChild(pill);
+  }
+}
+
+function syncChannelCard(channelId) {
+  const card = document.querySelector(`[data-card="${channelId}"]`);
+  if (!card) return;
+  const ids = channelAgentLinks[channelId] || [];
+  const n = ids.length;
+  const manageBtn = card.querySelector("[data-channel-manage]");
+  if (manageBtn) manageBtn.hidden = n === 0;
+
+  const titleEl = card.querySelector(".channel-card-title");
+  const statusBadge =
+    titleEl?.querySelector(".badge:not(.id):not(.recommend)") || titleEl?.querySelector(".badge");
+  if (statusBadge && !statusBadge.classList.contains("id")) {
+    if (n > 0) {
+      statusBadge.className = "badge good";
+      statusBadge.innerHTML = "<i></i>已连接";
+      card.classList.add("connected");
+      card.classList.remove("disabled", "muted");
+    } else {
+      statusBadge.className = "badge";
+      statusBadge.innerHTML = "<i></i>未启用";
+      card.classList.remove("connected");
+      card.classList.remove("disabled");
+    }
+  } else if (titleEl) {
+    const firstStatus = titleEl.querySelector(".badge:not(.id)");
+    if (firstStatus) {
+      if (n > 0) {
+        firstStatus.className = "badge good";
+        firstStatus.innerHTML = "<i></i>已连接";
+        card.classList.add("connected");
+        card.classList.remove("disabled", "muted");
+      } else {
+        firstStatus.className = "badge";
+        firstStatus.innerHTML = "<i></i>未启用";
+        card.classList.remove("connected");
+      }
+    }
+  }
+
+  renderChannelMetaRow(card, channelId);
+}
+
+function syncAllChannelCards() {
+  imChannelIds.forEach((id) => syncChannelCard(id));
+  updateChannelSummary();
+}
+
+function renderIntegrationMetaRow(card, appId) {
+  const meta = card.querySelector("[data-integration-meta-row]");
+  if (!meta) return;
+  const ids = integrationAgentLinks[appId] || [];
+  meta.classList.remove("channel-meta--agents", "channel-meta--pending");
+  meta.replaceChildren();
+  if (ids.length > 0) {
+    meta.classList.add("channel-meta--agents");
+    ids.forEach((agentId) => {
+      const agent = getAgentDef(agentId);
+      if (!agent) return;
+      const span = document.createElement("span");
+      span.className = `agent-mini-logo ${agent.logoClass}`;
+      span.textContent = agent.logo;
+      span.title = agent.name;
+      span.setAttribute("role", "img");
+      span.setAttribute("aria-label", `${agent.name}，已连接本应用`);
+      meta.appendChild(span);
+    });
+  } else {
+    meta.classList.add("channel-meta--pending");
+    const pill = document.createElement("span");
+    pill.className = "channel-meta-pill";
+    pill.textContent = "尚未绑定到智能体";
+    meta.appendChild(pill);
+  }
+}
+
+function syncIntegrationCard(card) {
+  const appId = card.dataset.integrationApp;
+  if (!appId) return;
+  const ids = integrationAgentLinks[appId] || [];
+  const n = ids.length;
+  const manageBtn = card.querySelector("[data-integration-manage]");
+  if (manageBtn) manageBtn.hidden = n === 0;
+
+  const badge = card.querySelector("[data-integration-status-badge]");
+  if (badge) {
+    if (n > 0) {
+      badge.className = "badge good";
+      badge.innerHTML = "<i></i>已连接";
+      card.classList.add("connected");
+    } else {
+      badge.className = "badge";
+      badge.innerHTML = "<i></i>未启用";
+      card.classList.remove("connected");
+    }
+  }
+
+  renderIntegrationMetaRow(card, appId);
+}
+
+function syncAllIntegrationCards() {
+  document.querySelectorAll("[data-integration-app]").forEach((card) => syncIntegrationCard(card));
+}
+
+function populateIntegrationAgentSelect() {
+  const select = document.querySelector("[data-integration-agent-select]");
+  const hint = document.querySelector("[data-integration-agent-hint]");
+  if (!select || !hint || !activeIntegrationApp) return;
+  const avail = getIntegrationAvailableIds(activeIntegrationApp);
+  select.innerHTML = avail
+    .map((id) => {
+      const a = getAgentDef(id);
+      return `<option value="${id}">${a.name}</option>`;
+    })
+    .join("");
+  const canBind = avail.length > 0;
+  select.disabled = !canBind;
+  hint.hidden = canBind;
+  if (canBind) select.value = avail[0];
+}
+
+function renderIntegrationManageList() {
+  const list = document.querySelector("[data-integration-manage-list]");
+  const empty = document.querySelector("[data-integration-manage-empty]");
+  if (!list || !empty || !activeIntegrationApp) return;
+  const defs = getIntegrationConnectedDefs(activeIntegrationApp);
+  list.innerHTML = "";
+  if (!defs.length) {
+    empty.hidden = false;
+    return;
+  }
+  empty.hidden = true;
+  defs.forEach((agent) => {
+    const li = document.createElement("li");
+    li.className = "channel-manage-row";
+    const main = document.createElement("div");
+    main.className = "channel-manage-agent";
+    const logo = document.createElement("span");
+    logo.className = `agent-mini-logo ${agent.logoClass}`;
+    logo.textContent = agent.logo;
+    const textWrap = document.createElement("div");
+    const strong = document.createElement("strong");
+    strong.textContent = agent.name;
+    const sub = document.createElement("span");
+    sub.className = "channel-manage-sub";
+    sub.textContent = agent.subtitle;
+    textWrap.appendChild(strong);
+    textWrap.appendChild(sub);
+    main.appendChild(logo);
+    main.appendChild(textWrap);
+    const disc = document.createElement("button");
+    disc.type = "button";
+    disc.className = "danger-btn channel-manage-disconnect";
+    disc.setAttribute("data-integration-manage-disconnect", agent.id);
+    disc.textContent = "断开";
+    li.appendChild(main);
+    li.appendChild(disc);
+    list.appendChild(li);
+  });
+}
+
+function openIntegrationModal(appId, intent = "configure") {
+  if (!integrationModalLayer || !integrationModalDialog || !appId) return;
+  activeIntegrationApp = appId;
+  const card = document.querySelector(`[data-integration-app="${appId}"]`);
+  const iconEl = card?.querySelector(".connect-app-icon");
+  if (integrationModalLogo && iconEl) {
+    integrationModalLogo.textContent = iconEl.textContent;
+    integrationModalLogo.className = "connect-app-icon integration-modal-app-icon";
+    for (const c of iconEl.classList) {
+      if (c.startsWith("connect-app-icon--")) integrationModalLogo.classList.add(c);
+    }
+  }
+  const titleText = card?.querySelector(".connect-app-title h3")?.textContent?.trim() || "应用";
+  integrationModalDialog.classList.remove("integration-modal--intent-configure", "integration-modal--intent-manage");
+  if (intent === "manage") {
+    integrationModalDialog.classList.add("integration-modal--intent-manage");
+    if (integrationModalTitle) integrationModalTitle.textContent = `${titleText} · 已绑定智能体`;
+    if (integrationModalDesc) integrationModalDesc.textContent = "在此查看或断开已绑定本应用的智能体。";
+    if (integrationConfigurePane) integrationConfigurePane.hidden = true;
+    if (integrationManagePane) integrationManagePane.hidden = false;
+    renderIntegrationManageList();
+  } else {
+    integrationModalDialog.classList.add("integration-modal--intent-configure");
+    if (integrationModalTitle) integrationModalTitle.textContent = `${titleText} · 集成设置`;
+    if (integrationModalDesc) integrationModalDesc.textContent = "选择智能体并授权后，Agent 即可通过本应用访问你的数据（示意）。";
+    if (integrationConfigurePane) integrationConfigurePane.hidden = false;
+    if (integrationManagePane) integrationManagePane.hidden = true;
+    populateIntegrationAgentSelect();
+  }
+
+  integrationModalLayer.classList.add("open");
+  integrationModalLayer.setAttribute("aria-hidden", "false");
+}
+
+function closeIntegrationModal() {
+  if (!integrationModalLayer) return;
+  integrationModalLayer.classList.remove("open");
+  integrationModalLayer.setAttribute("aria-hidden", "true");
+  activeIntegrationApp = null;
+}
+
+function confirmIntegrationBind() {
+  const select = document.querySelector("[data-integration-agent-select]");
+  if (!select || select.disabled || !select.value || !activeIntegrationApp) return;
+  const agentId = select.value;
+  if (!integrationAgentLinks[activeIntegrationApp]) integrationAgentLinks[activeIntegrationApp] = [];
+  const list = integrationAgentLinks[activeIntegrationApp];
+  if (!list.includes(agentId)) list.push(agentId);
+  const card = document.querySelector(`[data-integration-app="${activeIntegrationApp}"]`);
+  if (card) syncIntegrationCard(card);
+  closeIntegrationModal();
+}
+
+function openChannelModal(channel, intent = "configure") {
   activeChannel = channel;
   const copy = channelCopy[channel] || channelCopy.feishu;
   modalLogo.textContent = copy.logo;
   modalLogo.className = `modal-logo ${channel}-logo`;
-  modalTitle.textContent = `${copy.name}设置`;
-  modalDesc.textContent = copy.desc;
+
+  bindModal.classList.remove(
+    "bind-modal--layout-qr-only",
+    "bind-modal--layout-id-only",
+    "bind-modal--layout-both",
+    "bind-modal--disconnect",
+    "bind-modal--intent-manage",
+    "bind-modal--intent-configure"
+  );
+
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
-  setBindPanel(panel || copy.mode);
+
+  if (intent === "manage") {
+    bindModal.classList.add("bind-modal--intent-manage");
+    modalTitle.textContent = `${copy.name} · 已连接智能体`;
+    modalDesc.textContent = "在此查看或断开已接入本 IM 通道的智能体。";
+    setBindPanel("manage");
+    renderManageAgentList();
+    return;
+  }
+
+  bindModal.classList.add("bind-modal--intent-configure");
+  modalTitle.textContent = `${copy.name}设置`;
+  modalDesc.textContent = copy.modalDesc ?? copy.desc;
+
+  populateBindAgentSelect();
+
+  const layoutKey = copy.bindLayout === "qr" ? "qr-only" : copy.bindLayout === "id" ? "id-only" : "both";
+  bindModal.classList.add(`bind-modal--layout-${layoutKey}`);
+  bindModal.dataset.bindLayout = layoutKey;
+
+  let initial = "id";
+  if (layoutKey === "qr-only") initial = "qr";
+  else if (layoutKey === "id-only") initial = "id";
+  else initial = copy.defaultBindPanel ?? copy.mode ?? "id";
+
+  setBindPanel(initial);
+  applyBindModalQrCopy(copy);
+  applyBindModalCredentials(copy);
 }
 
 function closeModal() {
   modal.classList.remove("open");
   modal.setAttribute("aria-hidden", "true");
+  bindModal.classList.remove(
+    "bind-modal--intent-manage",
+    "bind-modal--intent-configure",
+    "bind-modal--layout-qr-only",
+    "bind-modal--layout-id-only",
+    "bind-modal--layout-both",
+    "bind-modal--disconnect"
+  );
+  bindModal.removeAttribute("data-bind-layout");
 }
 
 function updateChannelSummary() {
   if (!channelSummary) return;
-  const total = document.querySelectorAll("[data-card]").length;
-  const connected = document.querySelectorAll("[data-card].connected").length;
-  channelSummary.textContent = `共 ${total} 个通道，${connected} 个已连接，2 个推荐优先接入`;
+  const total = imChannelIds.length;
+  const withAgents = imChannelIds.filter((id) => (channelAgentLinks[id] || []).length > 0).length;
+  const linkCount = imChannelIds.reduce((acc, id) => acc + (channelAgentLinks[id] || []).length, 0);
+  channelSummary.textContent = `共 ${total} 个通道，${withAgents} 个已有智能体接入，累计 ${linkCount} 条智能体连接`;
 }
 
-document.querySelectorAll("[data-open-modal]").forEach((button) => {
-  button.addEventListener("click", () => openModal(button.dataset.openModal));
-});
-
-document.querySelectorAll("[data-disconnect]").forEach((button) => {
-  button.addEventListener("click", () => openModal(button.dataset.disconnect, "disconnect"));
+document.querySelector(".channel-grid")?.addEventListener("click", (event) => {
+  const manageBtn = event.target.closest("[data-channel-manage]");
+  if (manageBtn && event.currentTarget.contains(manageBtn) && !manageBtn.hidden) {
+    event.preventDefault();
+    openChannelModal(manageBtn.dataset.channelManage, "manage");
+    return;
+  }
+  const cfgBtn = event.target.closest("[data-channel-config]");
+  if (cfgBtn && event.currentTarget.contains(cfgBtn)) {
+    event.preventDefault();
+    openChannelModal(cfgBtn.dataset.channelConfig, "configure");
+  }
 });
 
 document.querySelectorAll("[data-close-modal]").forEach((button) => {
@@ -507,39 +1051,54 @@ document.querySelectorAll("[data-bind-tab]").forEach((button) => {
   button.addEventListener("click", () => setBindPanel(button.dataset.bindTab));
 });
 
-document.querySelector("[data-confirm-bind]").addEventListener("click", () => {
-  const card = document.querySelector(`[data-card="${activeChannel}"]`);
-  if (card) {
-    card.classList.add("connected");
-    card.classList.remove("disabled", "muted");
-    const badge = card.querySelector(".badge");
-    if (badge) {
-      badge.className = "badge good";
-      badge.innerHTML = "<i></i>已连接";
-    }
-    const action = card.querySelector(".pill-btn");
-    if (action) {
-      action.textContent = "管理";
-      action.className = "pill-btn secondary";
-    }
-  }
+function confirmChannelBind() {
+  const select = document.querySelector("[data-bind-agent-select]");
+  if (!select || select.disabled || !select.value) return;
+  const agentId = select.value;
+  const list = channelAgentLinks[activeChannel];
+  if (!list.includes(agentId)) list.push(agentId);
+  syncChannelCard(activeChannel);
   updateChannelSummary();
   closeModal();
+}
+
+document.querySelectorAll("[data-confirm-bind]").forEach((button) => {
+  button.addEventListener("click", confirmChannelBind);
 });
 
-document.querySelector("[data-confirm-disconnect]").addEventListener("click", () => {
-  const card = document.querySelector(`[data-card="${activeChannel}"]`);
-  if (card) {
-    card.classList.remove("connected");
-    card.classList.add("disabled");
-    const badge = card.querySelector(".badge");
-    if (badge) {
-      badge.className = "badge off";
-      badge.innerHTML = "<i></i>断开";
-    }
-  }
+document.querySelector("[data-manage-list]")?.addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-manage-disconnect]");
+  if (!btn || !event.currentTarget.contains(btn)) return;
+  const agentId = btn.dataset.manageDisconnect;
+  channelAgentLinks[activeChannel] = (channelAgentLinks[activeChannel] || []).filter((id) => id !== agentId);
+  renderManageAgentList();
+  syncChannelCard(activeChannel);
   updateChannelSummary();
-  closeModal();
+});
+
+document.querySelector("[data-manage-confirm]")?.addEventListener("click", closeModal);
+
+syncAllChannelCards();
+syncAllIntegrationCards();
+
+document.querySelector("[data-integration-manage-list]")?.addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-integration-manage-disconnect]");
+  if (!btn || !event.currentTarget.contains(btn) || !activeIntegrationApp) return;
+  const agentId = btn.getAttribute("data-integration-manage-disconnect");
+  integrationAgentLinks[activeIntegrationApp] = (integrationAgentLinks[activeIntegrationApp] || []).filter(
+    (id) => id !== agentId
+  );
+  renderIntegrationManageList();
+  const card = document.querySelector(`[data-integration-app="${activeIntegrationApp}"]`);
+  if (card) syncIntegrationCard(card);
+});
+
+document.querySelector("[data-integration-confirm-bind]")?.addEventListener("click", confirmIntegrationBind);
+
+document.querySelector("[data-integration-manage-confirm]")?.addEventListener("click", closeIntegrationModal);
+
+integrationModalLayer?.addEventListener("click", (event) => {
+  if (event.target.closest("[data-close-integration-modal]")) closeIntegrationModal();
 });
 
 document.querySelector("[data-regenerate]").addEventListener("click", (event) => {
@@ -1160,6 +1719,10 @@ document.addEventListener("keydown", (event) => {
       setSessionFilesOpen(false);
       return;
     }
+    if (integrationModalLayer?.classList.contains("open")) {
+      closeIntegrationModal();
+      return;
+    }
     if (folderModal?.classList.contains("open")) {
       closeFolderModal();
       return;
@@ -1211,30 +1774,19 @@ document.querySelector("[data-connect-grid]")?.addEventListener("click", (event)
   const grid = event.currentTarget;
   const card = event.target.closest("[data-connect-card]");
   if (!card || !grid.contains(card)) return;
+  const appId = card.dataset.integrationApp;
+  if (!appId) return;
 
-  const linkBtn = event.target.closest("[data-connect-link]");
-  if (linkBtn) {
-    card.classList.add("is-connected");
-    const toggle = card.querySelector("[data-connect-toggle]");
-    if (toggle) toggle.setAttribute("aria-checked", "true");
+  const manageBtn = event.target.closest("[data-integration-manage]");
+  if (manageBtn && !manageBtn.hidden && card.contains(manageBtn)) {
+    event.preventDefault();
+    openIntegrationModal(appId, "manage");
     return;
   }
 
-  const toggleBtn = event.target.closest("[data-connect-toggle]");
-  if (toggleBtn && card.contains(toggleBtn)) {
+  const connectBtn = event.target.closest("[data-integration-connect]");
+  if (connectBtn && card.contains(connectBtn)) {
     event.preventDefault();
-    const on = toggleBtn.getAttribute("aria-checked") === "true";
-    if (on) {
-      toggleBtn.setAttribute("aria-checked", "false");
-      card.classList.remove("is-connected");
-    } else {
-      toggleBtn.setAttribute("aria-checked", "true");
-      card.classList.add("is-connected");
-    }
-    return;
-  }
-
-  if (event.target.closest("[data-connect-more]")) {
-    event.preventDefault();
+    openIntegrationModal(appId, "configure");
   }
 });
