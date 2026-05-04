@@ -19,36 +19,6 @@ const SectionLabel = ({ children, icon }) => (
   </div>
 );
 
-// ─── Donut Chart ────────────────────────────────────────────
-function CostDonut({ data, total, size = 160 }) {
-  const cx = size / 2, cy = size / 2, r = size * 0.38, sw = size * 0.13;
-  const segments = data.reduce((acc, d) => {
-    const start = acc.cumulative;
-    const fraction = d.value / total;
-    const cumulative = start + fraction;
-    const startAngle = start * 2 * Math.PI - Math.PI / 2;
-    const endAngle = cumulative * 2 * Math.PI - Math.PI / 2;
-    const largeArc = fraction > 0.5 ? 1 : 0;
-    const x1 = cx + r * Math.cos(startAngle);
-    const y1 = cy + r * Math.sin(startAngle);
-    const x2 = cx + r * Math.cos(endAngle);
-    const y2 = cy + r * Math.sin(endAngle);
-    return {
-      cumulative,
-      segments: [...acc.segments, { ...d, path: `M ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2}` }],
-    };
-  }, { cumulative: 0, segments: [] }).segments;
-  return (
-    <svg width={size} height={size} style={{ overflow: "visible" }}>
-      {segments.map((seg, i) => (
-        <path key={i} d={seg.path} fill="none" stroke={seg.color} strokeWidth={sw} strokeLinecap="round" style={{ filter: `drop-shadow(0 0 6px ${seg.color}33)` }} />
-      ))}
-      <text x={cx} y={cy - 8} textAnchor="middle" fill={T.text0} fontSize="22" fontWeight="700" fontFamily={T.font.mono}>¥{(total / 1000).toFixed(1)}K</text>
-      <text x={cx} y={cy + 10} textAnchor="middle" fill={T.text3} fontSize="10" fontFamily={T.font.sans}>本月总费用</text>
-    </svg>
-  );
-}
-
 // ─── Daily Trend Line Chart ─────────────────────────────────
 function DailyTrendChart({ data, width = 600, height = 160 }) {
   const [hovered, setHovered] = useState(null);
@@ -268,36 +238,9 @@ export default function BillingPage() {
         ))}
       </div>
 
-      {/* Cost overview donut + Daily trend */}
-      <div style={{ display: "grid", gridTemplateColumns: "320px 1fr", gap: 14, marginBottom: 20 }}>
-        {/* Donut breakdown */}
-        <Card style={{ display: "flex", flexDirection: "column", alignItems: "center", animation: "fadeUp 0.4s ease 0.3s both" }}>
-          <SectionLabel icon={Icons.coins}>费用构成</SectionLabel>
-          <div style={{ margin: "10px 0 20px" }}>
-            <CostDonut data={overview.breakdown} total={overview.total} size={150} />
-          </div>
-          <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
-            {overview.breakdown.map((b, i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  {Icons.dot(8, b.color)}
-                  <span style={{ fontSize: 13, color: T.text2 }}>{b.label}</span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, fontFamily: T.font.mono, color: T.text0 }}>
-                    ¥{b.value.toLocaleString()}
-                  </span>
-                  <span style={{ fontSize: 11, color: T.text3, fontFamily: T.font.mono, width: 42, textAlign: "right" }}>
-                    {b.pct}%
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        {/* Daily trend */}
-        <Card style={{ animation: "fadeUp 0.4s ease 0.35s both" }}>
+      {/* Daily trend */}
+      <div style={{ marginBottom: 20 }}>
+        <Card style={{ animation: "fadeUp 0.4s ease 0.3s both" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
             <SectionLabel icon={Icons.activity}>日费用趋势</SectionLabel>
             <div style={{ display: "flex", gap: 14, fontSize: 11 }}>

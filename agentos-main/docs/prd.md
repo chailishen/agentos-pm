@@ -1,6 +1,9 @@
 需求背景是：基于Hermes Agent 做一个企业级智能体管理平台。企业管理员给每个员工开通一个容器，具体配置可选。里面有内置的hermes 镜像。用户有个web页面进行对话聊天等功能。大致可参考：/Users/huaqing-pm/Documents/New project/web/index.html
 
 现在主要是设想一下后台管理端，对每个员工的hermes 实例进行管理，查看详情的时候具体有哪些功能页面可以进行展示。
+liteLLM:http://124.174.29.142:4000
+账号：admin
+密码：3f8331d67cda8e9647ac69f5a7e9ce0d0d4cc29945b8250009ae414ce97f4876
 
 ---
 
