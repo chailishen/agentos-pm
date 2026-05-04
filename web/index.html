@@ -20,8 +20,8 @@
           <button class="rail-item" aria-label="频道" title="频道" data-mode="channel">
             <i data-icon="blocks"></i><span>频道</span>
           </button>
-          <button class="rail-item" aria-label="连接" title="连接" data-mode="connect">
-            <i data-icon="plug"></i><span>连接</span>
+          <button class="rail-item" aria-label="集成" title="集成" data-mode="connect">
+            <i data-icon="plug"></i><span>集成</span>
           </button>
           <button class="rail-item" aria-label="任务" title="任务" data-mode="schedule">
             <i data-icon="clock"></i><span>任务</span>
@@ -165,7 +165,7 @@
             <div class="channel-toolbar">
               <div>
                 <h2>通道配置</h2>
-                <p data-channel-summary>共 5 个通道，1 个已连接，2 个推荐优先接入</p>
+                <p data-channel-summary>共 5 个通道，2 个已有智能体接入，累计 3 条智能体连接</p>
               </div>
             </div>
 
@@ -176,17 +176,13 @@
                   <div class="channel-card-title">
                     <h3>微信</h3>
                     <span class="badge good"><i></i>已连接</span>
-                    <span class="badge recommend">推荐</span>
                   </div>
-                  <p>扫码关联个人微信联系人，适合轻量会话、提醒和个人助手场景。</p>
-                  <div class="channel-meta">
-                    <span>Agent: 日程助理</span>
-                    <span>最近同步: 12:30</span>
-                  </div>
+                  <p>终端展示二维码，微信扫码确认，经 iLink 桥接接入；适合轻量会话、提醒与个人助手。</p>
+                  <div class="channel-meta" data-channel-meta-row></div>
                 </div>
-                <div class="channel-actions">
-                  <button type="button" class="text-btn" data-open-modal="wechat">管理</button>
-                  <button type="button" class="danger-btn" data-disconnect="wechat">断开</button>
+                <div class="channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn" data-channel-manage="wechat" hidden>管理</button>
+                  <button type="button" class="pill-btn" data-channel-config="wechat">连接</button>
                 </div>
               </article>
 
@@ -197,30 +193,31 @@
                     <h3>钉钉</h3>
                     <span class="badge"><i></i>未启用</span>
                   </div>
-                  <p>通过钉钉机器人接收并回复群聊或私聊消息，适合团队任务流转。</p>
-                  <div class="channel-meta">
-                    <span>支持扫码绑定</span>
-                    <span>支持群机器人 Webhook</span>
+                  <p>在钉钉开放平台创建机器人，使用 Client ID 与 Client Secret 接入群聊与私聊。</p>
+                  <div class="channel-meta channel-meta--pending" data-channel-meta-row>
+                    <span class="channel-meta-pill">尚未绑定到智能体</span>
                   </div>
                 </div>
-                <button type="button" class="pill-btn" data-open-modal="dingtalk">配置</button>
+                <div class="channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn" data-channel-manage="dingtalk" hidden>管理</button>
+                  <button type="button" class="pill-btn" data-channel-config="dingtalk">连接</button>
+                </div>
               </article>
 
-              <article class="channel-card" data-card="feishu">
+              <article class="channel-card connected" data-card="feishu">
                 <div class="channel-logo feishu-logo">飞</div>
                 <div class="channel-card-main">
                   <div class="channel-card-title">
                     <h3>飞书</h3>
-                    <span class="badge"><i></i>未启用</span>
-                    <span class="badge id">ID 绑定</span>
+                    <span class="badge good"><i></i>已连接</span>
                   </div>
-                  <p>使用自建应用的 App ID 与 Secret 接入，支持私聊、群聊和事件订阅。</p>
-                  <div class="channel-meta">
-                    <span>回调: /webhook/feishu</span>
-                    <span>待配置 Agent</span>
-                  </div>
+                  <p>凭据绑定 App ID / App Secret；亦支持 device-code，终端二维码由飞书或 Lark App 扫码。</p>
+                  <div class="channel-meta" data-channel-meta-row></div>
                 </div>
-                <button type="button" class="pill-btn" data-open-modal="feishu">配置</button>
+                <div class="channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn" data-channel-manage="feishu" hidden>管理</button>
+                  <button type="button" class="pill-btn" data-channel-config="feishu">连接</button>
+                </div>
               </article>
 
               <article class="channel-card" data-card="wecom">
@@ -230,29 +227,33 @@
                     <h3>企业微信</h3>
                     <span class="badge"><i></i>未启用</span>
                   </div>
-                  <p>面向企业群和内部应用机器人，适合知识库问答、工单和审批提醒。</p>
-                  <div class="channel-meta">
-                    <span>支持扫码绑定</span>
-                    <span>可配置可见范围</span>
+                  <p>以 Bot ID 与 Secret 为主，亦支持扫码获取凭证；适合知识库、工单与审批提醒。</p>
+                  <div class="channel-meta channel-meta--pending" data-channel-meta-row>
+                    <span class="channel-meta-pill">尚未绑定到智能体</span>
                   </div>
                 </div>
-                <button type="button" class="pill-btn" data-open-modal="wecom">配置</button>
+                <div class="channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn" data-channel-manage="wecom" hidden>管理</button>
+                  <button type="button" class="pill-btn" data-channel-config="wecom">连接</button>
+                </div>
               </article>
 
-              <article class="channel-card muted" data-card="qq">
+              <article class="channel-card" data-card="qq">
                 <div class="channel-logo qq-logo">Q</div>
                 <div class="channel-card-main">
                   <div class="channel-card-title">
                     <h3>QQ Bot</h3>
                     <span class="badge"><i></i>未启用</span>
                   </div>
-                  <p>适合社群问答与轻量通知。当前为预留通道，需管理员开启。</p>
-                  <div class="channel-meta">
-                    <span>Beta</span>
-                    <span>暂未配置 Agent</span>
+                  <p>在 QQ 开放平台创建应用，使用 App ID 与 Client Secret 接入社群问答与轻量通知。</p>
+                  <div class="channel-meta channel-meta--pending" data-channel-meta-row>
+                    <span class="channel-meta-pill">尚未绑定到智能体</span>
                   </div>
                 </div>
-                <button type="button" class="pill-btn secondary" data-open-modal="qq">查看</button>
+                <div class="channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn" data-channel-manage="qq" hidden>管理</button>
+                  <button type="button" class="pill-btn" data-channel-config="qq">连接</button>
+                </div>
               </article>
 
             </div>
@@ -262,212 +263,224 @@
         <section class="canvas connect-view" data-panel="connect">
           <div class="connect-page">
             <header class="connect-header">
-              <h1>连接</h1>
-              <p class="connect-subtitle">连接常用的应用，让 Agent 帮你跨工具自动完成任务</p>
+              <h1>集成</h1>
+              <p class="connect-subtitle">集成常用的应用，让 Agent 帮你跨工具自动完成任务</p>
             </header>
 
             <div class="connect-apps-grid" data-connect-grid>
-              <article class="connect-app-card" data-connect-card>
+              <article class="connect-app-card" data-connect-card data-integration-app="tencentdoc">
                 <div class="connect-app-icon connect-app-icon--tencentdoc" aria-hidden="true">腾</div>
                 <div class="connect-app-main">
-                  <h3>腾讯文档</h3>
+                  <div class="connect-app-title">
+                    <h3>腾讯文档</h3>
+                    <span class="badge" data-integration-status-badge><i></i>未启用</span>
+                  </div>
                   <p>创建、编辑与检索在线文档与表格，便于 Agent 汇总材料与协作修订。</p>
+                  <div class="channel-meta channel-meta--pending" data-integration-meta-row>
+                    <span class="channel-meta-pill">尚未绑定到智能体</span>
+                  </div>
                 </div>
-                <div class="connect-app-actions">
-                  <div class="connect-when-off">
-                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
-                  </div>
-                  <div class="connect-when-on">
-                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
-                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
-                  </div>
+                <div class="connect-app-actions channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn connect-app-manage-btn" data-integration-manage hidden>管理</button>
+                  <button type="button" class="pill-btn" data-integration-connect>连接</button>
                 </div>
               </article>
 
-              <article class="connect-app-card" data-connect-card>
+              <article class="connect-app-card" data-connect-card data-integration-app="email">
                 <div class="connect-app-icon connect-app-icon--email" aria-hidden="true">邮</div>
                 <div class="connect-app-main">
-                  <h3>个人邮箱</h3>
+                  <div class="connect-app-title">
+                    <h3>个人邮箱</h3>
+                    <span class="badge" data-integration-status-badge><i></i>未启用</span>
+                  </div>
                   <p>代收待发邮件、起草回复与提取日程相关信息，适合日常通信自动化。</p>
+                  <div class="channel-meta channel-meta--pending" data-integration-meta-row>
+                    <span class="channel-meta-pill">尚未绑定到智能体</span>
+                  </div>
                 </div>
-                <div class="connect-app-actions">
-                  <div class="connect-when-off">
-                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
-                  </div>
-                  <div class="connect-when-on">
-                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
-                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
-                  </div>
+                <div class="connect-app-actions channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn connect-app-manage-btn" data-integration-manage hidden>管理</button>
+                  <button type="button" class="pill-btn" data-integration-connect>连接</button>
                 </div>
               </article>
 
-              <article class="connect-app-card" data-connect-card>
+              <article class="connect-app-card" data-connect-card data-integration-app="wps">
                 <div class="connect-app-icon connect-app-icon--wps" aria-hidden="true">金</div>
                 <div class="connect-app-main">
-                  <h3>金山文档</h3>
+                  <div class="connect-app-title">
+                    <h3>金山文档</h3>
+                    <span class="badge" data-integration-status-badge><i></i>未启用</span>
+                  </div>
                   <p>协作表格、文字与演示，支持多人编辑与版本回溯，方便 Agent 对齐口径。</p>
+                  <div class="channel-meta channel-meta--pending" data-integration-meta-row>
+                    <span class="channel-meta-pill">尚未绑定到智能体</span>
+                  </div>
                 </div>
-                <div class="connect-app-actions">
-                  <div class="connect-when-off">
-                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
-                  </div>
-                  <div class="connect-when-on">
-                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
-                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
-                  </div>
+                <div class="connect-app-actions channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn connect-app-manage-btn" data-integration-manage hidden>管理</button>
+                  <button type="button" class="pill-btn" data-integration-connect>连接</button>
                 </div>
               </article>
 
-              <article class="connect-app-card" data-connect-card>
+              <article class="connect-app-card" data-connect-card data-integration-app="survey">
                 <div class="connect-app-icon connect-app-icon--survey" aria-hidden="true">问</div>
                 <div class="connect-app-main">
-                  <h3>腾讯问卷</h3>
+                  <div class="connect-app-title">
+                    <h3>腾讯问卷</h3>
+                    <span class="badge" data-integration-status-badge><i></i>未启用</span>
+                  </div>
                   <p>收集表单反馈并自动汇总统计，适用于调研与客户满意度回收。</p>
+                  <div class="channel-meta channel-meta--pending" data-integration-meta-row>
+                    <span class="channel-meta-pill">尚未绑定到智能体</span>
+                  </div>
                 </div>
-                <div class="connect-app-actions">
-                  <div class="connect-when-off">
-                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
-                  </div>
-                  <div class="connect-when-on">
-                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
-                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
-                  </div>
+                <div class="connect-app-actions channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn connect-app-manage-btn" data-integration-manage hidden>管理</button>
+                  <button type="button" class="pill-btn" data-integration-connect>连接</button>
                 </div>
               </article>
 
-              <article class="connect-app-card" data-connect-card>
+              <article class="connect-app-card" data-connect-card data-integration-app="baidu">
                 <div class="connect-app-icon connect-app-icon--baidu" aria-hidden="true">百</div>
                 <div class="connect-app-main">
-                  <h3>百度网盘</h3>
+                  <div class="connect-app-title">
+                    <h3>百度网盘</h3>
+                    <span class="badge" data-integration-status-badge><i></i>未启用</span>
+                  </div>
                   <p>按路径检索与归档云端文件，支持摘要与批量整理任务产出。</p>
+                  <div class="channel-meta channel-meta--pending" data-integration-meta-row>
+                    <span class="channel-meta-pill">尚未绑定到智能体</span>
+                  </div>
                 </div>
-                <div class="connect-app-actions">
-                  <div class="connect-when-off">
-                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
-                  </div>
-                  <div class="connect-when-on">
-                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
-                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
-                  </div>
+                <div class="connect-app-actions channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn connect-app-manage-btn" data-integration-manage hidden>管理</button>
+                  <button type="button" class="pill-btn" data-integration-connect>连接</button>
                 </div>
               </article>
 
-              <article class="connect-app-card" data-connect-card>
+              <article class="connect-app-card" data-connect-card data-integration-app="news">
                 <div class="connect-app-icon connect-app-icon--news" aria-hidden="true">讯</div>
                 <div class="connect-app-main">
-                  <h3>腾讯新闻</h3>
+                  <div class="connect-app-title">
+                    <h3>腾讯新闻</h3>
+                    <span class="badge" data-integration-status-badge><i></i>未启用</span>
+                  </div>
                   <p>订阅热点与垂直资讯源，辅助简报、趋势摘要与行业监控。</p>
+                  <div class="channel-meta channel-meta--pending" data-integration-meta-row>
+                    <span class="channel-meta-pill">尚未绑定到智能体</span>
+                  </div>
                 </div>
-                <div class="connect-app-actions">
-                  <div class="connect-when-off">
-                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
-                  </div>
-                  <div class="connect-when-on">
-                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
-                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
-                  </div>
+                <div class="connect-app-actions channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn connect-app-manage-btn" data-integration-manage hidden>管理</button>
+                  <button type="button" class="pill-btn" data-integration-connect>连接</button>
                 </div>
               </article>
 
-              <article class="connect-app-card" data-connect-card>
+              <article class="connect-app-card" data-connect-card data-integration-app="ima">
                 <div class="connect-app-icon connect-app-icon--ima" aria-hidden="true">i</div>
                 <div class="connect-app-main">
-                  <h3>ima</h3>
+                  <div class="connect-app-title">
+                    <h3>ima</h3>
+                    <span class="badge" data-integration-status-badge><i></i>未启用</span>
+                  </div>
                   <p>连接知识库与问答素材，便于 Agent 检索结构化内容与引用来源。</p>
+                  <div class="channel-meta channel-meta--pending" data-integration-meta-row>
+                    <span class="channel-meta-pill">尚未绑定到智能体</span>
+                  </div>
                 </div>
-                <div class="connect-app-actions">
-                  <div class="connect-when-off">
-                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
-                  </div>
-                  <div class="connect-when-on">
-                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
-                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
-                  </div>
+                <div class="connect-app-actions channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn connect-app-manage-btn" data-integration-manage hidden>管理</button>
+                  <button type="button" class="pill-btn" data-integration-connect>连接</button>
                 </div>
               </article>
 
-              <article class="connect-app-card" data-connect-card>
+              <article class="connect-app-card" data-connect-card data-integration-app="clawpush">
                 <div class="connect-app-icon connect-app-icon--clawpush" aria-hidden="true">推</div>
                 <div class="connect-app-main">
-                  <h3>QClaw 邮件推送</h3>
+                  <div class="connect-app-title">
+                    <h3>QClaw 邮件推送</h3>
+                    <span class="badge" data-integration-status-badge><i></i>未启用</span>
+                  </div>
                   <p>将任务结果、摘要与提醒推送到指定邮箱，适合离线查阅与归档。</p>
+                  <div class="channel-meta channel-meta--pending" data-integration-meta-row>
+                    <span class="channel-meta-pill">尚未绑定到智能体</span>
+                  </div>
                 </div>
-                <div class="connect-app-actions">
-                  <div class="connect-when-off">
-                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
-                  </div>
-                  <div class="connect-when-on">
-                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
-                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
-                  </div>
+                <div class="connect-app-actions channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn connect-app-manage-btn" data-integration-manage hidden>管理</button>
+                  <button type="button" class="pill-btn" data-integration-connect>连接</button>
                 </div>
               </article>
 
-              <article class="connect-app-card" data-connect-card>
+              <article class="connect-app-card" data-connect-card data-integration-app="meeting">
                 <div class="connect-app-icon connect-app-icon--meeting" aria-hidden="true">会</div>
                 <div class="connect-app-main">
-                  <h3>腾讯会议</h3>
+                  <div class="connect-app-title">
+                    <h3>腾讯会议</h3>
+                    <span class="badge" data-integration-status-badge><i></i>未启用</span>
+                  </div>
                   <p>读取会议预约与纪要摘要（示意），联动日程与待办跟进。</p>
+                  <div class="channel-meta channel-meta--pending" data-integration-meta-row>
+                    <span class="channel-meta-pill">尚未绑定到智能体</span>
+                  </div>
                 </div>
-                <div class="connect-app-actions">
-                  <div class="connect-when-off">
-                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
-                  </div>
-                  <div class="connect-when-on">
-                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
-                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
-                  </div>
+                <div class="connect-app-actions channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn connect-app-manage-btn" data-integration-manage hidden>管理</button>
+                  <button type="button" class="pill-btn" data-integration-connect>连接</button>
                 </div>
               </article>
 
-              <article class="connect-app-card is-connected" data-connect-card>
+              <article class="connect-app-card" data-connect-card data-integration-app="notion">
                 <div class="connect-app-icon connect-app-icon--notion" aria-hidden="true">N</div>
                 <div class="connect-app-main">
-                  <h3>Notion</h3>
+                  <div class="connect-app-title">
+                    <h3>Notion</h3>
+                    <span class="badge" data-integration-status-badge><i></i>未启用</span>
+                  </div>
                   <p>同步页面与数据库，跨空间检索笔记、任务与项目看板。</p>
+                  <div class="channel-meta channel-meta--pending" data-integration-meta-row>
+                    <span class="channel-meta-pill">尚未绑定到智能体</span>
+                  </div>
                 </div>
-                <div class="connect-app-actions">
-                  <div class="connect-when-off">
-                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
-                  </div>
-                  <div class="connect-when-on">
-                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
-                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
-                  </div>
+                <div class="connect-app-actions channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn connect-app-manage-btn" data-integration-manage hidden>管理</button>
+                  <button type="button" class="pill-btn" data-integration-connect>连接</button>
                 </div>
               </article>
 
-              <article class="connect-app-card" data-connect-card>
+              <article class="connect-app-card" data-connect-card data-integration-app="weiyun">
                 <div class="connect-app-icon connect-app-icon--weiyun" aria-hidden="true">云</div>
                 <div class="connect-app-main">
-                  <h3>腾讯微云</h3>
+                  <div class="connect-app-title">
+                    <h3>腾讯微云</h3>
+                    <span class="badge" data-integration-status-badge><i></i>未启用</span>
+                  </div>
                   <p>个人云盘同步与备份，支持常见办公格式的检索与下载。</p>
+                  <div class="channel-meta channel-meta--pending" data-integration-meta-row>
+                    <span class="channel-meta-pill">尚未绑定到智能体</span>
+                  </div>
                 </div>
-                <div class="connect-app-actions">
-                  <div class="connect-when-off">
-                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
-                  </div>
-                  <div class="connect-when-on">
-                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
-                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
-                  </div>
+                <div class="connect-app-actions channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn connect-app-manage-btn" data-integration-manage hidden>管理</button>
+                  <button type="button" class="pill-btn" data-integration-connect>连接</button>
                 </div>
               </article>
 
-              <article class="connect-app-card" data-connect-card>
+              <article class="connect-app-card" data-connect-card data-integration-app="youdao">
                 <div class="connect-app-icon connect-app-icon--youdao" aria-hidden="true">记</div>
                 <div class="connect-app-main">
-                  <h3>有道云笔记</h3>
+                  <div class="connect-app-title">
+                    <h3>有道云笔记</h3>
+                    <span class="badge" data-integration-status-badge><i></i>未启用</span>
+                  </div>
                   <p>笔记检索、标签整理与摘要导出，适合知识沉淀与复习。</p>
+                  <div class="channel-meta channel-meta--pending" data-integration-meta-row>
+                    <span class="channel-meta-pill">尚未绑定到智能体</span>
+                  </div>
                 </div>
-                <div class="connect-app-actions">
-                  <div class="connect-when-off">
-                    <button type="button" class="connect-pill-btn" data-connect-link>连接</button>
-                  </div>
-                  <div class="connect-when-on">
-                    <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="已连接" data-connect-toggle><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
-                    <button type="button" class="connect-more-btn" aria-label="更多" data-connect-more><i data-icon="ellipsis"></i></button>
-                  </div>
+                <div class="connect-app-actions channel-actions channel-actions--split">
+                  <button type="button" class="text-btn channel-manage-btn connect-app-manage-btn" data-integration-manage hidden>管理</button>
+                  <button type="button" class="pill-btn" data-integration-connect>连接</button>
                 </div>
               </article>
             </div>
@@ -1066,30 +1079,38 @@
             <p data-modal-desc>接入 Hermes Agent 通道</p>
           </div>
         </div>
+        <div class="bind-agent-block" data-bind-agent-block>
+          <label class="bind-agent-label">
+            <span>连接到智能体</span>
+            <select class="bind-agent-select" data-bind-agent-select aria-label="选择要绑定的智能体"></select>
+          </label>
+          <p class="bind-agent-hint" data-bind-agent-hint hidden>该通道已全部绑定智能体，可先断开部分连接后再配置新的。</p>
+        </div>
         <div class="bind-tabs">
           <button type="button" class="active" data-bind-tab="qr">扫码绑定</button>
-          <button type="button" data-bind-tab="id">ID 绑定</button>
+          <button type="button" data-bind-tab="id">凭据绑定</button>
         </div>
         <div class="bind-panel active" data-bind-panel="qr">
           <div class="qr-wrap">
             <div class="fake-qr" aria-label="二维码示意"></div>
           </div>
-          <h3>扫码登录</h3>
-          <p>使用对应 IM 客户端扫描二维码，将 Hermes Agent 添加到联系人或工作台。</p>
+          <h3 data-bind-qr-title>扫码登录</h3>
+          <p data-bind-qr-desc>使用对应 IM 客户端扫描二维码，将 Hermes Agent 添加到联系人或工作台。</p>
           <button type="button" class="primary-btn wide" data-regenerate>重新生成</button>
+          <div class="modal-actions bind-qr-actions">
+            <button type="button" class="ghost-btn" data-close-modal>取消</button>
+            <button type="button" class="primary-btn" data-confirm-bind>确认绑定</button>
+          </div>
         </div>
         <div class="bind-panel" data-bind-panel="id">
+          <p class="bind-id-lead" data-bind-id-lead>将开放平台或管理后台提供的凭据填入下方字段，用于建立与 Hermes Agent 的回调连接。</p>
           <label>
-            <span>App ID</span>
-            <input type="text" placeholder="请输入应用 App ID" />
+            <span data-cred-label-a>App ID</span>
+            <input type="text" data-cred-input-a placeholder="请输入应用 App ID" autocomplete="off" />
           </label>
           <label>
-            <span>App Secret</span>
-            <input type="password" placeholder="请输入应用 App Secret" />
-          </label>
-          <label>
-            <span>Webhook Token</span>
-            <input type="text" placeholder="可选，用于消息签名校验" />
+            <span data-cred-label-b>App Secret</span>
+            <input type="password" data-cred-input-b placeholder="请输入应用 App Secret" autocomplete="off" />
           </label>
           <div class="local-tip"><i data-icon="shield"></i>凭据将以本地配置形式保存，用于模拟 Hermes Agent 后台连接状态。</div>
           <div class="modal-actions">
@@ -1097,13 +1118,56 @@
             <button type="button" class="primary-btn" data-confirm-bind>确认绑定</button>
           </div>
         </div>
-        <div class="bind-panel" data-bind-panel="disconnect">
-          <div class="disconnect-icon"><i data-icon="unlink"></i></div>
-          <h3>断开当前连接？</h3>
-          <p>断开后将停止接收该 IM 的消息，已生成的本地密钥和回调状态会被清除。</p>
+        <div class="bind-panel" data-bind-panel="manage">
+          <p class="bind-manage-lead">以下智能体已通过本通道接入 IM。断开仅影响该智能体与本通道的绑定。</p>
+          <p class="bind-manage-empty" data-manage-empty hidden>暂无已连接的智能体。</p>
+          <ul class="channel-manage-list" data-manage-list></ul>
+          <div class="modal-actions channel-manage-footer">
+            <button type="button" class="primary-btn wide" data-manage-confirm>确认</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-layer integration-modal-layer" data-integration-modal-layer aria-hidden="true">
+      <div class="modal-backdrop" data-close-integration-modal></div>
+      <section
+        class="bind-modal integration-modal integration-modal--intent-configure"
+        data-integration-modal-dialog
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="integration-modal-title"
+      >
+        <button type="button" class="modal-close" aria-label="关闭" data-close-integration-modal><i data-icon="x"></i></button>
+        <div class="modal-head">
+          <div class="connect-app-icon integration-modal-app-icon" data-integration-modal-logo aria-hidden="true">应</div>
+          <div>
+            <h2 id="integration-modal-title" data-integration-modal-title>集成设置</h2>
+            <p data-integration-modal-desc>将应用授权给智能体使用</p>
+          </div>
+        </div>
+        <div class="integration-modal-configure" data-integration-configure-pane>
+          <div class="bind-agent-block" data-integration-agent-block>
+            <label class="bind-agent-label">
+              <span>连接到智能体</span>
+              <select class="bind-agent-select" data-integration-agent-select aria-label="选择要绑定的智能体"></select>
+            </label>
+            <p class="bind-agent-hint" data-integration-agent-hint hidden>该应用已全部绑定智能体，可先断开部分连接后再配置新的。</p>
+          </div>
+          <p class="integration-oauth-note">
+            完成 OAuth 或应用内授权后，所选智能体即可在本应用中代表你执行读写与检索任务（示意流程，无扫码步骤）。
+          </p>
           <div class="modal-actions">
-            <button type="button" class="ghost-btn" data-close-modal>取消</button>
-            <button type="button" class="danger-solid" data-confirm-disconnect>断开连接</button>
+            <button type="button" class="ghost-btn" data-close-integration-modal>取消</button>
+            <button type="button" class="primary-btn" data-integration-confirm-bind>确认绑定</button>
+          </div>
+        </div>
+        <div class="integration-modal-manage" data-integration-manage-pane hidden>
+          <p class="bind-manage-lead">以下智能体已绑定本应用。断开仅解除该智能体与本应用的授权关联。</p>
+          <p class="bind-manage-empty" data-integration-manage-empty hidden>暂无已绑定的智能体。</p>
+          <ul class="channel-manage-list" data-integration-manage-list></ul>
+          <div class="modal-actions channel-manage-footer">
+            <button type="button" class="primary-btn wide" data-integration-manage-confirm>确认</button>
           </div>
         </div>
       </section>
