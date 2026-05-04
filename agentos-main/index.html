@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgentForge - Hermes 实例管理</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<div class="af-layout">
+
+  <!-- ============================================================
+       TOP NAV BAR
+       ============================================================ -->
+  <header class="af-topbar">
+    <!-- Left: Logo -->
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:30px;height:30px;border-radius:6px;background:linear-gradient(135deg,#3B82F6,#6366F1);display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;">⚡</div>
+      <span style="font-size:15px;font-weight:600;color:#111827;">AgentForge</span>
+      <small style="font-size:11px;color:#9CA3AF;font-weight:500;">v1.0.0</small>
+    </div>
+
+    <!-- Center: Search -->
+    <div style="position:relative;width:400px;">
+      <span class="af-icon" data-icon="search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9CA3AF;pointer-events:none;"></span>
+      <input class="af-input af-search" id="global-search" placeholder="搜索实例、员工、ID..." style="width:100%;">
+    </div>
+
+    <!-- Right: Notification + Avatar -->
+    <div style="display:flex;align-items:center;gap:16px;">
+      <button style="position:relative;background:none;border:none;cursor:pointer;padding:4px;" id="topbar-notification-btn" aria-label="通知">
+        <span class="af-icon" data-icon="bell" style="font-size:18px;color:#6B7280;"></span>
+        <span style="position:absolute;top:2px;right:2px;width:8px;height:8px;background:#FF4D4F;border-radius:50%;border:2px solid #fff;"></span>
+      </button>
+      <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;cursor:pointer;" id="topbar-user-avatar">A</div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       SIDEBAR
+       ============================================================ -->
+  <aside class="af-sidebar" id="app-sidebar">
+
+    <!-- Group 1: 实例管理 -->
+    <div class="af-sidebar__group-title">实例管理</div>
+    <button class="af-sidebar__menu-item af-sidebar__menu-item--active" data-page="fleet">
+      <span class="af-icon" data-icon="server"></span>
+      <span>Fleet 视图</span>
+    </button>
+    <button class="af-sidebar__menu-item" data-page="templates">
+      <span class="af-icon" data-icon="layout"></span>
+      <span>实例模板</span>
+    </button>
+  </aside>
+
+  <!-- ============================================================
+       MAIN CONTENT
+       ============================================================ -->
+  <main class="af-content">
+
+    <!-- --------------------------------------------------------
+         Fleet Page
+         -------------------------------------------------------- -->
+    <section class="af-page active" data-page-panel="fleet">
+
+      <!-- Page Header -->
+      <div class="af-page-header">
+        <div>
+          <h2>实例列表</h2>
+          <p class="af-page-header__sub">管理所有 Hermes Agent 实例</p>
+        </div>
+        <div class="af-page-header__actions">
+          <button class="af-btn af-btn--default" id="fleet-refresh-btn"><span class="af-icon" data-icon="refresh-cw"></span> 刷新</button>
+        </div>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="af-metric-cards" id="fleet-summary-cards">
+        <!-- JS will render 4 summary cards here -->
+      </div>
+
+      <!-- Filter Toolbar -->
+      <div class="af-toolbar">
+        <div class="af-toolbar__filters">
+          <div class="af-toolbar__search-wrap">
+            <span class="af-icon af-search-icon" data-icon="search"></span>
+            <input class="af-input af-search" id="fleet-search" placeholder="搜索实例名称、员工...">
+          </div>
+          <select class="af-input af-select" id="fleet-status-filter">
+            <option value="">全部状态</option>
+            <option value="running">运行中</option>
+            <option value="suspended">已暂停</option>
+            <option value="stopped">已停止</option>
+          </select>
+          <select class="af-input af-select" id="fleet-dept-filter">
+            <option value="">全部部门</option>
+            <option value="研发中心">研发中心</option>
+            <option value="市场营销">市场营销</option>
+            <option value="数据平台">数据平台</option>
+            <option value="行政人事">行政人事</option>
+          </select>
+          <button class="af-btn af-btn--ghost af-btn--sm" id="fleet-reset-filters">重置</button>
+        </div>
+        <div class="af-toolbar__info" id="fleet-info">
+          <!-- JS renders "Showing X - Y of Z results" -->
+        </div>
+      </div>
+
+      <!-- Batch Action Bar -->
+      <div class="af-batch-bar" id="batch-action-bar">
+        <span class="af-batch-bar__count" id="batch-count">已选 0 个</span>
+        <div class="af-batch-bar__actions">
+          <button class="af-btn af-btn--default af-btn--sm" data-batch="suspend">批量暂停</button>
+          <button class="af-btn af-btn--default af-btn--sm" data-batch="resume">批量恢复</button>
+          <button class="af-btn af-btn--default af-btn--sm" data-batch="upgrade">批量升级</button>
+          <button class="af-btn af-btn--primary af-btn--sm" data-batch="template">应用模板</button>
+        </div>
+        <button class="af-batch-bar__cancel" id="batch-cancel-btn">取消选择</button>
+      </div>
+
+      <!-- Table -->
+      <div class="af-table__wrapper">
+        <table class="af-table">
+          <thead>
+            <tr>
+              <th style="width:32px;"><div class="af-checkbox" data-select-all="fleet"></div></th>
+              <th data-sort="name">实例名称</th>
+              <th data-sort="employee">员工</th>
+              <th data-sort="department">部门</th>
+              <th data-sort="status">状态</th>
+              <th data-sort="healthScore">健康评分</th>
+              <th>模型</th>
+              <th>CPU / 内存</th>
+              <th data-sort="lastActive">最后活跃</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="fleet-table-body">
+            <!-- JS will render rows -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="af-pagination" id="fleet-pagination">
+        <!-- JS renders pagination -->
+      </div>
+
+    </section>
+
+    <!-- --------------------------------------------------------
+         Instance Detail Page
+         -------------------------------------------------------- -->
+    <section class="af-page" data-page-panel="instance-detail">
+
+      <div class="af-detail-header">
+        <div style="display:flex;align-items:center;gap:16px;">
+          <button type="button" class="af-detail-back" data-back-fleet>
+            <span class="af-icon" data-icon="chevron-left"></span>
+            返回列表
+          </button>
+          <h2 id="detail-instance-name">—</h2>
+          <span id="detail-status-badge"></span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="af-btn af-btn--default af-btn--sm" data-action="suspend">暂停</button>
+          <button type="button" class="af-btn af-btn--default af-btn--sm" data-action="restart">重启</button>
+          <button type="button" class="af-btn af-btn--danger af-btn--sm" data-action="terminate">终止</button>
+        </div>
+      </div>
+
+      <div class="af-tabs">
+        <div class="af-tabs__item af-tabs__item--active" data-tab="overview">概览</div>
+        <div class="af-tabs__item" data-tab="usage">用量</div>
+        <div class="af-tabs__item" data-tab="agent-manage">Agent管理</div>
+        <div class="af-tabs__item" data-tab="config">hermes 配置</div>
+        <div class="af-tabs__item" data-tab="channels">IM频道</div>
+        <div class="af-tabs__item" data-tab="environment">环境</div>
+        <div class="af-tabs__item" data-tab="capabilities">能力</div>
+      </div>
+
+      <div id="tab-content"></div>
+
+    </section>
+
+    <!-- --------------------------------------------------------
+         Placeholder Pages (unimplemented)
+         -------------------------------------------------------- -->
+    <section class="af-page" data-page-panel="templates">
+      <div class="af-page-header">
+        <div>
+          <h2>实例模板</h2>
+          <p class="af-page-header__sub">管理预配置的实例模板蓝图</p>
+        </div>
+        <div class="af-page-header__actions">
+          <button class="af-btn af-btn--primary" id="create-template-btn"><span class="af-icon" data-icon="plus"></span> 创建模板</button>
+        </div>
+      </div>
+      <div id="templates-content">
+        <!-- JS renders template cards -->
+      </div>
+    </section>
+
+    <section class="af-page" data-page-panel="monitoring">
+      <div class="af-page-header"><div><h2>全局监控</h2><p class="af-page-header__sub">实时观测所有实例运行状态</p></div></div>
+      <div class="af-card" style="text-align:center;padding:80px 20px;color:#9CA3AF;">
+        <span class="af-icon" data-icon="activity" style="font-size:32px;display:block;margin-bottom:12px;"></span>
+        <p style="font-size:15px;">功能开发中...</p>
+      </div>
+    </section>
+
+    <section class="af-page" data-page-panel="alerts">
+      <div class="af-page-header"><div><h2>告警中心</h2><p class="af-page-header__sub">查看和管理系统告警</p></div></div>
+      <div class="af-card" style="text-align:center;padding:80px 20px;color:#9CA3AF;">
+        <span class="af-icon" data-icon="bell" style="font-size:32px;display:block;margin-bottom:12px;"></span>
+        <p style="font-size:15px;">功能开发中...</p>
+      </div>
+    </section>
+
+    <section class="af-page" data-page-panel="users">
+      <div class="af-page-header"><div><h2>用户管理</h2><p class="af-page-header__sub">管理平台用户账号与权限</p></div></div>
+      <div class="af-card" style="text-align:center;padding:80px 20px;color:#9CA3AF;">
+        <span class="af-icon" data-icon="users" style="font-size:32px;display:block;margin-bottom:12px;"></span>
+        <p style="font-size:15px;">功能开发中...</p>
+      </div>
+    </section>
+
+    <section class="af-page" data-page-panel="roles">
+      <div class="af-page-header"><div><h2>角色权限</h2><p class="af-page-header__sub">配置角色与访问权限策略</p></div></div>
+      <div class="af-card" style="text-align:center;padding:80px 20px;color:#9CA3AF;">
+        <span class="af-icon" data-icon="shield" style="font-size:32px;display:block;margin-bottom:12px;"></span>
+        <p style="font-size:15px;">功能开发中...</p>
+      </div>
+    </section>
+
+    <section class="af-page" data-page-panel="global-settings">
+      <div class="af-page-header"><div><h2>全局参数</h2><p class="af-page-header__sub">配置系统级全局参数</p></div></div>
+      <div class="af-card" style="text-align:center;padding:80px 20px;color:#9CA3AF;">
+        <span class="af-icon" data-icon="settings" style="font-size:32px;display:block;margin-bottom:12px;"></span>
+        <p style="font-size:15px;">功能开发中...</p>
+      </div>
+    </section>
+
+    <section class="af-page" data-page-panel="model-settings">
+      <div class="af-page-header"><div><h2>模型配置</h2><p class="af-page-header__sub">管理 AI 模型接入与参数</p></div></div>
+      <div class="af-card" style="text-align:center;padding:80px 20px;color:#9CA3AF;">
+        <span class="af-icon" data-icon="cpu" style="font-size:32px;display:block;margin-bottom:12px;"></span>
+        <p style="font-size:15px;">功能开发中...</p>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+
+<!-- Modal Root -->
+<div class="af-modal-overlay" id="modal-root">
+  <div class="af-modal" id="modal-container">
+    <div class="af-modal__header">
+      <span class="af-modal__title" id="modal-title">操作确认</span>
+      <button class="af-modal__close" id="modal-close-btn">&times;</button>
+    </div>
+    <div class="af-modal__body" id="modal-body">
+      <!-- JS renders modal content -->
+    </div>
+    <div class="af-modal__footer" id="modal-footer">
+      <button class="af-btn af-btn--default" id="modal-cancel-btn">取消</button>
+      <button class="af-btn af-btn--primary" id="modal-confirm-btn">确认</button>
+    </div>
+  </div>
+</div>
+
+<script src="./script.js"></script>
+</body>
+</html>
