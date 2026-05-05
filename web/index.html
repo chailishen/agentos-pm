@@ -14,8 +14,14 @@
           <button class="rail-item active" aria-label="聊天" title="聊天" data-mode="chat">
             <i data-icon="message-circle"></i><span>聊天</span>
           </button>
-          <button class="rail-item" aria-label="文件" title="文件" data-mode="files">
-            <i data-icon="folder"></i><span>文件</span>
+          <button class="rail-item" aria-label="聊天2" title="聊天2" data-mode="chat2">
+            <i data-icon="message-circle"></i><span>聊天2</span>
+          </button>
+          <button class="rail-item" aria-label="智能体" title="智能体" data-mode="agent">
+            <i data-icon="bot"></i><span>智能体</span>
+          </button>
+          <button class="rail-item" aria-label="技能" title="技能" data-mode="skills">
+            <i data-icon="puzzle"></i><span>技能</span>
           </button>
           <button class="rail-item" aria-label="频道" title="频道" data-mode="channel">
             <i data-icon="blocks"></i><span>频道</span>
@@ -25,9 +31,6 @@
           </button>
           <button class="rail-item" aria-label="任务" title="任务" data-mode="schedule">
             <i data-icon="clock"></i><span>任务</span>
-          </button>
-          <button class="rail-item" aria-label="技能" title="技能" data-mode="skills">
-            <i data-icon="puzzle"></i><span>技能</span>
           </button>
           <button class="rail-item" aria-label="专家" title="专家" data-mode="experts">
             <i data-icon="users"></i><span>专家</span>
@@ -62,6 +65,33 @@
               <span>你好</span><time>10:10</time>
             </button>
             <button class="chat-row plain" data-view="empty">
+              <span>目前可以切换的大模型</span><time>4月28日</time>
+            </button>
+          </div>
+        </div>
+
+        <div class="side-view" data-side="chat2">
+          <label class="search-box">
+            <i data-icon="search"></i>
+            <input type="search" placeholder="搜索" />
+          </label>
+          <button class="new-chat" data-view="empty2"><i data-icon="plus"></i>新建聊天</button>
+          <div class="section-title">
+            <span>会话记录</span>
+            <i data-icon="chevron-down"></i>
+          </div>
+          <div class="chat-list">
+            <button class="chat-row selected" data-view="chat2">
+              <span>请帮我查看飞书日程，...</span><time>12:30</time>
+            </button>
+            <button class="chat-row compact" data-view="empty2">
+              <span>AI技能清单概览</span>
+              <i data-icon="ellipsis"></i>
+            </button>
+            <button class="chat-row plain" data-view="empty2">
+              <span>你好</span><time>10:10</time>
+            </button>
+            <button class="chat-row plain" data-view="empty2">
               <span>目前可以切换的大模型</span><time>4月28日</time>
             </button>
           </div>
@@ -133,6 +163,42 @@
         </section>
 
         <section class="canvas chat-view active" data-panel="chat">
+          <div class="messages">
+            <div class="message user">
+              <div class="bubble user-bubble">请帮我查看飞书日程，并整理一份日程表</div>
+              <div class="mini-avatar">👩‍💻</div>
+            </div>
+            <div class="message assistant">
+              <div class="bot-badge"><i data-icon="bot"></i></div>
+              <div class="bubble assistant-bubble">
+                <p>没有找到已有的“每日任务”文档。你是想让我：</p>
+                <p><b>A.</b> 查看飞书上的某个“每日任务”文档 → 请提供文档链接或名称</p>
+                <p><b>B.</b> 为你创建一份每日任务管理文档 → 我可以现在生成一份模板</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="canvas empty-view" data-panel="empty2">
+          <div class="hero">
+            <div class="hero-logo">
+              <div class="mark large" aria-hidden="true">
+                <span class="star star-a"></span>
+                <span class="star star-b"></span>
+              </div>
+              <div class="hero-brand">Agent<span>Forge</span></div>
+            </div>
+            <h1>你的专属数字助手</h1>
+            <p>代理聊天 · 实时工具 · 记忆 · 全面可观测性</p>
+            <div class="quick-actions">
+              <button><i data-icon="bar-chart"></i>分析工作区</button>
+              <button><i data-icon="sliders"></i>保存偏好设置</button>
+              <button><i data-icon="folder-plus"></i>创建文件</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="canvas chat-view" data-panel="chat2">
           <div class="messages">
             <div class="message user">
               <div class="bubble user-bubble">请帮我查看飞书日程，并整理一份日程表</div>
@@ -803,6 +869,462 @@
           </div>
         </section>
 
+        <section class="canvas agent-view" data-panel="agent">
+          <div class="agent-page">
+            <header class="agent-header">
+              <h1>智能体</h1>
+              <p>创建与管理可用的 Agent，配置模型、工具与记忆策略；后续将在此查看编排拓扑与运行状态。（原型占位）</p>
+            </header>
+          </div>
+        </section>
+
+        <section class="canvas skills-view" data-panel="skills">
+          <div class="skills-page" data-skills-page>
+            <div class="skill-section skill-section--market" data-skill-section="market">
+              <header class="skills-header">
+                <h1>技能市场</h1>
+                <p>为您的高能技能提供持续且可复用功能性实践与工具</p>
+              </header>
+
+              <div class="skill-category-tabs" role="tablist" aria-label="技能分类">
+                <button type="button" class="active" data-skill-filter="all">全部</button>
+                <button type="button" data-skill-filter="web">网页与前端</button>
+                <button type="button" data-skill-filter="programming">编程代理</button>
+                <button type="button" data-skill-filter="git">Git与GitHub</button>
+                <button type="button" data-skill-filter="devops">开发运维与云计算</button>
+                <button type="button" data-skill-filter="browser">浏览器与自动化</button>
+                <button type="button" data-skill-filter="media">图像视频</button>
+                <button type="button" data-skill-filter="research">搜索研究</button>
+                <button type="button" data-skill-filter="ai">AI与大语言模型</button>
+                <button type="button" data-skill-filter="productivity">生产力</button>
+                <button type="button" data-skill-filter="marketing">市场营销与销售</button>
+                <button type="button" data-skill-filter="comms">通信</button>
+                <button type="button" data-skill-filter="data">数据分析</button>
+                <button type="button" data-skill-filter="finance">金融</button>
+              </div>
+
+              <div class="skill-market-toolbar-end">
+                <label class="skills-search">
+                  <i data-icon="search"></i>
+                  <input type="search" placeholder="搜索" data-skill-search autocomplete="off" />
+                </label>
+                <button type="button" class="skill-install-summary" data-skill-go-installed>
+                  我的安装 <strong data-skill-install-count>22</strong>
+                </button>
+              </div>
+
+              <div class="skill-market-grid" data-skill-market-grid>
+              <article
+                class="skill-market-card"
+                data-skill-market-card
+                data-skill-detail-id="tencent-meeting"
+                data-category="productivity"
+                data-keywords="腾讯会议 视频会议 tencent meeting"
+              >
+                <div class="skill-card-head">
+                  <h2>腾讯会议</h2>
+                  <button type="button" class="skill-install-btn installed" aria-pressed="true">已安装</button>
+                </div>
+                <p>创建与管理腾讯会议、日程同步与会议纪要模板，适合团队协作与远程演示。</p>
+                <div class="skill-card-tags">
+                  <span class="skill-tag skill-tag--orange">高管类</span>
+                  <span class="skill-tag skill-tag--muted">Productivity</span>
+                  <span class="skill-tag skill-tag--blue">meeting</span>
+                </div>
+                <footer class="skill-card-footer">作者: Community</footer>
+              </article>
+
+              <article
+                class="skill-market-card"
+                data-skill-market-card
+                data-skill-detail-id="one-three-one-rule"
+                data-category="programming"
+                data-keywords="131 rule one-three-one 评审"
+              >
+                <div class="skill-card-head">
+                  <h2>one-three-one-rule</h2>
+                  <button type="button" class="skill-install-btn" aria-pressed="false">安装</button>
+                </div>
+                <p>按「一主题、三要点、一行动」结构化输出，用于 PR 评审、方案对齐与复盘。</p>
+                <div class="skill-card-tags">
+                  <span class="skill-tag skill-tag--purple">Workflow</span>
+                  <span class="skill-tag skill-tag--muted">review</span>
+                </div>
+                <footer class="skill-card-footer">作者: Community</footer>
+              </article>
+
+              <article
+                class="skill-market-card"
+                data-skill-market-card
+                data-skill-detail-id="adversarial-ux-test"
+                data-category="web"
+                data-keywords="adversarial ux test 可用性"
+              >
+                <div class="skill-card-head">
+                  <h2>adversarial-ux-test</h2>
+                  <button type="button" class="skill-install-btn installed" aria-pressed="true">已安装</button>
+                </div>
+                <p>以对抗式视角穷举边界操作与异常路径，生成可执行的界面可用性检查清单。</p>
+                <div class="skill-card-tags">
+                  <span class="skill-tag skill-tag--red">security</span>
+                  <span class="skill-tag skill-tag--muted">frontend</span>
+                  <span class="skill-tag skill-tag--cyan">ux</span>
+                </div>
+                <footer class="skill-card-footer">作者: Community</footer>
+              </article>
+
+              <article
+                class="skill-market-card"
+                data-skill-market-card
+                data-skill-detail-id="browser-use-lite"
+                data-category="browser"
+                data-keywords="playwright 自动化 e2e"
+              >
+                <div class="skill-card-head">
+                  <h2>browser-use-lite</h2>
+                  <button type="button" class="skill-install-btn" aria-pressed="false">安装</button>
+                </div>
+                <p>在受控浏览器会话中完成导航、填表与截图，适用于回归验证与数据采集原型。</p>
+                <div class="skill-card-tags">
+                  <span class="skill-tag skill-tag--blue">Automation</span>
+                  <span class="skill-tag skill-tag--muted">playwright</span>
+                </div>
+                <footer class="skill-card-footer">作者: Community</footer>
+              </article>
+
+              <article
+                class="skill-market-card"
+                data-skill-market-card
+                data-skill-detail-id="git-commit-helper"
+                data-category="git"
+                data-keywords="git pr commit conventional"
+              >
+                <div class="skill-card-head">
+                  <h2>git-commit-helper</h2>
+                  <button type="button" class="skill-install-btn installed" aria-pressed="true">已安装</button>
+                </div>
+                <p>根据改动摘要生成符合约定式提交规范的说明，并附带 PR 描述草稿。</p>
+                <div class="skill-card-tags">
+                  <span class="skill-tag skill-tag--orange">Git</span>
+                  <span class="skill-tag skill-tag--muted">conventional</span>
+                </div>
+                <footer class="skill-card-footer">作者: Community</footer>
+              </article>
+
+              <article
+                class="skill-market-card"
+                data-skill-market-card
+                data-skill-detail-id="prompt-refinery"
+                data-category="ai"
+                data-keywords="prompt 模板 llm"
+              >
+                <div class="skill-card-head">
+                  <h2>prompt-refinery</h2>
+                  <button type="button" class="skill-install-btn" aria-pressed="false">安装</button>
+                </div>
+                <p>把模糊需求蒸馏成带约束与示例的可执行提示词，减少多轮澄清成本。</p>
+                <div class="skill-card-tags">
+                  <span class="skill-tag skill-tag--purple">LLM</span>
+                  <span class="skill-tag skill-tag--muted">prompt</span>
+                </div>
+                <footer class="skill-card-footer">作者: Community</footer>
+              </article>
+
+              <article
+                class="skill-market-card"
+                data-skill-market-card
+                data-skill-detail-id="sql-explainer"
+                data-category="data"
+                data-keywords="sql 数据分析 表格"
+              >
+                <div class="skill-card-head">
+                  <h2>sql-explainer</h2>
+                  <button type="button" class="skill-install-btn installed" aria-pressed="true">已安装</button>
+                </div>
+                <p>解读查询计划、标注潜在性能陷阱，并用业务语言解释结果集含义。</p>
+                <div class="skill-card-tags">
+                  <span class="skill-tag skill-tag--cyan">Data</span>
+                  <span class="skill-tag skill-tag--muted">SQL</span>
+                </div>
+                <footer class="skill-card-footer">作者: Community</footer>
+              </article>
+
+              <article
+                class="skill-market-card"
+                data-skill-market-card
+                data-skill-detail-id="deploy-checklist"
+                data-category="devops"
+                data-keywords="docker k8s ci cd"
+              >
+                <div class="skill-card-head">
+                  <h2>deploy-checklist</h2>
+                  <button type="button" class="skill-install-btn" aria-pressed="false">安装</button>
+                </div>
+                <p>针对容器化与灰度发布场景生成发布前检查项，覆盖配置、监控与回滚。</p>
+                <div class="skill-card-tags">
+                  <span class="skill-tag skill-tag--blue">DevOps</span>
+                  <span class="skill-tag skill-tag--muted">kubernetes</span>
+                  <span class="skill-tag skill-tag--red">secrets</span>
+                </div>
+                <footer class="skill-card-footer">作者: Community</footer>
+              </article>
+              </div>
+            </div>
+
+            <div class="skill-section skill-section--installed" data-skill-section="installed" hidden>
+              <nav class="skills-breadcrumb" aria-label="面包屑">
+                <button type="button" class="skills-breadcrumb-link" data-skill-go-market>技能市场</button>
+                <span class="skills-breadcrumb-sep" aria-hidden="true">&gt;</span>
+                <span class="skills-breadcrumb-current" aria-current="page">我的安装</span>
+              </nav>
+              <header class="skills-installed-title">
+                <h1>我的安装</h1>
+              </header>
+
+              <div class="skill-installed-toolbar">
+                <label class="skills-search skills-search--wide">
+                  <i data-icon="search"></i>
+                  <input type="search" placeholder="按名称、标签或描述搜索" data-my-skill-search autocomplete="off" />
+                </label>
+                <div class="skill-installed-toolbar-filters" aria-label="筛选与排序">
+                  <div class="schedule-dropdown skill-toolbar-dropdown" data-skill-dropdown data-my-skill-cat-root>
+                    <button type="button" class="schedule-dropdown-trigger skill-dropdown-trigger" aria-expanded="false" aria-haspopup="listbox">
+                      <i data-icon="sliders" aria-hidden="true"></i>
+                      <span class="schedule-dropdown-value" data-my-skill-cat-label>全部</span>
+                      <i data-icon="chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <ul class="schedule-dropdown-menu" role="listbox" hidden>
+                      <li role="option" class="active" data-my-skill-cat="all"><span>全部</span><i data-icon="check" aria-hidden="true"></i></li>
+                      <li role="option" data-my-skill-cat="productivity"><span>生产力</span><i data-icon="check" aria-hidden="true"></i></li>
+                      <li role="option" data-my-skill-cat="programming"><span>编程代理</span><i data-icon="check" aria-hidden="true"></i></li>
+                      <li role="option" data-my-skill-cat="web"><span>网页与前端</span><i data-icon="check" aria-hidden="true"></i></li>
+                      <li role="option" data-my-skill-cat="browser"><span>浏览器与自动化</span><i data-icon="check" aria-hidden="true"></i></li>
+                      <li role="option" data-my-skill-cat="git"><span>Git与GitHub</span><i data-icon="check" aria-hidden="true"></i></li>
+                      <li role="option" data-my-skill-cat="ai"><span>AI与大语言模型</span><i data-icon="check" aria-hidden="true"></i></li>
+                      <li role="option" data-my-skill-cat="data"><span>数据分析</span><i data-icon="check" aria-hidden="true"></i></li>
+                      <li role="option" data-my-skill-cat="devops"><span>开发运维与云计算</span><i data-icon="check" aria-hidden="true"></i></li>
+                    </ul>
+                  </div>
+                  <div class="schedule-dropdown skill-toolbar-dropdown" data-skill-dropdown data-my-skill-sort-root>
+                    <button type="button" class="schedule-dropdown-trigger skill-dropdown-trigger" aria-expanded="false" aria-haspopup="listbox">
+                      <i data-icon="arrow-up-down" aria-hidden="true"></i>
+                      <span class="schedule-dropdown-value" data-my-skill-sort-label>名称 A-Z</span>
+                      <i data-icon="chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <ul class="schedule-dropdown-menu" role="listbox" hidden>
+                      <li role="option" class="active" data-my-skill-sort="name-asc"><span>名称 A-Z</span><i data-icon="check" aria-hidden="true"></i></li>
+                      <li role="option" data-my-skill-sort="name-desc"><span>名称 Z-A</span><i data-icon="check" aria-hidden="true"></i></li>
+                      <li role="option" data-my-skill-sort="recent"><span>最近安装</span><i data-icon="check" aria-hidden="true"></i></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="skill-market-grid skill-installed-grid" data-my-skills-grid>
+                <article
+                  class="skill-market-card skill-installed-card"
+                  data-my-skill-card
+                  data-my-category="productivity"
+                  data-sort-title="腾讯会议"
+                  data-recent-order="1"
+                >
+                  <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
+                    <span class="job-enable-toggle-knob" aria-hidden="true"></span>
+                  </button>
+                  <div class="skill-card-head skill-installed-card-head">
+                    <h2>腾讯会议</h2>
+                  </div>
+                  <p>创建与管理腾讯会议、日程同步与会议纪要模板，适合团队协作与远程演示。</p>
+                  <div class="skill-card-tags">
+                    <span class="skill-tag skill-tag--safe">安全</span>
+                    <span class="skill-tag skill-tag--muted">Productivity</span>
+                    <span class="skill-tag skill-tag--muted">communication</span>
+                  </div>
+                  <footer class="skill-installed-footer">
+                    <span>作者: Community</span>
+                    <button type="button" class="skill-installed-remove" aria-label="移除技能" data-my-skill-remove><i data-icon="trash"></i></button>
+                  </footer>
+                </article>
+
+                <article
+                  class="skill-market-card skill-installed-card"
+                  data-my-skill-card
+                  data-my-category="programming"
+                  data-sort-title="one-three-one-rule"
+                  data-recent-order="5"
+                >
+                  <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
+                    <span class="job-enable-toggle-knob" aria-hidden="true"></span>
+                  </button>
+                  <div class="skill-card-head skill-installed-card-head">
+                    <h2>one-three-one-rule</h2>
+                  </div>
+                  <p>按「一主题、三要点、一行动」结构化输出，用于 PR 评审、方案对齐与复盘。</p>
+                  <div class="skill-card-tags">
+                    <span class="skill-tag skill-tag--safe">安全</span>
+                    <span class="skill-tag skill-tag--muted">Workflow</span>
+                    <span class="skill-tag skill-tag--muted">review</span>
+                  </div>
+                  <footer class="skill-installed-footer">
+                    <span>作者: Community</span>
+                    <button type="button" class="skill-installed-remove" aria-label="移除技能" data-my-skill-remove><i data-icon="trash"></i></button>
+                  </footer>
+                </article>
+
+                <article
+                  class="skill-market-card skill-installed-card"
+                  data-my-skill-card
+                  data-my-category="web"
+                  data-sort-title="adversarial-ux-test"
+                  data-recent-order="3"
+                >
+                  <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
+                    <span class="job-enable-toggle-knob" aria-hidden="true"></span>
+                  </button>
+                  <div class="skill-card-head skill-installed-card-head">
+                    <h2>adversarial-ux-test</h2>
+                  </div>
+                  <p>以对抗式视角穷举边界操作与异常路径，生成可执行的界面可用性检查清单。</p>
+                  <div class="skill-card-tags">
+                    <span class="skill-tag skill-tag--safe">安全</span>
+                    <span class="skill-tag skill-tag--muted">security</span>
+                    <span class="skill-tag skill-tag--muted">ux</span>
+                  </div>
+                  <footer class="skill-installed-footer">
+                    <span>作者: Community</span>
+                    <button type="button" class="skill-installed-remove" aria-label="移除技能" data-my-skill-remove><i data-icon="trash"></i></button>
+                  </footer>
+                </article>
+
+                <article
+                  class="skill-market-card skill-installed-card"
+                  data-my-skill-card
+                  data-my-category="browser"
+                  data-sort-title="browser-use-lite"
+                  data-recent-order="8"
+                >
+                  <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="false" aria-label="启用技能" data-my-skill-enable>
+                    <span class="job-enable-toggle-knob" aria-hidden="true"></span>
+                  </button>
+                  <div class="skill-card-head skill-installed-card-head">
+                    <h2>browser-use-lite</h2>
+                  </div>
+                  <p>在受控浏览器会话中完成导航、填表与截图，适用于回归验证与数据采集原型。</p>
+                  <div class="skill-card-tags">
+                    <span class="skill-tag skill-tag--safe">安全</span>
+                    <span class="skill-tag skill-tag--muted">Automation</span>
+                    <span class="skill-tag skill-tag--muted">qa</span>
+                  </div>
+                  <footer class="skill-installed-footer">
+                    <span>作者: Community</span>
+                    <button type="button" class="skill-installed-remove" aria-label="移除技能" data-my-skill-remove><i data-icon="trash"></i></button>
+                  </footer>
+                </article>
+
+                <article
+                  class="skill-market-card skill-installed-card"
+                  data-my-skill-card
+                  data-my-category="git"
+                  data-sort-title="git-commit-helper"
+                  data-recent-order="2"
+                >
+                  <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
+                    <span class="job-enable-toggle-knob" aria-hidden="true"></span>
+                  </button>
+                  <div class="skill-card-head skill-installed-card-head">
+                    <h2>git-commit-helper</h2>
+                  </div>
+                  <p>根据改动摘要生成符合约定式提交规范的说明，并附带 PR 描述草稿。</p>
+                  <div class="skill-card-tags">
+                    <span class="skill-tag skill-tag--safe">安全</span>
+                    <span class="skill-tag skill-tag--muted">Git</span>
+                    <span class="skill-tag skill-tag--muted">conventional</span>
+                  </div>
+                  <footer class="skill-installed-footer">
+                    <span>作者: Community</span>
+                    <button type="button" class="skill-installed-remove" aria-label="移除技能" data-my-skill-remove><i data-icon="trash"></i></button>
+                  </footer>
+                </article>
+
+                <article
+                  class="skill-market-card skill-installed-card"
+                  data-my-skill-card
+                  data-my-category="ai"
+                  data-sort-title="prompt-refinery"
+                  data-recent-order="7"
+                >
+                  <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
+                    <span class="job-enable-toggle-knob" aria-hidden="true"></span>
+                  </button>
+                  <div class="skill-card-head skill-installed-card-head">
+                    <h2>prompt-refinery</h2>
+                  </div>
+                  <p>把模糊需求蒸馏成带约束与示例的可执行提示词，减少多轮澄清成本。</p>
+                  <div class="skill-card-tags">
+                    <span class="skill-tag skill-tag--safe">安全</span>
+                    <span class="skill-tag skill-tag--muted">LLM</span>
+                    <span class="skill-tag skill-tag--muted">prompt</span>
+                  </div>
+                  <footer class="skill-installed-footer">
+                    <span>作者: Community</span>
+                    <button type="button" class="skill-installed-remove" aria-label="移除技能" data-my-skill-remove><i data-icon="trash"></i></button>
+                  </footer>
+                </article>
+
+                <article
+                  class="skill-market-card skill-installed-card"
+                  data-my-skill-card
+                  data-my-category="data"
+                  data-sort-title="sql-explainer"
+                  data-recent-order="4"
+                >
+                  <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
+                    <span class="job-enable-toggle-knob" aria-hidden="true"></span>
+                  </button>
+                  <div class="skill-card-head skill-installed-card-head">
+                    <h2>sql-explainer</h2>
+                  </div>
+                  <p>解读查询计划、标注潜在性能陷阱，并用业务语言解释结果集含义。</p>
+                  <div class="skill-card-tags">
+                    <span class="skill-tag skill-tag--safe">安全</span>
+                    <span class="skill-tag skill-tag--muted">Data</span>
+                    <span class="skill-tag skill-tag--muted">SQL</span>
+                  </div>
+                  <footer class="skill-installed-footer">
+                    <span>作者: Community</span>
+                    <button type="button" class="skill-installed-remove" aria-label="移除技能" data-my-skill-remove><i data-icon="trash"></i></button>
+                  </footer>
+                </article>
+
+                <article
+                  class="skill-market-card skill-installed-card"
+                  data-my-skill-card
+                  data-my-category="devops"
+                  data-sort-title="deploy-checklist"
+                  data-recent-order="6"
+                >
+                  <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
+                    <span class="job-enable-toggle-knob" aria-hidden="true"></span>
+                  </button>
+                  <div class="skill-card-head skill-installed-card-head">
+                    <h2>deploy-checklist</h2>
+                  </div>
+                  <p>针对容器化与灰度发布场景生成发布前检查项，覆盖配置、监控与回滚。</p>
+                  <div class="skill-card-tags">
+                    <span class="skill-tag skill-tag--safe">安全</span>
+                    <span class="skill-tag skill-tag--muted">DevOps</span>
+                    <span class="skill-tag skill-tag--muted">kubernetes</span>
+                  </div>
+                  <footer class="skill-installed-footer">
+                    <span>作者: Community</span>
+                    <button type="button" class="skill-installed-remove" aria-label="移除技能" data-my-skill-remove><i data-icon="trash"></i></button>
+                  </footer>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section class="canvas experts-view" data-panel="experts">
           <div class="experts-page">
             <header class="experts-header">
@@ -1064,6 +1586,62 @@
         <footer class="folder-modal-actions">
           <button type="button" class="folder-modal-cancel" data-close-folder-modal>取消</button>
           <button type="button" class="folder-modal-confirm" data-confirm-new-folder>确定</button>
+        </footer>
+      </section>
+    </div>
+
+    <div class="skill-detail-layer" data-skill-detail-layer aria-hidden="true">
+      <div class="skill-detail-backdrop" data-close-skill-detail></div>
+      <section
+        class="skill-detail-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="skill-detail-title"
+      >
+        <div class="skill-detail-scroll">
+          <header class="skill-detail-header">
+            <div class="skill-detail-icon" aria-hidden="true"><i data-icon="check"></i></div>
+            <div class="skill-detail-heading">
+              <h2 id="skill-detail-title" data-skill-detail-title>技能</h2>
+              <p class="skill-detail-meta" data-skill-detail-meta></p>
+            </div>
+          </header>
+
+          <div class="skill-detail-panel skill-detail-panel--scan">
+            <h3 class="skill-detail-panel-title">安全扫描</h3>
+            <div class="skill-detail-scan-row">
+              <span class="skill-detail-scan-env" data-skill-detail-workspace>Hermes Workspace</span>
+              <span class="skill-detail-pill skill-detail-pill--safe" data-skill-detail-scan-tag>安全</span>
+              <span class="skill-detail-scan-confidence" data-skill-detail-confidence>高置信度</span>
+            </div>
+            <p class="skill-detail-scan-msg" data-skill-detail-scan-msg></p>
+            <p class="skill-detail-scan-footnote" data-skill-detail-scan-footnote></p>
+          </div>
+
+          <div class="skill-detail-tag-row" data-skill-detail-tags></div>
+
+          <div class="skill-detail-panel skill-detail-panel--desc">
+            <p class="skill-detail-desc" data-skill-detail-desc></p>
+            <p class="skill-detail-kv">
+              <span class="skill-detail-k">Identifier:</span>
+              <span data-skill-detail-identifier></span>
+            </p>
+            <p class="skill-detail-kv">
+              <span class="skill-detail-k">Trust:</span>
+              <span data-skill-detail-trust></span>
+            </p>
+          </div>
+        </div>
+
+        <footer class="skill-detail-footer">
+          <div class="skill-detail-source">
+            <span>来源:</span>
+            <span class="skill-detail-source-pill" data-skill-detail-source-pill></span>
+          </div>
+          <div class="skill-detail-footer-actions">
+            <button type="button" class="skill-detail-install" data-skill-detail-install>安装</button>
+            <button type="button" class="skill-detail-close-text" data-close-skill-detail>关闭</button>
+          </div>
         </footer>
       </section>
     </div>

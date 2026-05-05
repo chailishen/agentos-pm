@@ -298,7 +298,7 @@ function renderSessionFilesList() {
   const empty = document.querySelector("[data-session-files-empty]");
   if (!list || !empty) return;
 
-  const chatActive = document.querySelector(".chat-view.active");
+  const chatActive = document.querySelector(".canvas.chat-view.active");
   if (!chatActive) {
     empty.hidden = false;
     list.innerHTML = "";
@@ -329,27 +329,33 @@ function renderSessionFilesList() {
 function setMode(mode) {
   const isChannel = mode === "channel";
   const isFiles = mode === "files";
+  const isAgent = mode === "agent";
   const isExperts = mode === "experts";
   const isSchedule = mode === "schedule";
   const isConnect = mode === "connect";
-  const isTool = mode === "skills";
+  const isSkills = mode === "skills";
   appShell.classList.toggle("channel-layout", isChannel);
   appShell.classList.toggle("files-layout", isFiles);
+  appShell.classList.toggle("agents-layout", isAgent);
   appShell.classList.toggle("experts-layout", isExperts);
   appShell.classList.toggle("schedule-layout", isSchedule);
   appShell.classList.toggle("connect-layout", isConnect);
+  appShell.classList.toggle("skills-layout", isSkills);
   workspace.classList.toggle("channel-mode", isChannel);
   workspace.classList.toggle("files-mode", isFiles);
+  workspace.classList.toggle("agent-mode", isAgent);
   workspace.classList.toggle("experts-mode", isExperts);
   workspace.classList.toggle("schedule-mode", isSchedule);
   workspace.classList.toggle("connect-mode", isConnect);
-  if (isChannel || isFiles || isExperts || isSchedule || isConnect || isTool) {
+  workspace.classList.toggle("skills-mode", isSkills);
+  if (isChannel || isFiles || isExperts || isSchedule || isConnect || isSkills || isAgent) {
     setSessionFilesOpen(false);
   }
   document.querySelectorAll("[data-mode]").forEach((button) => {
     button.classList.toggle("active", button.dataset.mode === mode);
   });
-  sideViews.forEach((view) => view.classList.toggle("active", view.dataset.side === (isChannel ? "channel" : "chat")));
+  const sideKey = isChannel ? "channel" : mode === "chat2" ? "chat2" : "chat";
+  sideViews.forEach((view) => view.classList.toggle("active", view.dataset.side === sideKey));
   if (isChannel) {
     panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "channel"));
     threadTitle.textContent = "IM 频道";
@@ -365,26 +371,43 @@ function setMode(mode) {
   } else if (isConnect) {
     panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "connect"));
     threadTitle.textContent = "集成";
-  } else if (isTool) {
-    panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "empty"));
+  } else if (isAgent) {
+    panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "agent"));
     chatRows.forEach((row) => row.classList.remove("selected"));
     prompt.value = "";
-    const toolTitles = { skills: "技能" };
-    threadTitle.textContent = toolTitles[mode];
-  } else if (!document.querySelector('.chat-view.active, .empty-view.active')) {
-    setView("chat", true);
+    threadTitle.textContent = "智能体";
+  } else if (isSkills) {
+    panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "skills"));
+    chatRows.forEach((row) => row.classList.remove("selected"));
+    prompt.value = "";
+    setSkillSection(activeSkillSection);
   } else {
-    threadTitle.textContent = "请帮我查看飞书日程，并整理一份日程表";
+    const isChat2 = mode === "chat2";
+    const chatPanels = isChat2 ? ["chat2", "empty2"] : ["chat", "empty"];
+    const activePanel = document.querySelector(".canvas.active")?.dataset.panel;
+    if (!activePanel || !chatPanels.includes(activePanel)) {
+      setView(isChat2 ? "chat2" : "chat", true);
+    } else {
+      threadTitle.textContent = "请帮我查看飞书日程，并整理一份日程表";
+    }
   }
 }
 
 function setView(view, skipMode = false) {
-  if (!skipMode) setMode("chat");
+  const isChat2View = view === "chat2" || view === "empty2";
+  const isChat1View = view === "chat" || view === "empty";
+  if (!skipMode) {
+    if (isChat2View) setMode("chat2");
+    else if (isChat1View) setMode("chat");
+  }
   panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === view));
-  chatRows.forEach((row) => row.classList.toggle("selected", row.dataset.view === view && row.textContent.includes("飞书")));
-  if (view === "empty") {
+  const activeSide = document.querySelector(".side-view.active");
+  activeSide?.querySelectorAll(".chat-row").forEach((row) => {
+    row.classList.toggle("selected", row.dataset.view === view && row.textContent.includes("飞书"));
+  });
+  if (view === "empty" || view === "empty2") {
     prompt.value = "";
-  } else {
+  } else if (view === "chat" || view === "chat2") {
     prompt.value = "帮我整理一份日程表";
   }
   if (workspace?.classList.contains("session-files-open")) {
@@ -428,6 +451,329 @@ document.querySelector("[data-expert-grid]")?.addEventListener("click", (event) 
   button.classList.add("added");
 });
 
+/** 「我的安装」统计：演示基数 + 当前「我的安装」列表中的卡片数 */
+const SKILL_INSTALL_BASE = 14;
+
+const SKILL_CATEGORY_LABELS = {
+  web: "网页与前端",
+  programming: "编程代理",
+  git: "Git与GitHub",
+  devops: "开发运维与云计算",
+  browser: "浏览器与自动化",
+  media: "图像视频",
+  research: "搜索研究",
+  ai: "AI与大语言模型",
+  productivity: "生产力",
+  marketing: "市场营销与销售",
+  comms: "通信",
+  data: "数据分析",
+  finance: "金融",
+};
+
+const SKILL_SCAN_DEFAULT = {
+  workspace: "Hermes Workspace",
+  scanTag: "安全",
+  scanTone: "safe",
+  confidence: "高置信度",
+  message: "未检测到风险模式，此技能看起来可以安全安装。",
+  footnote: "安全需要层层把关，运行前请先复核代码。",
+};
+
+/** 技能市场详情（列表卡片通过 data-skill-detail-id 关联） */
+const SKILL_MARKET_DETAILS = {
+  "tencent-meeting": {
+    title: "腾讯会议",
+    author: "Community",
+    fileCount: 2,
+    tags: ["Productivity", "meeting", "tencent", "executive"],
+    identifier: "community/productivity/tencent-meeting",
+    trust: "community",
+    description:
+      "创建与管理腾讯会议、日程同步与会议纪要模板，适合团队协作与远程演示。可在对话中生成会议邀请说明、议程草案，并与日历类工作流衔接（原型数据）。",
+  },
+  "one-three-one-rule": {
+    title: "one-three-one-rule",
+    author: "Community",
+    fileCount: 0,
+    tags: ["Workflow", "review", "writing"],
+    identifier: "community/programming/one-three-one-rule",
+    trust: "community",
+    description:
+      "按「一主题、三要点、一行动」结构化输出，用于 PR 评审、方案对齐与复盘。帮助把讨论收敛为可执行结论，减少冗长来回。",
+  },
+  "adversarial-ux-test": {
+    title: "adversarial-ux-test",
+    author: "Community",
+    fileCount: 1,
+    tags: ["security", "frontend", "ux", "qa"],
+    identifier: "community/web/adversarial-ux-test",
+    trust: "community",
+    description:
+      "以对抗式视角穷举边界操作与异常路径，生成可执行的界面可用性检查清单。适合在发版前与设计师、研发一起过一遍高风险交互。",
+  },
+  "browser-use-lite": {
+    title: "browser-use-lite",
+    author: "Community",
+    fileCount: 4,
+    tags: ["Automation", "playwright", "browser"],
+    identifier: "community/browser/browser-use-lite",
+    trust: "community",
+    description:
+      "在受控浏览器会话中完成导航、填表与截图，适用于回归验证与数据采集原型。默认强调只读或沙箱环境，避免对生产站点造成误操作。",
+  },
+  "git-commit-helper": {
+    title: "git-commit-helper",
+    author: "Community",
+    fileCount: 0,
+    tags: ["Git", "conventional", "changelog"],
+    identifier: "community/git/git-commit-helper",
+    trust: "community",
+    description:
+      "根据改动摘要生成符合约定式提交规范的说明，并附带 PR 描述草稿。可与代码审查流程结合，保持历史信息一致、便于自动生成变更日志。",
+  },
+  "prompt-refinery": {
+    title: "prompt-refinery",
+    author: "Community",
+    fileCount: 0,
+    tags: ["LLM", "prompt", "templates"],
+    identifier: "community/ai/prompt-refinery",
+    trust: "community",
+    description:
+      "把模糊需求蒸馏成带约束与示例的可执行提示词，减少多轮澄清成本。适合产品说明、数据分析与文档类任务的起手式。",
+  },
+  "sql-explainer": {
+    title: "sql-explainer",
+    author: "Community",
+    fileCount: 0,
+    tags: ["Data", "SQL", "performance"],
+    identifier: "community/data/sql-explainer",
+    trust: "community",
+    description:
+      "解读查询计划、标注潜在性能陷阱，并用业务语言解释结果集含义。面向分析师与后端协作时的沟通辅助。",
+  },
+  "deploy-checklist": {
+    title: "deploy-checklist",
+    author: "Community",
+    fileCount: 3,
+    tags: ["DevOps", "kubernetes", "secrets", "release"],
+    identifier: "community/devops/deploy-checklist",
+    trust: "community",
+    scanTag: "需注意",
+    scanTone: "warn",
+    confidence: "中等置信度",
+    message:
+      "检测到与密钥、发布相关的关键词。技能常见于运维场景，请在隔离环境复核脚本与凭据处理逻辑后再安装。",
+    description:
+      "针对容器化与灰度发布场景生成发布前检查项，覆盖配置、监控与回滚。适合在变更窗口前快速过一遍清单。",
+  },
+};
+
+const skillDetailLayer = document.querySelector("[data-skill-detail-layer]");
+let skillDetailAnchorCard = null;
+
+function skillDetailFileLabel(n) {
+  return `${n} 个文件`;
+}
+
+function syncSkillDetailInstallButton() {
+  const modalBtn = skillDetailLayer?.querySelector("[data-skill-detail-install]");
+  if (!modalBtn || !skillDetailAnchorCard) return;
+  const cardBtn = skillDetailAnchorCard.querySelector(".skill-install-btn");
+  const on = cardBtn?.classList.contains("installed");
+  modalBtn.textContent = on ? "已安装" : "安装";
+  modalBtn.classList.toggle("installed", Boolean(on));
+}
+
+function openSkillDetail(card) {
+  const id = card.dataset.skillDetailId;
+  const detail = SKILL_MARKET_DETAILS[id];
+  if (!detail || !skillDetailLayer) return;
+  skillDetailAnchorCard = card;
+
+  const cat = card.dataset.category || "";
+  const catLabel = SKILL_CATEGORY_LABELS[cat] || cat || "未分类";
+  skillDetailLayer.querySelector("[data-skill-detail-title]").textContent = detail.title;
+  skillDetailLayer.querySelector("[data-skill-detail-meta]").textContent =
+    `作者: ${detail.author} · ${catLabel} · ${skillDetailFileLabel(detail.fileCount)}`;
+
+  const scan = {
+    workspace: detail.workspace ?? SKILL_SCAN_DEFAULT.workspace,
+    scanTag: detail.scanTag ?? SKILL_SCAN_DEFAULT.scanTag,
+    scanTone: detail.scanTone ?? SKILL_SCAN_DEFAULT.scanTone,
+    confidence: detail.confidence ?? SKILL_SCAN_DEFAULT.confidence,
+    message: detail.message ?? SKILL_SCAN_DEFAULT.message,
+    footnote: detail.footnote ?? SKILL_SCAN_DEFAULT.footnote,
+  };
+  skillDetailLayer.querySelector("[data-skill-detail-workspace]").textContent = scan.workspace;
+  const pill = skillDetailLayer.querySelector("[data-skill-detail-scan-tag]");
+  pill.textContent = scan.scanTag;
+  pill.className =
+    "skill-detail-pill " + (scan.scanTone === "warn" ? "skill-detail-pill--warn" : "skill-detail-pill--safe");
+  skillDetailLayer.querySelector("[data-skill-detail-confidence]").textContent = scan.confidence;
+  skillDetailLayer.querySelector("[data-skill-detail-scan-msg]").textContent = scan.message;
+  skillDetailLayer.querySelector("[data-skill-detail-scan-footnote]").textContent = scan.footnote;
+
+  const tagsEl = skillDetailLayer.querySelector("[data-skill-detail-tags]");
+  tagsEl.replaceChildren();
+  (detail.tags || []).forEach((t) => {
+    const span = document.createElement("span");
+    span.className = "skill-detail-tag-pill";
+    span.textContent = t;
+    tagsEl.appendChild(span);
+  });
+
+  skillDetailLayer.querySelector("[data-skill-detail-desc]").textContent = detail.description;
+  skillDetailLayer.querySelector("[data-skill-detail-identifier]").textContent = detail.identifier;
+  skillDetailLayer.querySelector("[data-skill-detail-trust]").textContent = detail.trust;
+  skillDetailLayer.querySelector("[data-skill-detail-source-pill]").textContent = detail.identifier;
+
+  syncSkillDetailInstallButton();
+  skillDetailLayer.classList.add("open");
+  skillDetailLayer.setAttribute("aria-hidden", "false");
+}
+
+function closeSkillDetail() {
+  skillDetailLayer?.classList.remove("open");
+  skillDetailLayer?.setAttribute("aria-hidden", "true");
+  skillDetailAnchorCard = null;
+}
+
+let activeSkillSection = "market";
+const mySkillsState = { category: "all", sort: "name-asc" };
+
+function setSkillSection(section) {
+  activeSkillSection = section;
+  const marketEl = document.querySelector('[data-skill-section="market"]');
+  const installedEl = document.querySelector('[data-skill-section="installed"]');
+  if (marketEl) marketEl.hidden = section !== "market";
+  if (installedEl) installedEl.hidden = section !== "installed";
+  closeAllScheduleDropdowns();
+  if (workspace?.classList.contains("skills-mode") && threadTitle) {
+    threadTitle.textContent = section === "installed" ? "我的安装" : "技能市场";
+  }
+}
+
+function updateSkillInstallCount() {
+  const el = document.querySelector("[data-skill-install-count]");
+  if (!el) return;
+  const n = document.querySelectorAll("[data-my-skills-grid] [data-my-skill-card]").length;
+  el.textContent = String(SKILL_INSTALL_BASE + n);
+}
+
+function filterSkills() {
+  const activeFilter = document.querySelector("[data-skill-filter].active");
+  const category = activeFilter ? activeFilter.dataset.skillFilter : "all";
+  const query = (document.querySelector("[data-skill-search]")?.value || "").trim().toLowerCase();
+  document.querySelectorAll("[data-skill-market-card]").forEach((card) => {
+    const matchesCategory = category === "all" || card.dataset.category === category;
+    const haystack = `${card.textContent} ${card.dataset.keywords || ""}`.toLowerCase();
+    card.hidden = !matchesCategory || (query && !haystack.includes(query));
+  });
+}
+
+function refreshMySkillsView() {
+  const grid = document.querySelector("[data-my-skills-grid]");
+  if (!grid) return;
+  const q = (document.querySelector("[data-my-skill-search]")?.value || "").trim().toLowerCase();
+  const cat = mySkillsState.category;
+  const cards = [...grid.querySelectorAll("[data-my-skill-card]")];
+
+  const visible = cards.filter((card) => {
+    const matchCat = cat === "all" || card.dataset.myCategory === cat;
+    const hay = `${card.textContent} ${card.dataset.sortTitle || ""}`.toLowerCase();
+    const matchQ = !q || hay.includes(q);
+    return matchCat && matchQ;
+  });
+
+  const hiddenSet = new Set(cards.filter((c) => !visible.includes(c)));
+  cards.forEach((card) => {
+    card.hidden = hiddenSet.has(card);
+  });
+
+  const sortKey = mySkillsState.sort;
+  const sortedVisible = [...visible].sort((a, b) => {
+    if (sortKey === "recent") {
+      return Number(a.dataset.recentOrder || 0) - Number(b.dataset.recentOrder || 0);
+    }
+    const ta = (a.dataset.sortTitle || a.querySelector("h2")?.textContent || "").toLowerCase();
+    const tb = (b.dataset.sortTitle || b.querySelector("h2")?.textContent || "").toLowerCase();
+    const cmp = ta.localeCompare(tb, "zh-Hans-CN");
+    return sortKey === "name-desc" ? -cmp : cmp;
+  });
+
+  const hidden = cards.filter((c) => !visible.includes(c));
+  [...sortedVisible, ...hidden].forEach((card) => grid.appendChild(card));
+}
+
+document.querySelector("[data-skill-go-installed]")?.addEventListener("click", () => setSkillSection("installed"));
+
+document.querySelector("[data-skill-go-market]")?.addEventListener("click", () => setSkillSection("market"));
+
+document.querySelector("[data-my-skill-search]")?.addEventListener("input", refreshMySkillsView);
+
+document.querySelector("[data-my-skills-grid]")?.addEventListener("click", (event) => {
+  const removeBtn = event.target.closest("[data-my-skill-remove]");
+  if (removeBtn && event.currentTarget.contains(removeBtn)) {
+    removeBtn.closest("[data-my-skill-card]")?.remove();
+    updateSkillInstallCount();
+    refreshMySkillsView();
+    return;
+  }
+  const toggle = event.target.closest("[data-my-skill-enable]");
+  if (toggle && event.currentTarget.contains(toggle)) {
+    event.preventDefault();
+    const on = toggle.getAttribute("aria-checked") !== "true";
+    toggle.setAttribute("aria-checked", on ? "true" : "false");
+  }
+});
+
+document.querySelectorAll("[data-skill-filter]").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-skill-filter]").forEach((item) => item.classList.remove("active"));
+    button.classList.add("active");
+    filterSkills();
+  });
+});
+
+document.querySelector("[data-skill-search]")?.addEventListener("input", filterSkills);
+
+document.querySelector("[data-skill-market-grid]")?.addEventListener("click", (event) => {
+  const card = event.target.closest("[data-skill-market-card]");
+  if (!card || !event.currentTarget.contains(card)) return;
+
+  const installBtn = event.target.closest(".skill-install-btn");
+  if (installBtn && card.contains(installBtn)) {
+    const installed = !installBtn.classList.contains("installed");
+    installBtn.classList.toggle("installed", installed);
+    installBtn.setAttribute("aria-pressed", installed ? "true" : "false");
+    installBtn.textContent = installed ? "已安装" : "安装";
+    syncSkillDetailInstallButton();
+    return;
+  }
+
+  if (card.dataset.skillDetailId) {
+    openSkillDetail(card);
+  }
+});
+
+document.querySelector("[data-skill-detail-install]")?.addEventListener("click", () => {
+  if (!skillDetailAnchorCard) return;
+  const cardBtn = skillDetailAnchorCard.querySelector(".skill-install-btn");
+  if (!cardBtn) return;
+  const installed = !cardBtn.classList.contains("installed");
+  cardBtn.classList.toggle("installed", installed);
+  cardBtn.setAttribute("aria-pressed", installed ? "true" : "false");
+  cardBtn.textContent = installed ? "已安装" : "安装";
+  syncSkillDetailInstallButton();
+});
+
+document.querySelectorAll("[data-close-skill-detail]").forEach((btn) => {
+  btn.addEventListener("click", closeSkillDetail);
+});
+
+updateSkillInstallCount();
+refreshMySkillsView();
+
 function filterJobs() {
   const query = (document.querySelector("[data-schedule-search]")?.value || "").trim().toLowerCase();
   document.querySelectorAll("[data-job-card]").forEach((card) => {
@@ -453,14 +799,14 @@ document.querySelectorAll("[data-schedule-tab]").forEach((button) => {
 });
 
 function closeAllScheduleDropdowns() {
-  document.querySelectorAll("[data-schedule-dropdown].open").forEach((root) => {
+  document.querySelectorAll("[data-schedule-dropdown].open, [data-skill-dropdown].open").forEach((root) => {
     root.classList.remove("open");
     root.querySelector(".schedule-dropdown-trigger")?.setAttribute("aria-expanded", "false");
     root.querySelector(".schedule-dropdown-menu")?.setAttribute("hidden", "");
   });
 }
 
-document.querySelectorAll("[data-schedule-dropdown]").forEach((root) => {
+document.querySelectorAll("[data-schedule-dropdown], [data-skill-dropdown]").forEach((root) => {
   const trigger = root.querySelector(".schedule-dropdown-trigger");
   const menu = root.querySelector(".schedule-dropdown-menu");
   if (!trigger || !menu) return;
@@ -487,6 +833,14 @@ document.querySelectorAll("[data-schedule-dropdown]").forEach((root) => {
       root.classList.remove("open");
       trigger.setAttribute("aria-expanded", "false");
       menu.setAttribute("hidden", "");
+      if (option.dataset.mySkillCat !== undefined) {
+        mySkillsState.category = option.dataset.mySkillCat;
+        refreshMySkillsView();
+      }
+      if (option.dataset.mySkillSort !== undefined) {
+        mySkillsState.sort = option.dataset.mySkillSort;
+        refreshMySkillsView();
+      }
     });
   });
 });
@@ -649,7 +1003,8 @@ document.querySelector("[data-add-job]")?.addEventListener("click", () => {
 
 document.querySelector(".composer").addEventListener("submit", (event) => {
   event.preventDefault();
-  setView("chat");
+  const railMode = document.querySelector(".rail-item.active")?.dataset.mode;
+  setView(railMode === "chat2" ? "chat2" : "chat");
 });
 
 function setBindPanel(panel) {
@@ -1725,6 +2080,10 @@ document.addEventListener("keydown", (event) => {
     }
     if (folderModal?.classList.contains("open")) {
       closeFolderModal();
+      return;
+    }
+    if (skillDetailLayer?.classList.contains("open")) {
+      closeSkillDetail();
       return;
     }
     closeDriveMoreMenu();
