@@ -3,6 +3,8 @@ const icons = {
   "message-plus": '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h7"></path><path d="M19 3v6"></path><path d="M16 6h6"></path>',
   "message-circle": '<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.8 8.8 0 0 1-4-.9L3 21l1.6-4.4A8.5 8.5 0 1 1 21 11.5Z"></path>',
   folder: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"></path>',
+  "folder-input":
+    '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"></path><path d="M7 12h6"></path><path d="m11 10 2 2-2 2"></path>',
   blocks: '<path d="M10 3H4v6h6V3Z"></path><path d="M20 15h-6v6h6v-6Z"></path><path d="M14 3h4a2 2 0 0 1 2 2v4"></path><path d="M10 21H6a2 2 0 0 1-2-2v-4"></path><path d="M14 7h6"></path><path d="M4 17h6"></path>',
   clock: '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>',
   refresh: '<path d="M21 12a9 9 0 0 1-15.5 6.3"></path><path d="M3 12A9 9 0 0 1 18.5 5.7"></path><path d="M18 2v4h-4"></path><path d="M6 22v-4h4"></path>',
@@ -11,7 +13,10 @@ const icons = {
   moon: '<path d="M21 12.8A8 8 0 1 1 11.2 3 6.5 6.5 0 0 0 21 12.8Z"></path>',
   settings: '<path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"></path><path d="M19.4 15a1.8 1.8 0 0 0 .4 2l.1.1a2.1 2.1 0 1 1-3 3l-.1-.1a1.8 1.8 0 0 0-2-.4 1.8 1.8 0 0 0-1.1 1.7V21a2.1 2.1 0 1 1-4.2 0v-.2a1.8 1.8 0 0 0-1.2-1.7 1.8 1.8 0 0 0-2 .4l-.1.1a2.1 2.1 0 1 1-3-3l.1-.1a1.8 1.8 0 0 0 .4-2 1.8 1.8 0 0 0-1.7-1.1H2a2.1 2.1 0 1 1 0-4.2h.2a1.8 1.8 0 0 0 1.7-1.2 1.8 1.8 0 0 0-.4-2l-.1-.1a2.1 2.1 0 1 1 3-3l.1.1a1.8 1.8 0 0 0 2 .4H9a1.8 1.8 0 0 0 1-1.7V2a2.1 2.1 0 1 1 4.2 0v.2a1.8 1.8 0 0 0 1.1 1.7 1.8 1.8 0 0 0 2-.4l.1-.1a2.1 2.1 0 1 1 3 3l-.1.1a1.8 1.8 0 0 0-.4 2V9a1.8 1.8 0 0 0 1.7 1.1h.2a2.1 2.1 0 1 1 0 4.2h-.2a1.8 1.8 0 0 0-1.7 1.1Z"></path>',
   plus: '<path d="M12 5v14"></path><path d="M5 12h14"></path>',
+  cube: '<path d="m12 3 8 4v10l-8 4-8-4V7l8-4Z"></path><path d="m12 12 8-4"></path><path d="M12 12v10"></path><path d="m12 12-8-4"></path>',
+  cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 0 1 0 9Z"></path>',
   "chevron-down": '<path d="m6 9 6 6 6-6"></path>',
+  "chevron-right": '<path d="m9 18 6-6-6-6"></path>',
   ellipsis: '<circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle>',
   "bar-chart": '<path d="M5 18v-5"></path><path d="M12 18V7"></path><path d="M19 18v-8"></path>',
   sliders: '<path d="M4 7h7"></path><path d="M15 7h5"></path><path d="M13 5v4"></path><path d="M4 17h4"></path><path d="M12 17h8"></path><path d="M10 15v4"></path>',
@@ -204,6 +209,32 @@ const channelAgentLinks = {
   qq: []
 };
 
+const CHAT2_AGENT_LABELS = {
+  organizer: "资料整理大师",
+  pm: "产品经理",
+  lobster: "龙虾管家"
+};
+
+let chat2ActiveAgent = "lobster";
+
+function setChat2Agent(agentId) {
+  if (!CHAT2_AGENT_LABELS[agentId]) return;
+  chat2ActiveAgent = agentId;
+  const side = document.querySelector('.side-view[data-side="chat2"]');
+  if (!side) return;
+  side.querySelectorAll("[data-chat2-agent-id]").forEach((panel) => {
+    const on = panel.dataset.chat2AgentId === agentId;
+    panel.hidden = !on;
+  });
+  const heading = side.querySelector("[data-chat2-session-heading]");
+  if (heading) {
+    heading.textContent = `${CHAT2_AGENT_LABELS[agentId]} · 会话`;
+  }
+  document.querySelectorAll("[data-chat2-select-agent]").forEach((chip) => {
+    chip.classList.toggle("active", chip.dataset.chat2SelectAgent === agentId);
+  });
+}
+
 function getAgentDef(agentId) {
   return channelAgentRoster.find((a) => a.id === agentId);
 }
@@ -341,6 +372,7 @@ function setMode(mode) {
   appShell.classList.toggle("schedule-layout", isSchedule);
   appShell.classList.toggle("connect-layout", isConnect);
   appShell.classList.toggle("skills-layout", isSkills);
+  appShell.classList.toggle("chat2-mode", mode === "chat2");
   workspace.classList.toggle("channel-mode", isChannel);
   workspace.classList.toggle("files-mode", isFiles);
   workspace.classList.toggle("agent-mode", isAgent);
@@ -348,6 +380,7 @@ function setMode(mode) {
   workspace.classList.toggle("schedule-mode", isSchedule);
   workspace.classList.toggle("connect-mode", isConnect);
   workspace.classList.toggle("skills-mode", isSkills);
+  workspace.classList.toggle("chat2-mode", mode === "chat2");
   if (isChannel || isFiles || isExperts || isSchedule || isConnect || isSkills || isAgent) {
     setSessionFilesOpen(false);
   }
@@ -387,8 +420,13 @@ function setMode(mode) {
     const activePanel = document.querySelector(".canvas.active")?.dataset.panel;
     if (!activePanel || !chatPanels.includes(activePanel)) {
       setView(isChat2 ? "chat2" : "chat", true);
-    } else {
+    } else if (activePanel === "empty" || activePanel === "empty2") {
+      threadTitle.textContent = "新建聊天";
+    } else if (activePanel === "chat" || activePanel === "chat2") {
       threadTitle.textContent = "请帮我查看飞书日程，并整理一份日程表";
+    }
+    if (mode === "chat2") {
+      setChat2Agent(chat2ActiveAgent);
     }
   }
 }
@@ -402,13 +440,24 @@ function setView(view, skipMode = false) {
   }
   panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === view));
   const activeSide = document.querySelector(".side-view.active");
-  activeSide?.querySelectorAll(".chat-row").forEach((row) => {
-    row.classList.toggle("selected", row.dataset.view === view && row.textContent.includes("飞书"));
+  let sessionRows = activeSide ? activeSide.querySelectorAll(".chat-row") : [];
+  if (activeSide?.dataset.side === "chat2") {
+    const panel = activeSide.querySelector("[data-chat2-agent-id]:not([hidden])");
+    sessionRows = panel ? panel.querySelectorAll(".chat-row") : [];
+  }
+  sessionRows.forEach((row) => {
+    const isChatThread = view === "chat" || view === "chat2";
+    row.classList.toggle(
+      "selected",
+      isChatThread && row.dataset.view === view && row.hasAttribute("data-current-session")
+    );
   });
   if (view === "empty" || view === "empty2") {
     prompt.value = "";
+    if (threadTitle) threadTitle.textContent = "新建聊天";
   } else if (view === "chat" || view === "chat2") {
     prompt.value = "帮我整理一份日程表";
+    if (threadTitle) threadTitle.textContent = "请帮我查看飞书日程，并整理一份日程表";
   }
   if (workspace?.classList.contains("session-files-open")) {
     renderSessionFilesList();
@@ -417,6 +466,33 @@ function setView(view, skipMode = false) {
 
 document.querySelectorAll("[data-view]").forEach((button) => {
   button.addEventListener("click", () => setView(button.dataset.view));
+});
+
+document.querySelectorAll(".agent-chat-expand").forEach((btn) => {
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const group = btn.closest("[data-agent-group]");
+    if (!group) return;
+    group.classList.toggle("is-collapsed");
+    const expanded = !group.classList.contains("is-collapsed");
+    btn.setAttribute("aria-expanded", expanded ? "true" : "false");
+  });
+});
+
+document.querySelectorAll("[data-chat2-select-agent]").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    const id = chip.dataset.chat2SelectAgent;
+    setChat2Agent(id);
+    const side = document.querySelector('.side-view[data-side="chat2"]');
+    const panel = side?.querySelector(`[data-chat2-agent-id="${id}"]`);
+    const cur = panel?.querySelector("[data-current-session]");
+    if (cur?.dataset.view) setView(cur.dataset.view, true);
+    else setView("empty2", true);
+  });
+});
+
+document.querySelector("[data-chat2-new-agent]")?.addEventListener("click", () => {
+  setMode("agent");
 });
 
 document.querySelectorAll("[data-mode]").forEach((button) => {
@@ -1005,6 +1081,82 @@ document.querySelector(".composer").addEventListener("submit", (event) => {
   event.preventDefault();
   const railMode = document.querySelector(".rail-item.active")?.dataset.mode;
   setView(railMode === "chat2" ? "chat2" : "chat");
+});
+
+function hydrateDataIconNode(node) {
+  if (!node?.dataset?.icon) return;
+  const name = node.dataset.icon;
+  node.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || ""}</svg>`;
+}
+
+const modelPickerEl = document.querySelector("[data-composer-model-picker]");
+const modelTriggerEl = document.querySelector("[data-composer-model-trigger]");
+const modelDropdownEl = document.querySelector("[data-composer-model-dropdown]");
+const modelLabelElGlobal = document.querySelector("[data-composer-model-label]");
+const modelTriggerLogoEl = document.querySelector("[data-composer-model-trigger-logo]");
+const modelCustomBtnEl = document.querySelector("[data-composer-model-custom]");
+
+function setComposerModelPickerOpen(open) {
+  if (!modelDropdownEl || !modelTriggerEl) return;
+  modelDropdownEl.hidden = !open;
+  modelTriggerEl.setAttribute("aria-expanded", String(open));
+  modelPickerEl?.classList.toggle("is-open", open);
+}
+
+function closeComposerModelPicker() {
+  setComposerModelPickerOpen(false);
+}
+
+function updateComposerModelTriggerLogo(value) {
+  if (!modelTriggerLogoEl) return;
+  const presets = {
+    auto: { className: "composer-model-trigger-logo composer-model-trigger-logo--auto", html: '<i data-icon="cube"></i>' },
+    hy3: { className: "composer-model-trigger-logo composer-model-trigger-logo--hy3", html: "" },
+    "deepseek-v4-pro": { className: "composer-model-trigger-logo composer-model-trigger-logo--deepseek", html: "" },
+    "minimax-m27": { className: "composer-model-trigger-logo composer-model-trigger-logo--minimax", html: "" },
+    "minimax-m25": { className: "composer-model-trigger-logo composer-model-trigger-logo--minimax", html: "" },
+    "kimi-k26": { className: "composer-model-trigger-logo composer-model-trigger-logo--kimi", html: "K" },
+  };
+  const cfg = presets[value] || presets.auto;
+  modelTriggerLogoEl.className = cfg.className;
+  modelTriggerLogoEl.innerHTML = cfg.html;
+  modelTriggerLogoEl.querySelectorAll("[data-icon]").forEach(hydrateDataIconNode);
+}
+
+function applyComposerModelOption(optionBtn) {
+  if (!optionBtn || !modelDropdownEl) return;
+  const value = optionBtn.dataset.modelValue || "auto";
+  const label = optionBtn.dataset.modelLabel || "Auto";
+  modelDropdownEl.querySelectorAll(".composer-model-option").forEach((btn) => {
+    const sel = btn === optionBtn;
+    btn.classList.toggle("is-selected", sel);
+    btn.setAttribute("aria-selected", String(sel));
+  });
+  if (modelLabelElGlobal) modelLabelElGlobal.textContent = label;
+  updateComposerModelTriggerLogo(value);
+  closeComposerModelPicker();
+}
+
+modelTriggerEl?.addEventListener("click", (event) => {
+  event.stopPropagation();
+  setComposerModelPickerOpen(!!modelDropdownEl?.hidden);
+});
+
+modelDropdownEl?.addEventListener("click", (event) => {
+  const opt = event.target.closest(".composer-model-option");
+  if (!opt || !modelDropdownEl.contains(opt)) return;
+  applyComposerModelOption(opt);
+});
+
+modelCustomBtnEl?.addEventListener("click", (event) => {
+  event.stopPropagation();
+  closeComposerModelPicker();
+  showDriveToast("原型：自定义大模型配置即将推出");
+});
+
+document.addEventListener("click", (event) => {
+  if (!modelPickerEl?.classList.contains("is-open")) return;
+  if (!modelPickerEl.contains(event.target)) closeComposerModelPicker();
 });
 
 function setBindPanel(panel) {
@@ -1878,6 +2030,81 @@ folderNameInput?.addEventListener("keydown", (event) => {
   }
 });
 
+const workdirModalLayer = document.querySelector("[data-workdir-modal]");
+const workdirOpenBtn = document.querySelector("[data-open-workdir-picker]");
+const workdirListEl = document.querySelector("[data-workdir-list]");
+const workdirLabelEl = document.querySelector(".composer-workdir-label");
+
+const WORKDIR_PICKER_ITEMS = [
+  { path: "~/Documents/Project/agentos-pm", hint: "当前项目原型目录" },
+  { path: "~/workspace/hermes-demo", hint: "Hermes 演示工作区" },
+  { path: "~/Downloads/agent-sandbox", hint: "下载目录 · 沙箱" },
+  { path: "/Volumes/Data/Projects", hint: "外置磁盘 · 工程集合" },
+];
+
+function escapeWorkdirAttr(value) {
+  return String(value).replace(/"/g, "&quot;");
+}
+
+function formatWorkdirButtonLabel(path) {
+  if (path.length <= 26) return path;
+  return `${path.slice(0, 12)}…${path.slice(-11)}`;
+}
+
+function renderWorkdirPickerList() {
+  if (!workdirListEl || workdirListEl.dataset.rendered === "1") return;
+  workdirListEl.dataset.rendered = "1";
+  workdirListEl.innerHTML = WORKDIR_PICKER_ITEMS.map(
+    (item) => `
+    <li>
+      <button type="button" class="workdir-modal-row" data-workdir-path="${escapeWorkdirAttr(item.path)}">
+        <span class="workdir-modal-row-icon" aria-hidden="true"><i data-icon="folder"></i></span>
+        <span class="workdir-modal-row-text">
+          <strong>${escapeDriveHtml(item.path)}</strong>
+          <span>${escapeDriveHtml(item.hint)}</span>
+        </span>
+      </button>
+    </li>`
+  ).join("");
+  workdirListEl.querySelectorAll("[data-icon]").forEach((node) => {
+    const name = node.dataset.icon;
+    node.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || ""}</svg>`;
+  });
+}
+
+function openWorkdirModal() {
+  if (!workdirModalLayer) return;
+  renderWorkdirPickerList();
+  workdirModalLayer.classList.add("open");
+  workdirModalLayer.setAttribute("aria-hidden", "false");
+  workdirOpenBtn?.setAttribute("aria-expanded", "true");
+}
+
+function closeWorkdirModal() {
+  if (!workdirModalLayer) return;
+  workdirModalLayer.classList.remove("open");
+  workdirModalLayer.setAttribute("aria-hidden", "true");
+  workdirOpenBtn?.setAttribute("aria-expanded", "false");
+}
+
+function applySelectedWorkdir(path) {
+  if (workdirLabelEl) workdirLabelEl.textContent = formatWorkdirButtonLabel(path);
+  workdirOpenBtn?.setAttribute("title", path);
+  closeWorkdirModal();
+}
+
+workdirOpenBtn?.addEventListener("click", () => openWorkdirModal());
+
+document.querySelectorAll("[data-close-workdir-modal]").forEach((btn) => {
+  btn.addEventListener("click", closeWorkdirModal);
+});
+
+workdirListEl?.addEventListener("click", (event) => {
+  const row = event.target.closest("[data-workdir-path]");
+  if (!row || !workdirListEl.contains(row)) return;
+  applySelectedWorkdir(row.dataset.workdirPath || "");
+});
+
 document.querySelector("[data-upload-input]").addEventListener("change", (event) => {
   Array.from(event.target.files || []).forEach((file) => {
     const sizeKb = Math.max(1, Math.round(file.size / 1024));
@@ -2080,6 +2307,14 @@ document.addEventListener("keydown", (event) => {
     }
     if (folderModal?.classList.contains("open")) {
       closeFolderModal();
+      return;
+    }
+    if (workdirModalLayer?.classList.contains("open")) {
+      closeWorkdirModal();
+      return;
+    }
+    if (modelPickerEl?.classList.contains("is-open")) {
+      closeComposerModelPicker();
       return;
     }
     if (skillDetailLayer?.classList.contains("open")) {

@@ -48,52 +48,112 @@
             <i data-icon="search"></i>
             <input type="search" placeholder="搜索" />
           </label>
-          <button class="new-chat" data-view="empty"><i data-icon="plus"></i>新建聊天</button>
+          <button class="new-chat" data-view="empty"><i data-icon="plus"></i>新建 Agent</button>
           <div class="section-title">
             <span>会话记录</span>
             <i data-icon="chevron-down"></i>
           </div>
-          <div class="chat-list">
-            <button class="chat-row selected" data-view="chat">
-              <span>请帮我查看飞书日程，...</span><time>12:30</time>
-            </button>
-            <button class="chat-row compact" data-view="empty">
-              <span>AI技能清单概览</span>
-              <i data-icon="ellipsis"></i>
-            </button>
-            <button class="chat-row plain" data-view="empty">
-              <span>你好</span><time>10:10</time>
-            </button>
-            <button class="chat-row plain" data-view="empty">
-              <span>目前可以切换的大模型</span><time>4月28日</time>
-            </button>
+          <div class="chat-list chat-list--grouped">
+            <section class="agent-chat-group" data-agent-group>
+              <div class="agent-chat-group__bar">
+                <button type="button" class="agent-chat-expand" aria-expanded="true" aria-label="展开或折叠会话列表">
+                  <i data-icon="chevron-down"></i>
+                </button>
+                <button type="button" class="agent-chat-ident" data-view="empty" title="新建聊天" aria-label="资料整理大师，新建聊天">
+                  <span class="agent-chat-ident__avatar" aria-hidden="true">📁</span>
+                  <span class="agent-chat-ident__main">
+                    <span class="agent-chat-ident__name">资料整理大师</span>
+                    <span class="agent-chat-ident__sub">散乱资料秒变结构化文档</span>
+                  </span>
+                </button>
+              </div>
+              <div class="agent-chat-sessions">
+                <button type="button" class="chat-row plain" data-view="empty">
+                  <span>介绍一下「资料整理大师」...</span><time>昨天</time>
+                </button>
+              </div>
+            </section>
+            <section class="agent-chat-group" data-agent-group>
+              <div class="agent-chat-group__bar">
+                <button type="button" class="agent-chat-expand" aria-expanded="true" aria-label="展开或折叠会话列表">
+                  <i data-icon="chevron-down"></i>
+                </button>
+                <button type="button" class="agent-chat-ident" data-view="empty" title="新建聊天" aria-label="产品经理，新建聊天">
+                  <span class="agent-chat-ident__avatar" aria-hidden="true">👩‍💼</span>
+                  <span class="agent-chat-ident__main">
+                    <span class="agent-chat-ident__name">产品经理</span>
+                    <span class="agent-chat-ident__sub">结果导向、简洁高效</span>
+                  </span>
+                </button>
+              </div>
+              <div class="agent-chat-sessions">
+                <button type="button" class="chat-row compact" data-view="empty">
+                  <span>AI技能清单概览</span>
+                  <i data-icon="ellipsis"></i>
+                </button>
+                <button type="button" class="chat-row plain" data-view="empty">
+                  <span>你好</span><time>10:10</time>
+                </button>
+              </div>
+            </section>
+            <section class="agent-chat-group" data-agent-group>
+              <div class="agent-chat-group__bar">
+                <button type="button" class="agent-chat-expand" aria-expanded="true" aria-label="展开或折叠会话列表">
+                  <i data-icon="chevron-down"></i>
+                </button>
+                <button type="button" class="agent-chat-ident" data-view="empty" title="新建聊天" aria-label="龙虾管家，新建聊天">
+                  <span class="agent-chat-ident__avatar" aria-hidden="true">🦞</span>
+                  <span class="agent-chat-ident__main">
+                    <span class="agent-chat-ident__name">龙虾管家</span>
+                    <span class="agent-chat-ident__sub">日程、提醒与琐碎事一键打理</span>
+                  </span>
+                </button>
+              </div>
+              <div class="agent-chat-sessions">
+                <button type="button" class="chat-row selected" data-view="chat" data-current-session>
+                  <span>请帮我查看飞书日程，...</span><time>12:30</time>
+                </button>
+                <button type="button" class="chat-row plain" data-view="empty">
+                  <span>目前可以切换的大模型</span><time>4月28日</time>
+                </button>
+              </div>
+            </section>
           </div>
         </div>
 
         <div class="side-view" data-side="chat2">
           <label class="search-box">
             <i data-icon="search"></i>
-            <input type="search" placeholder="搜索" />
+            <input type="search" placeholder="搜索会话" />
           </label>
           <button class="new-chat" data-view="empty2"><i data-icon="plus"></i>新建聊天</button>
           <div class="section-title">
-            <span>会话记录</span>
+            <span data-chat2-session-heading>龙虾管家 · 会话</span>
             <i data-icon="chevron-down"></i>
           </div>
-          <div class="chat-list">
-            <button class="chat-row selected" data-view="chat2">
-              <span>请帮我查看飞书日程，...</span><time>12:30</time>
-            </button>
-            <button class="chat-row compact" data-view="empty2">
-              <span>AI技能清单概览</span>
-              <i data-icon="ellipsis"></i>
-            </button>
-            <button class="chat-row plain" data-view="empty2">
-              <span>你好</span><time>10:10</time>
-            </button>
-            <button class="chat-row plain" data-view="empty2">
-              <span>目前可以切换的大模型</span><time>4月28日</time>
-            </button>
+          <div class="chat2-session-panels" data-chat2-session-panels>
+            <div class="chat-list chat-list--sessions-only" data-chat2-agent-id="organizer" hidden>
+              <button type="button" class="chat-row plain" data-view="empty2">
+                <span>介绍一下「资料整理大师」...</span><time>昨天</time>
+              </button>
+            </div>
+            <div class="chat-list chat-list--sessions-only" data-chat2-agent-id="pm" hidden>
+              <button type="button" class="chat-row compact" data-view="empty2">
+                <span>AI技能清单概览</span>
+                <i data-icon="ellipsis"></i>
+              </button>
+              <button type="button" class="chat-row plain" data-view="empty2">
+                <span>你好</span><time>10:10</time>
+              </button>
+            </div>
+            <div class="chat-list chat-list--sessions-only" data-chat2-agent-id="lobster">
+              <button type="button" class="chat-row selected" data-view="chat2" data-current-session>
+                <span>请帮我查看飞书日程，...</span><time>12:30</time>
+              </button>
+              <button type="button" class="chat-row plain" data-view="empty2">
+                <span>目前可以切换的大模型</span><time>4月28日</time>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -114,6 +174,35 @@
           </div>
         </div>
       </aside>
+
+      <div class="chat2-agent-strip" data-chat2-agent-strip aria-label="智能体">
+        <div class="chat2-agent-strip__track">
+          <button type="button" class="chat2-agent-chip" data-chat2-select-agent="organizer" aria-label="资料整理大师" title="资料整理大师">
+            <span class="chat2-agent-chip__avatar" aria-hidden="true">📁</span>
+            <span class="chat2-agent-chip__text">
+              <span class="chat2-agent-chip__name">资料整理大师</span>
+              <span class="chat2-agent-chip__sub">资料结构化</span>
+            </span>
+          </button>
+          <button type="button" class="chat2-agent-chip" data-chat2-select-agent="pm" aria-label="产品经理" title="产品经理">
+            <span class="chat2-agent-chip__avatar" aria-hidden="true">👩‍💼</span>
+            <span class="chat2-agent-chip__text">
+              <span class="chat2-agent-chip__name">产品经理</span>
+              <span class="chat2-agent-chip__sub">需求与方案</span>
+            </span>
+          </button>
+          <button type="button" class="chat2-agent-chip active" data-chat2-select-agent="lobster" aria-label="龙虾管家" title="龙虾管家">
+            <span class="chat2-agent-chip__avatar" aria-hidden="true">🦞</span>
+            <span class="chat2-agent-chip__text">
+              <span class="chat2-agent-chip__name">龙虾管家</span>
+              <span class="chat2-agent-chip__sub">日程与提醒</span>
+            </span>
+          </button>
+        </div>
+        <button type="button" class="chat2-new-agent-btn" data-chat2-new-agent title="前往智能体管理创建">
+          <i data-icon="plus"></i>新建智能体
+        </button>
+      </div>
 
       <main class="workspace">
         <header class="topbar">
@@ -1476,8 +1565,119 @@
           <textarea id="prompt" rows="1" placeholder="可以描述任务或提问任何问题">帮我整理一份日程表</textarea>
           <div class="composer-tools">
             <div class="left-tools">
+              <button
+                type="button"
+                class="composer-workdir-btn"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                aria-controls="workdir-picker-modal"
+                title="为当前会话选择 Agent 工作目录"
+                data-open-workdir-picker
+              >
+                <i data-icon="folder-input"></i>
+                <span class="composer-workdir-label">选择工作目录</span>
+              </button>
               <button type="button" class="icon-button" aria-label="添加"><i data-icon="plus"></i></button>
-              <button type="button" class="model-button">deepseek-chat</button>
+              <div class="composer-model-picker" data-composer-model-picker>
+                <button
+                  type="button"
+                  class="composer-model-trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-controls="composer-model-listbox"
+                  data-composer-model-trigger
+                >
+                  <span class="composer-model-trigger-logo composer-model-trigger-logo--auto" data-composer-model-trigger-logo aria-hidden="true">
+                    <i data-icon="cube"></i>
+                  </span>
+                  <span class="composer-model-trigger-label" data-composer-model-label>Auto</span>
+                  <span class="composer-model-trigger-chevron" aria-hidden="true"><i data-icon="chevron-down"></i></span>
+                </button>
+                <div
+                  class="composer-model-dropdown"
+                  id="composer-model-listbox"
+                  role="listbox"
+                  aria-label="选择大模型"
+                  hidden
+                  data-composer-model-dropdown
+                >
+                  <button
+                    type="button"
+                    role="option"
+                    class="composer-model-option is-selected"
+                    aria-selected="true"
+                    data-model-value="auto"
+                    data-model-label="Auto"
+                  >
+                    <span class="composer-model-brand composer-model-brand--auto" aria-hidden="true"><i data-icon="cube"></i></span>
+                    <span class="composer-model-option-text">
+                      <span class="composer-model-option-name">Auto</span>
+                      <span class="composer-model-option-points">x1.0 积分</span>
+                    </span>
+                    <span class="composer-model-option-tail">
+                      <span class="composer-model-option-check" aria-hidden="true"><i data-icon="check"></i></span>
+                    </span>
+                  </button>
+                  <button type="button" role="option" class="composer-model-option" aria-selected="false" data-model-value="hy3" data-model-label="Hy3 preview">
+                    <span class="composer-model-brand composer-model-brand--hy3" aria-hidden="true"></span>
+                    <span class="composer-model-option-text">
+                      <span class="composer-model-option-name">Hy3 preview</span>
+                      <span class="composer-model-option-points">x0.5 积分</span>
+                    </span>
+                    <span class="composer-model-option-tail">
+                      <span class="composer-model-option-check" aria-hidden="true"><i data-icon="check"></i></span>
+                    </span>
+                  </button>
+                  <button type="button" role="option" class="composer-model-option" aria-selected="false" data-model-value="deepseek-v4-pro" data-model-label="DeepSeek-V4-Pro">
+                    <span class="composer-model-brand composer-model-brand--deepseek" aria-hidden="true"></span>
+                    <span class="composer-model-option-text">
+                      <span class="composer-model-option-name">DeepSeek-V4-Pro</span>
+                      <span class="composer-model-option-points">x2.3 积分</span>
+                    </span>
+                    <span class="composer-model-option-tail">
+                      <span class="composer-model-option-busy">爆满</span>
+                      <span class="composer-model-option-check" aria-hidden="true"><i data-icon="check"></i></span>
+                    </span>
+                  </button>
+                  <button type="button" role="option" class="composer-model-option" aria-selected="false" data-model-value="minimax-m27" data-model-label="MiniMax-M2.7">
+                    <span class="composer-model-brand composer-model-brand--minimax" aria-hidden="true"></span>
+                    <span class="composer-model-option-text">
+                      <span class="composer-model-option-name">MiniMax-M2.7</span>
+                      <span class="composer-model-option-points">x0.7 积分</span>
+                    </span>
+                    <span class="composer-model-option-tail">
+                      <span class="composer-model-option-check" aria-hidden="true"><i data-icon="check"></i></span>
+                    </span>
+                  </button>
+                  <button type="button" role="option" class="composer-model-option" aria-selected="false" data-model-value="minimax-m25" data-model-label="MiniMax-M2.5">
+                    <span class="composer-model-brand composer-model-brand--minimax" aria-hidden="true"></span>
+                    <span class="composer-model-option-text">
+                      <span class="composer-model-option-name">MiniMax-M2.5</span>
+                      <span class="composer-model-option-points">x0.5 积分</span>
+                    </span>
+                    <span class="composer-model-option-tail">
+                      <span class="composer-model-option-check" aria-hidden="true"><i data-icon="check"></i></span>
+                    </span>
+                  </button>
+                  <button type="button" role="option" class="composer-model-option" aria-selected="false" data-model-value="kimi-k26" data-model-label="Kimi-K2.6">
+                    <span class="composer-model-brand composer-model-brand--kimi" aria-hidden="true">K</span>
+                    <span class="composer-model-option-text">
+                      <span class="composer-model-option-name">Kimi-K2.6</span>
+                      <span class="composer-model-option-points">x1.6 积分</span>
+                    </span>
+                    <span class="composer-model-option-tail">
+                      <span class="composer-model-option-check" aria-hidden="true"><i data-icon="check"></i></span>
+                    </span>
+                  </button>
+                  <div class="composer-model-dropdown-footer">
+                    <button type="button" class="composer-model-custom" data-composer-model-custom>
+                      <span class="composer-model-brand composer-model-brand--custom" aria-hidden="true"><i data-icon="cloud"></i></span>
+                      <span class="composer-model-custom-label">自定义大模型</span>
+                      <span class="composer-model-custom-chevron" aria-hidden="true"><i data-icon="chevron-right"></i></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
             <div class="right-tools">
               <button type="button" class="icon-button mic" aria-label="语音"><i data-icon="mic"></i></button>
@@ -1567,6 +1767,26 @@
             <button type="button" class="primary-btn" data-add-job>添加</button>
           </div>
         </div>
+      </section>
+    </div>
+
+    <div class="workdir-modal-layer" data-workdir-modal aria-hidden="true">
+      <div class="workdir-modal-backdrop" data-close-workdir-modal></div>
+      <section
+        class="workdir-modal"
+        id="workdir-picker-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="workdir-modal-title"
+      >
+        <header class="workdir-modal-head">
+          <h2 id="workdir-modal-title">选择工作目录</h2>
+          <button type="button" class="workdir-modal-close" aria-label="关闭" data-close-workdir-modal>
+            <i data-icon="x"></i>
+          </button>
+        </header>
+        <p class="workdir-modal-desc">点击下方文件夹路径作为工作目录（原型演示列表，非真实文件系统）。</p>
+        <ul class="workdir-modal-list" data-workdir-list></ul>
       </section>
     </div>
 
