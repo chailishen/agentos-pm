@@ -60,6 +60,12 @@ document.querySelectorAll("[data-icon]").forEach((node) => {
   node.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || ""}</svg>`;
 });
 
+function iconSvg(name, size = 18) {
+  const d = icons[name];
+  if (!d) return "";
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+}
+
 const panels = document.querySelectorAll("[data-panel]");
 const sideViews = document.querySelectorAll("[data-side]");
 const appShell = document.querySelector(".app-shell");
@@ -215,7 +221,177 @@ const CHAT2_AGENT_LABELS = {
   lobster: "龙虾管家"
 };
 
+/** 聊天 2 侧栏「员工设置」抽屉展示用（原型数据） */
+const CHAT2_AGENT_PROFILES = {
+  organizer: {
+    displayName: "资料整理大师",
+    description: "擅长对多源文档与附件进行结构化整理、摘要提炼与版本归档，让知识检索更高效。",
+    avatar: "📁",
+    avatarBg: "linear-gradient(180deg, #eef2ff 0%, #e5e9f5 100%)",
+    skills: ["长文档摘要", "表格整理", "附件分类"],
+    channels: [
+      { kind: "row", id: "app", label: "EasyClaw APP", mark: "🦞", connected: false },
+      { kind: "row", id: "wechat", label: "微信", mark: "💬", connected: false },
+      { kind: "row", id: "feishu", label: "Feishu", mark: "📘", connected: false },
+      { kind: "row", id: "wecom", label: "企业微信", mark: "🏢", connected: false },
+      { kind: "row", id: "telegram", label: "Telegram", mark: "✈️", connected: false }
+    ]
+  },
+  pm: {
+    displayName: "产品经理",
+    description: "协助需求澄清、用户故事拆分、排期与风险梳理，让产品迭代节奏更可控。",
+    avatar: "👩‍💼",
+    avatarBg: "linear-gradient(180deg, #fff5e6 0%, #ffe8cc 100%)",
+    skills: ["PRD 草稿", "竞品要点", "里程碑拆解"],
+    channels: [
+      { kind: "row", id: "app", label: "EasyClaw APP", mark: "🦞", connected: false },
+      { kind: "row", id: "wechat", label: "微信", mark: "💬", connected: true },
+      { kind: "row", id: "feishu", label: "Feishu", mark: "📘", connected: false },
+      { kind: "row", id: "wecom", label: "企业微信", mark: "🏢", connected: false },
+      { kind: "row", id: "telegram", label: "Telegram", mark: "✈️", connected: false }
+    ]
+  },
+  lobster: {
+    displayName: "主龙虾",
+    description: "EasyClaw 的主智能体，具备强大的自主决策、规划、执行的能力。",
+    avatar: "🦞",
+    avatarBg: "linear-gradient(180deg, #ffe8f0 0%, #ffd6e8 100%)",
+    skills: ["飞书日程", "多步任务执行", "工具编排"],
+    channels: [
+      { kind: "row", id: "app", label: "EasyClaw APP", mark: "🦞", connected: false },
+      { kind: "row", id: "wechat", label: "微信", mark: "💬", connected: false },
+      {
+        kind: "feishu",
+        id: "feishu",
+        label: "Feishu",
+        mark: "📘",
+        connected: true,
+        robots: [
+          {
+            accountId: "account_1777794201831_32olvb2",
+            appId: "cli_a97c408cce30dbd2",
+            accountLead: "account_177779420183",
+            status: "运行中"
+          }
+        ]
+      },
+      { kind: "row", id: "wecom", label: "企业微信", mark: "🏢", connected: false },
+      { kind: "row", id: "telegram", label: "Telegram", mark: "✈️", connected: false }
+    ]
+  }
+};
+
 let chat2ActiveAgent = "lobster";
+
+function setChat2AgentSettingsOpen(open) {
+  if (!workspace) return;
+  if (open) setSessionFilesOpen(false);
+  workspace.classList.toggle("chat2-agent-settings-open", open);
+  const backdrop = document.querySelector("[data-chat2-agent-settings-backdrop]");
+  const drawer = document.querySelector("[data-chat2-agent-settings-drawer]");
+  const btn = document.querySelector("[data-chat2-agent-settings]");
+  btn?.setAttribute("aria-expanded", open ? "true" : "false");
+  btn?.classList.toggle("active", open);
+  backdrop?.setAttribute("aria-hidden", open ? "false" : "true");
+  drawer?.setAttribute("aria-hidden", open ? "false" : "true");
+  if (open) {
+    document.querySelectorAll("[data-chat2-settings-tab]").forEach((btn) => {
+      const on = btn.dataset.chat2SettingsTab === "remote";
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.querySelectorAll("[data-chat2-settings-panel]").forEach((panel) => {
+      const on = panel.dataset.chat2SettingsPanel === "remote";
+      panel.classList.toggle("active", on);
+      panel.hidden = !on;
+    });
+    renderChat2AgentSettingsDrawer();
+  }
+}
+
+function renderChat2RemoteChannelsHtml(channels) {
+  return channels
+    .map((ch) => {
+      if (ch.kind === "feishu" && ch.connected && ch.robots?.length) {
+        const n = ch.robots.length;
+        const robotsHtml = ch.robots
+          .map(
+            (r) => `
+          <div class="chat2-remote-robot-card">
+            <div class="chat2-remote-robot-card__main">
+              <span class="chat2-remote-robot-card__icon" aria-hidden="true">🤖</span>
+              <div class="chat2-remote-robot-card__text">
+                <div class="chat2-remote-robot-card__title-row">
+                  <code class="chat2-remote-robot-card__id">${escapeDriveHtml(r.accountId)}</code>
+                  <span class="chat2-remote-tag chat2-remote-tag--success">${escapeDriveHtml(r.status)}</span>
+                </div>
+                <p class="chat2-remote-robot-card__meta">APP ID: ${escapeDriveHtml(r.appId)} | 账号ID: ${escapeDriveHtml(r.accountLead)}…</p>
+              </div>
+            </div>
+            <button type="button" class="chat2-remote-robot-remove" aria-label="删除绑定" data-chat2-robot-remove>${iconSvg("trash", 16)}</button>
+          </div>`
+          )
+          .join("");
+        return `
+      <div class="chat2-remote-channel chat2-remote-channel--feishu is-expanded" data-chat2-remote-channel="feishu">
+        <div class="chat2-remote-channel__row">
+          <span class="chat2-remote-channel__mark" aria-hidden="true">${ch.mark}</span>
+          <span class="chat2-remote-channel__label">${escapeDriveHtml(ch.label)}</span>
+          <span class="chat2-remote-tag chat2-remote-tag--success">已连接</span>
+          <button type="button" class="chat2-remote-channel__toggle" data-chat2-feishu-toggle aria-expanded="true">
+            <span>已连接 (${n})</span>
+            <span class="chat2-remote-channel__chev" aria-hidden="true">${iconSvg("chevron-down", 16)}</span>
+          </button>
+        </div>
+        <div class="chat2-remote-channel__detail">
+          <div class="chat2-remote-subhead">已连接的Feishu机器人</div>
+          ${robotsHtml}
+        </div>
+      </div>`;
+      }
+      const btnLabel = ch.connected ? "管理" : "连接";
+      const tag = ch.connected
+        ? `<span class="chat2-remote-tag chat2-remote-tag--success">已连接</span>`
+        : "";
+      return `
+      <div class="chat2-remote-channel" data-chat2-remote-channel="${escapeDriveHtml(ch.id)}">
+        <div class="chat2-remote-channel__row chat2-remote-channel__row--simple">
+          <span class="chat2-remote-channel__mark" aria-hidden="true">${ch.mark}</span>
+          <span class="chat2-remote-channel__label">${escapeDriveHtml(ch.label)}</span>
+          ${tag}
+          <button type="button" class="chat2-remote-connect-btn" data-chat2-remote-connect data-channel-label="${escapeDriveHtml(ch.label)}">${btnLabel}</button>
+        </div>
+      </div>`;
+    })
+    .join("");
+}
+
+function renderChat2AgentSettingsDrawer() {
+  const profile = CHAT2_AGENT_PROFILES[chat2ActiveAgent];
+  if (!profile) return;
+  const connected = profile.channels.filter((c) => c.connected).length;
+
+  const avatarEl = document.querySelector("[data-chat2-settings-avatar]");
+  const nameEl = document.querySelector("[data-chat2-settings-name]");
+  const descEl = document.querySelector("[data-chat2-settings-desc]");
+  const countEl = document.querySelector("[data-chat2-settings-connected-count]");
+  const channelsEl = document.querySelector("[data-chat2-settings-channels]");
+  const skillsEl = document.querySelector("[data-chat2-settings-skills]");
+
+  if (avatarEl) {
+    avatarEl.textContent = profile.avatar;
+    avatarEl.style.background = profile.avatarBg;
+  }
+  if (nameEl) nameEl.textContent = profile.displayName;
+  if (descEl) descEl.textContent = profile.description;
+  if (countEl) countEl.textContent = `已连接: ${connected}`;
+  if (channelsEl) channelsEl.innerHTML = renderChat2RemoteChannelsHtml(profile.channels);
+  if (skillsEl) {
+    skillsEl.innerHTML = profile.skills
+      .map((s) => `<li class="chat2-skills-list__item"><span class="chat2-skills-pill">${escapeDriveHtml(s)}</span></li>`)
+      .join("");
+  }
+}
 
 function setChat2Agent(agentId) {
   if (!CHAT2_AGENT_LABELS[agentId]) return;
@@ -233,6 +409,7 @@ function setChat2Agent(agentId) {
   document.querySelectorAll("[data-chat2-select-agent]").forEach((chip) => {
     chip.classList.toggle("active", chip.dataset.chat2SelectAgent === agentId);
   });
+  if (workspace?.classList.contains("chat2-agent-settings-open")) renderChat2AgentSettingsDrawer();
 }
 
 function getAgentDef(agentId) {
@@ -309,6 +486,7 @@ function applyBindModalQrCopy(copy) {
 
 function setSessionFilesOpen(open) {
   if (!workspace) return;
+  if (open) setChat2AgentSettingsOpen(false);
   workspace.classList.toggle("session-files-open", open);
   const toggleBtn = document.querySelector("[data-file-toggle]");
   const drawer = document.querySelector("[data-session-files-drawer]");
@@ -391,13 +569,13 @@ function setMode(mode) {
   sideViews.forEach((view) => view.classList.toggle("active", view.dataset.side === sideKey));
   if (isChannel) {
     panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "channel"));
-    threadTitle.textContent = "IM 频道";
+    threadTitle.textContent = "IM频道";
   } else if (isFiles) {
     panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "files"));
     threadTitle.textContent = "文件空间";
   } else if (isExperts) {
     panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "experts"));
-    threadTitle.textContent = "专家广场";
+    threadTitle.textContent = "智能体";
   } else if (isSchedule) {
     panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === "schedule"));
     threadTitle.textContent = "任务";
@@ -491,7 +669,12 @@ document.querySelectorAll("[data-chat2-select-agent]").forEach((chip) => {
   });
 });
 
-document.querySelector("[data-chat2-new-agent]")?.addEventListener("click", () => {
+document.querySelector("[data-chat2-agent-settings]")?.addEventListener("click", () => {
+  const open = !workspace?.classList.contains("chat2-agent-settings-open");
+  setChat2AgentSettingsOpen(open);
+});
+
+document.querySelector("[data-experts-create-agent]")?.addEventListener("click", () => {
   setMode("agent");
 });
 
@@ -523,11 +706,101 @@ document.querySelector("[data-expert-search]")?.addEventListener("input", filter
 document.querySelector("[data-expert-grid]")?.addEventListener("click", (event) => {
   const button = event.target.closest(".expert-add");
   if (!button || !event.currentTarget.contains(button)) return;
-  button.textContent = "已添加";
+  button.textContent = "已选用";
   button.classList.add("added");
 });
 
-/** 「我的安装」统计：演示基数 + 当前「我的安装」列表中的卡片数 */
+(function initExpertsPanels() {
+  const expertsPage = document.querySelector("[data-experts-page]");
+  const createAgentBtn = document.querySelector("[data-experts-create-agent]");
+  const mainTabButtons = document.querySelectorAll("[data-experts-main-tab]");
+
+  function setExpertsMainTab(tab) {
+    mainTabButtons.forEach((btn) => {
+      const active = btn.dataset.expertsMainTab === tab;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll("[data-experts-panel]").forEach((panel) => {
+      panel.hidden = panel.dataset.expertsPanel !== tab;
+    });
+    document.querySelectorAll("[data-experts-main-subtitle]").forEach((el) => {
+      el.hidden = el.dataset.expertsMainSubtitle !== tab;
+    });
+    expertsPage?.classList.toggle("experts-page--manage", tab === "manage");
+    if (createAgentBtn) createAgentBtn.hidden = tab === "manage";
+  }
+
+  mainTabButtons.forEach((btn) => {
+    btn.addEventListener("click", () => setExpertsMainTab(btn.dataset.expertsMainTab));
+  });
+
+  const detailNameEl = document.querySelector("[data-experts-detail-name]");
+  const detailDescEl = document.querySelector("[data-experts-detail-desc]");
+  const detailNameCopyEl = document.querySelector("[data-experts-detail-name-copy]");
+  const detailDescCopyEl = document.querySelector("[data-experts-detail-desc-copy]");
+  const detailModelEl = document.querySelector("[data-experts-detail-model]");
+  const detailCodeEl = document.querySelector("[data-experts-detail-code]");
+  const detailCreatedEl = document.querySelector("[data-experts-detail-created]");
+  const detailActiveEl = document.querySelector("[data-experts-detail-active]");
+  const detailAvatarXl = document.querySelector("[data-experts-detail-avatar]");
+  const detailAvatarSm = document.querySelector("[data-experts-detail-avatar-sm]");
+
+  function setExpertsDetailAvatar(el, letter, variant, size) {
+    if (!el) return;
+    const parts = ["experts-manage-avatar", `experts-manage-avatar--${variant}`];
+    if (size === "xl") parts.push("experts-manage-avatar--xl");
+    if (size === "sm") parts.push("experts-manage-avatar--sm");
+    el.className = parts.join(" ");
+    el.textContent = letter;
+  }
+
+  function fillExpertsManageDetail(btn) {
+    const variant = btn.dataset.agentAvatarVariant || "a";
+    const letterChip = btn.querySelector(".experts-manage-avatar");
+    const letter = (letterChip?.textContent || "?").trim();
+    const { agentName, agentDesc, agentModel, agentCode, agentCreated, agentActive } = btn.dataset;
+
+    if (detailNameEl) detailNameEl.textContent = agentName || "";
+    if (detailDescEl) detailDescEl.textContent = agentDesc || "";
+    if (detailNameCopyEl) detailNameCopyEl.textContent = agentName || "";
+    if (detailDescCopyEl) detailDescCopyEl.textContent = agentDesc || "";
+    if (detailModelEl) detailModelEl.textContent = agentModel || "";
+    if (detailCodeEl) detailCodeEl.textContent = agentCode || "";
+    if (detailCreatedEl) detailCreatedEl.textContent = agentCreated || "";
+    if (detailActiveEl) detailActiveEl.textContent = agentActive || "";
+
+    setExpertsDetailAvatar(detailAvatarXl, letter, variant, "xl");
+    setExpertsDetailAvatar(detailAvatarSm, letter, variant, "sm");
+  }
+
+  const detailTabButtons = document.querySelectorAll("[data-experts-detail-tab]");
+  const detailPanes = document.querySelectorAll("[data-experts-detail-pane]");
+
+  function setExpertsDetailTab(id) {
+    detailTabButtons.forEach((b) => {
+      b.classList.toggle("active", b.dataset.expertsDetailTab === id);
+    });
+    detailPanes.forEach((pane) => {
+      pane.hidden = pane.dataset.expertsDetailPane !== id;
+    });
+  }
+
+  detailTabButtons.forEach((b) => {
+    b.addEventListener("click", () => setExpertsDetailTab(b.dataset.expertsDetailTab));
+  });
+
+  document.querySelectorAll("[data-experts-agent-item]").forEach((item) => {
+    item.addEventListener("click", () => {
+      document.querySelectorAll("[data-experts-agent-item]").forEach((row) => row.classList.remove("active"));
+      item.classList.add("active");
+      fillExpertsManageDetail(item);
+      setExpertsDetailTab("overview");
+    });
+  });
+})();
+
+/** 「技能管理」数量徽标：演示基数 + 当前已安装列表卡片数 */
 const SKILL_INSTALL_BASE = 14;
 
 const SKILL_CATEGORY_LABELS = {
@@ -645,7 +918,32 @@ const SKILL_MARKET_DETAILS = {
 };
 
 const skillDetailLayer = document.querySelector("[data-skill-detail-layer]");
+const skillAgentModalLayer = document.querySelector("[data-skill-agent-modal]");
 let skillDetailAnchorCard = null;
+let skillInstallAgentTargetCard = null;
+
+/** 工作区内已创建的数字员工（技能管理弹窗展示完整列表；前 4 项与安装技能时一致） */
+const SKILL_MANAGE_AGENT_CATALOG = [
+  { id: "lobster", name: "主龙虾", avatar: "🦞" },
+  { id: "strategy", name: "企业战略规划官", avatar: "规" },
+  { id: "num11", name: "11", avatar: "1" },
+  { id: "stock", name: "股票大师", avatar: "股" },
+  { id: "pm", name: "产品经理", avatar: "产" },
+  { id: "doc", name: "资料整理大师", avatar: "资" },
+  { id: "cs", name: "客服助手", avatar: "客" },
+  { id: "cr", name: "代码审查员", avatar: "审" },
+  { id: "cal", name: "日程管家", avatar: "日" },
+  { id: "data", name: "数据分析员", avatar: "数" },
+  { id: "ops", name: "运维哨兵", avatar: "运" },
+  { id: "growth", name: "增长实验智能体", avatar: "增" },
+  { id: "success", name: "客户成功助手", avatar: "成" },
+  { id: "compliance", name: "合规稽核专员", avatar: "合" },
+  { id: "kb", name: "知识库管理员", avatar: "库" },
+  { id: "duty", name: "值班运维机器人", avatar: "值" },
+  { id: "presale", name: "售前方案顾问", avatar: "售" },
+];
+
+const SKILL_INSTALL_TARGET_AGENTS = SKILL_MANAGE_AGENT_CATALOG.slice(0, 4);
 
 function skillDetailFileLabel(n) {
   return `${n} 个文件`;
@@ -714,6 +1012,167 @@ function closeSkillDetail() {
   skillDetailAnchorCard = null;
 }
 
+function getSkillCardDisplayTitle(card) {
+  const id = card?.dataset.skillDetailId;
+  const detail = id ? SKILL_MARKET_DETAILS[id] : null;
+  const h2 = card?.querySelector(".skill-card-head h2");
+  return (detail?.title || h2?.textContent || "技能").trim();
+}
+
+function renderSkillAgentModalRows(agentList, checkedIdSet) {
+  const list = skillAgentModalLayer?.querySelector("[data-skill-agent-modal-list]");
+  if (!list) return;
+  const checked = checkedIdSet instanceof Set ? checkedIdSet : new Set(checkedIdSet || []);
+  list.innerHTML = agentList
+    .map(
+      (a) => `
+    <label class="skill-agent-modal-row">
+      <input type="checkbox" data-skill-agent-row-cb value="${a.id}" ${checked.has(a.id) ? "checked" : ""} />
+      <span class="skill-agent-modal-row__avatar" aria-hidden="true">${a.avatar}</span>
+      <span class="skill-agent-modal-row__name">${a.name}</span>
+    </label>`
+    )
+    .join("");
+}
+
+function getSkillManageAgentById(id) {
+  return SKILL_MANAGE_AGENT_CATALOG.find((a) => a.id === id);
+}
+
+function syncMySkillCardAgentsDisplay(card, ids) {
+  const tagsRoot = card.querySelector(".skill-installed-agent-tags");
+  if (!tagsRoot) return;
+  const chips = tagsRoot.querySelector(".skill-installed-agent-chips");
+  const countEl = tagsRoot.querySelector(".skill-tag--agent-count");
+  if (!chips || !countEl) return;
+  card.dataset.mySkillAgentIds = ids.join(",");
+  chips.classList.toggle("skill-installed-agent-chips--overflow", ids.length > 4);
+  chips.replaceChildren();
+  if (ids.length === 0) {
+    const span = document.createElement("span");
+    span.className = "skill-installed-agent-empty";
+    span.textContent = "未绑定智能体";
+    chips.appendChild(span);
+  } else {
+    ids.forEach((id) => {
+      const ag = getSkillManageAgentById(id);
+      if (!ag) return;
+      const t = document.createElement("span");
+      t.className = "skill-tag skill-tag--agent";
+      t.textContent = ag.name;
+      chips.appendChild(t);
+    });
+  }
+  countEl.textContent = `共${ids.length}个`;
+}
+
+function updateSkillAgentModalCount() {
+  const list = skillAgentModalLayer?.querySelector("[data-skill-agent-modal-list]");
+  const countEl = skillAgentModalLayer?.querySelector("[data-skill-agent-modal-count]");
+  const confirmBtn = skillAgentModalLayer?.querySelector("[data-skill-agent-modal-confirm]");
+  const selectAll = skillAgentModalLayer?.querySelector("[data-skill-agent-modal-select-all]");
+  if (!list || !countEl) return;
+  const n = list.querySelectorAll("[data-skill-agent-row-cb]:checked").length;
+  countEl.textContent = String(n);
+  const isManage = skillAgentModalLayer?.dataset.skillAgentModalContext === "manage";
+  if (confirmBtn) confirmBtn.disabled = !isManage && n === 0;
+  if (selectAll) {
+    const total = list.querySelectorAll("[data-skill-agent-row-cb]").length;
+    selectAll.checked = total > 0 && n === total;
+    selectAll.indeterminate = n > 0 && n < total;
+  }
+}
+
+function openSkillInstallAgentModal(card) {
+  if (!skillAgentModalLayer || !card) return;
+  skillInstallAgentTargetCard = card;
+  skillAgentModalLayer.dataset.skillAgentModalContext = "install";
+  const titleEl = skillAgentModalLayer.querySelector("[data-skill-agent-modal-title]");
+  if (titleEl) titleEl.textContent = getSkillCardDisplayTitle(card);
+  renderSkillAgentModalRows(
+    SKILL_INSTALL_TARGET_AGENTS,
+    new Set(SKILL_INSTALL_TARGET_AGENTS.map((a) => a.id))
+  );
+  const selectAll = skillAgentModalLayer.querySelector("[data-skill-agent-modal-select-all]");
+  if (selectAll) {
+    selectAll.checked = true;
+    selectAll.indeterminate = false;
+  }
+  updateSkillAgentModalCount();
+  skillAgentModalLayer.classList.add("open");
+  skillAgentModalLayer.setAttribute("aria-hidden", "false");
+}
+
+function openMySkillManageAgentModal(card) {
+  if (!skillAgentModalLayer || !card) return;
+  skillInstallAgentTargetCard = card;
+  skillAgentModalLayer.dataset.skillAgentModalContext = "manage";
+  const titleEl = skillAgentModalLayer.querySelector("[data-skill-agent-modal-title]");
+  if (titleEl) {
+    const h2 = card.querySelector(".skill-installed-card-head h2");
+    titleEl.textContent = (h2?.textContent || "技能").trim();
+  }
+  const ids = (card.dataset.mySkillAgentIds || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  renderSkillAgentModalRows(SKILL_MANAGE_AGENT_CATALOG, new Set(ids));
+  updateSkillAgentModalCount();
+  skillAgentModalLayer.classList.add("open");
+  skillAgentModalLayer.setAttribute("aria-hidden", "false");
+}
+
+function closeSkillInstallAgentModal() {
+  skillAgentModalLayer?.classList.remove("open");
+  skillAgentModalLayer?.setAttribute("aria-hidden", "true");
+  skillAgentModalLayer?.removeAttribute("data-skill-agent-modal-context");
+  skillInstallAgentTargetCard = null;
+}
+
+function confirmSkillInstallAgentModal() {
+  const card = skillInstallAgentTargetCard;
+  if (!card) return;
+  const btn = card.querySelector(".skill-install-btn");
+  if (btn) {
+    btn.classList.add("installed");
+    btn.setAttribute("aria-pressed", "true");
+    btn.textContent = "已安装";
+  }
+  syncSkillDetailInstallButton();
+  closeSkillInstallAgentModal();
+}
+
+function confirmMySkillManageAgentModal() {
+  const card = skillInstallAgentTargetCard;
+  if (!card || !skillAgentModalLayer) return;
+  const ids = [
+    ...skillAgentModalLayer.querySelectorAll("[data-skill-agent-row-cb]:checked"),
+  ].map((cb) => cb.value);
+  syncMySkillCardAgentsDisplay(card, ids);
+  closeSkillInstallAgentModal();
+}
+
+skillAgentModalLayer?.querySelector("[data-skill-agent-modal-list]")?.addEventListener("change", (e) => {
+  if (e.target.matches("[data-skill-agent-row-cb]")) updateSkillAgentModalCount();
+});
+
+skillAgentModalLayer?.querySelector("[data-skill-agent-modal-select-all]")?.addEventListener("change", (e) => {
+  const on = e.target.checked;
+  skillAgentModalLayer.querySelectorAll("[data-skill-agent-row-cb]").forEach((cb) => {
+    cb.checked = on;
+  });
+  updateSkillAgentModalCount();
+});
+
+document.querySelectorAll("[data-close-skill-agent-modal]").forEach((el) => {
+  el.addEventListener("click", closeSkillInstallAgentModal);
+});
+
+skillAgentModalLayer?.querySelector("[data-skill-agent-modal-confirm]")?.addEventListener("click", () => {
+  if (skillAgentModalLayer?.dataset.skillAgentModalContext === "manage") confirmMySkillManageAgentModal();
+  else confirmSkillInstallAgentModal();
+});
+
 let activeSkillSection = "market";
 const mySkillsState = { category: "all", sort: "name-asc" };
 
@@ -724,16 +1183,24 @@ function setSkillSection(section) {
   if (marketEl) marketEl.hidden = section !== "market";
   if (installedEl) installedEl.hidden = section !== "installed";
   closeAllScheduleDropdowns();
+  document.querySelectorAll("[data-skill-view-tab]").forEach((btn) => {
+    const on = btn.dataset.skillViewTab === section;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-selected", on ? "true" : "false");
+  });
   if (workspace?.classList.contains("skills-mode") && threadTitle) {
-    threadTitle.textContent = section === "installed" ? "我的安装" : "技能市场";
+    threadTitle.textContent = section === "installed" ? "技能管理" : "技能市场";
   }
 }
 
 function updateSkillInstallCount() {
-  const el = document.querySelector("[data-skill-install-count]");
-  if (!el) return;
+  const els = document.querySelectorAll("[data-skill-install-count]");
+  if (!els.length) return;
   const n = document.querySelectorAll("[data-my-skills-grid] [data-my-skill-card]").length;
-  el.textContent = String(SKILL_INSTALL_BASE + n);
+  const text = String(SKILL_INSTALL_BASE + n);
+  els.forEach((el) => {
+    el.textContent = text;
+  });
 }
 
 function filterSkills() {
@@ -781,13 +1248,23 @@ function refreshMySkillsView() {
   [...sortedVisible, ...hidden].forEach((card) => grid.appendChild(card));
 }
 
-document.querySelector("[data-skill-go-installed]")?.addEventListener("click", () => setSkillSection("installed"));
+document.querySelectorAll("[data-skill-go-installed]").forEach((btn) => {
+  btn.addEventListener("click", () => setSkillSection("installed"));
+});
 
-document.querySelector("[data-skill-go-market]")?.addEventListener("click", () => setSkillSection("market"));
+document.querySelectorAll("[data-skill-go-market]").forEach((btn) => {
+  btn.addEventListener("click", () => setSkillSection("market"));
+});
 
 document.querySelector("[data-my-skill-search]")?.addEventListener("input", refreshMySkillsView);
 
 document.querySelector("[data-my-skills-grid]")?.addEventListener("click", (event) => {
+  const manageBtn = event.target.closest("[data-my-skill-manage]");
+  if (manageBtn && event.currentTarget.contains(manageBtn)) {
+    event.preventDefault();
+    openMySkillManageAgentModal(manageBtn.closest("[data-my-skill-card]"));
+    return;
+  }
   const removeBtn = event.target.closest("[data-my-skill-remove]");
   if (removeBtn && event.currentTarget.contains(removeBtn)) {
     removeBtn.closest("[data-my-skill-card]")?.remove();
@@ -819,11 +1296,9 @@ document.querySelector("[data-skill-market-grid]")?.addEventListener("click", (e
 
   const installBtn = event.target.closest(".skill-install-btn");
   if (installBtn && card.contains(installBtn)) {
-    const installed = !installBtn.classList.contains("installed");
-    installBtn.classList.toggle("installed", installed);
-    installBtn.setAttribute("aria-pressed", installed ? "true" : "false");
-    installBtn.textContent = installed ? "已安装" : "安装";
-    syncSkillDetailInstallButton();
+    if (installBtn.classList.contains("installed")) return;
+    event.stopPropagation();
+    openSkillInstallAgentModal(card);
     return;
   }
 
@@ -835,12 +1310,8 @@ document.querySelector("[data-skill-market-grid]")?.addEventListener("click", (e
 document.querySelector("[data-skill-detail-install]")?.addEventListener("click", () => {
   if (!skillDetailAnchorCard) return;
   const cardBtn = skillDetailAnchorCard.querySelector(".skill-install-btn");
-  if (!cardBtn) return;
-  const installed = !cardBtn.classList.contains("installed");
-  cardBtn.classList.toggle("installed", installed);
-  cardBtn.setAttribute("aria-pressed", installed ? "true" : "false");
-  cardBtn.textContent = installed ? "已安装" : "安装";
-  syncSkillDetailInstallButton();
+  if (!cardBtn || cardBtn.classList.contains("installed")) return;
+  openSkillInstallAgentModal(skillDetailAnchorCard);
 });
 
 document.querySelectorAll("[data-close-skill-detail]").forEach((btn) => {
@@ -2317,6 +2788,10 @@ document.addEventListener("keydown", (event) => {
       closeComposerModelPicker();
       return;
     }
+    if (skillAgentModalLayer?.classList.contains("open")) {
+      closeSkillInstallAgentModal();
+      return;
+    }
     if (skillDetailLayer?.classList.contains("open")) {
       closeSkillDetail();
       return;
@@ -2354,6 +2829,50 @@ document.querySelector("[data-session-files-backdrop]")?.addEventListener("click
 
 document.querySelector("[data-session-files-close]")?.addEventListener("click", () => {
   setSessionFilesOpen(false);
+});
+
+document.querySelector("[data-chat2-agent-settings-backdrop]")?.addEventListener("click", () => {
+  setChat2AgentSettingsOpen(false);
+});
+
+document.querySelector("[data-chat2-agent-settings-close]")?.addEventListener("click", () => {
+  setChat2AgentSettingsOpen(false);
+});
+
+document.querySelector(".chat2-agent-settings-tabs")?.addEventListener("click", (event) => {
+  const tab = event.target.closest("[data-chat2-settings-tab]");
+  if (!tab || !event.currentTarget.contains(tab)) return;
+  const key = tab.dataset.chat2SettingsTab;
+  document.querySelectorAll("[data-chat2-settings-tab]").forEach((btn) => {
+    const on = btn.dataset.chat2SettingsTab === key;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  document.querySelectorAll("[data-chat2-settings-panel]").forEach((panel) => {
+    const on = panel.dataset.chat2SettingsPanel === key;
+    panel.classList.toggle("active", on);
+    panel.hidden = !on;
+  });
+});
+
+document.querySelector("[data-chat2-settings-channels]")?.addEventListener("click", (event) => {
+  const toggle = event.target.closest("[data-chat2-feishu-toggle]");
+  if (toggle) {
+    const wrap = toggle.closest("[data-chat2-remote-channel]");
+    wrap?.classList.toggle("is-collapsed");
+    const expanded = wrap && !wrap.classList.contains("is-collapsed");
+    toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+    return;
+  }
+  if (event.target.closest("[data-chat2-robot-remove]")) {
+    showDriveToast("演示：已移除机器人绑定");
+    return;
+  }
+  const connect = event.target.closest("[data-chat2-remote-connect]");
+  if (connect) {
+    const label = connect.dataset.channelLabel || "";
+    showDriveToast(`演示：连接「${label}」`);
+  }
 });
 
 document.querySelector("[data-session-files-list]")?.addEventListener("click", (event) => {

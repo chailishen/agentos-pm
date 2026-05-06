@@ -17,23 +17,20 @@
           <button class="rail-item" aria-label="聊天2" title="聊天2" data-mode="chat2">
             <i data-icon="message-circle"></i><span>聊天2</span>
           </button>
-          <button class="rail-item" aria-label="智能体" title="智能体" data-mode="agent">
+          <button class="rail-item" aria-label="智能体" title="智能体" data-mode="experts">
             <i data-icon="bot"></i><span>智能体</span>
-          </button>
-          <button class="rail-item" aria-label="技能" title="技能" data-mode="skills">
-            <i data-icon="puzzle"></i><span>技能</span>
-          </button>
-          <button class="rail-item" aria-label="频道" title="频道" data-mode="channel">
-            <i data-icon="blocks"></i><span>频道</span>
           </button>
           <button class="rail-item" aria-label="集成" title="集成" data-mode="connect">
             <i data-icon="plug"></i><span>集成</span>
           </button>
+          <button class="rail-item" aria-label="IM频道" title="IM频道" data-mode="channel">
+            <i data-icon="blocks"></i><span>IM频道</span>
+          </button>
           <button class="rail-item" aria-label="任务" title="任务" data-mode="schedule">
             <i data-icon="clock"></i><span>任务</span>
           </button>
-          <button class="rail-item" aria-label="专家" title="专家" data-mode="experts">
-            <i data-icon="users"></i><span>专家</span>
+          <button class="rail-item" aria-label="技能" title="技能" data-mode="skills">
+            <i data-icon="puzzle"></i><span>技能</span>
           </button>
         </nav>
         <div class="rail-bottom">
@@ -164,7 +161,7 @@
           </div>
           <div class="channel-mini-tabs">
             <button>任务</button>
-            <button class="active">频道</button>
+            <button class="active">IM频道</button>
           </div>
           <p class="channel-side-empty">还没有产生任何频道任务或对话，连接 IM 频道后即可开始。</p>
           <div class="channel-side-list">
@@ -179,28 +176,27 @@
         <div class="chat2-agent-strip__track">
           <button type="button" class="chat2-agent-chip" data-chat2-select-agent="organizer" aria-label="资料整理大师" title="资料整理大师">
             <span class="chat2-agent-chip__avatar" aria-hidden="true">📁</span>
-            <span class="chat2-agent-chip__text">
-              <span class="chat2-agent-chip__name">资料整理大师</span>
-              <span class="chat2-agent-chip__sub">资料结构化</span>
-            </span>
+            <span class="chat2-agent-chip__name">资料整理大师</span>
           </button>
           <button type="button" class="chat2-agent-chip" data-chat2-select-agent="pm" aria-label="产品经理" title="产品经理">
             <span class="chat2-agent-chip__avatar" aria-hidden="true">👩‍💼</span>
-            <span class="chat2-agent-chip__text">
-              <span class="chat2-agent-chip__name">产品经理</span>
-              <span class="chat2-agent-chip__sub">需求与方案</span>
-            </span>
+            <span class="chat2-agent-chip__name">产品经理</span>
           </button>
           <button type="button" class="chat2-agent-chip active" data-chat2-select-agent="lobster" aria-label="龙虾管家" title="龙虾管家">
             <span class="chat2-agent-chip__avatar" aria-hidden="true">🦞</span>
-            <span class="chat2-agent-chip__text">
-              <span class="chat2-agent-chip__name">龙虾管家</span>
-              <span class="chat2-agent-chip__sub">日程与提醒</span>
-            </span>
+            <span class="chat2-agent-chip__name">龙虾管家</span>
           </button>
         </div>
-        <button type="button" class="chat2-new-agent-btn" data-chat2-new-agent title="前往智能体管理创建">
-          <i data-icon="plus"></i>新建智能体
+        <button
+          type="button"
+          class="chat2-agent-settings-btn"
+          data-chat2-agent-settings
+          aria-label="员工设置"
+          aria-expanded="false"
+          aria-controls="chat2-agent-settings-drawer"
+          title="员工设置"
+        >
+          <i data-icon="settings"></i>
         </button>
       </div>
 
@@ -971,7 +967,28 @@
           <div class="skills-page" data-skills-page>
             <div class="skill-section skill-section--market" data-skill-section="market">
               <header class="skills-header">
-                <h1>技能市场</h1>
+                <div class="skill-view-tabs" role="tablist" aria-label="技能视图">
+                  <button
+                    type="button"
+                    class="active"
+                    role="tab"
+                    aria-selected="true"
+                    data-skill-view-tab="market"
+                    data-skill-go-market
+                  >
+                    技能市场
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-skill-view-tab="installed"
+                    data-skill-go-installed
+                  >
+                    技能管理
+                    <strong class="skill-view-tabs-count" data-skill-install-count>22</strong>
+                  </button>
+                </div>
                 <p>为您的高能技能提供持续且可复用功能性实践与工具</p>
               </header>
 
@@ -992,14 +1009,11 @@
                 <button type="button" data-skill-filter="finance">金融</button>
               </div>
 
-              <div class="skill-market-toolbar-end">
+              <div class="skill-market-toolbar">
                 <label class="skills-search">
                   <i data-icon="search"></i>
                   <input type="search" placeholder="搜索" data-skill-search autocomplete="off" />
                 </label>
-                <button type="button" class="skill-install-summary" data-skill-go-installed>
-                  我的安装 <strong data-skill-install-count>22</strong>
-                </button>
               </div>
 
               <div class="skill-market-grid" data-skill-market-grid>
@@ -1161,14 +1175,24 @@
             </div>
 
             <div class="skill-section skill-section--installed" data-skill-section="installed" hidden>
-              <nav class="skills-breadcrumb" aria-label="面包屑">
-                <button type="button" class="skills-breadcrumb-link" data-skill-go-market>技能市场</button>
-                <span class="skills-breadcrumb-sep" aria-hidden="true">&gt;</span>
-                <span class="skills-breadcrumb-current" aria-current="page">我的安装</span>
-              </nav>
-              <header class="skills-installed-title">
-                <h1>我的安装</h1>
-              </header>
+              <div class="skill-installed-subnav">
+                <div class="skill-view-tabs" role="tablist" aria-label="技能视图">
+                  <button type="button" role="tab" aria-selected="false" data-skill-view-tab="market" data-skill-go-market>
+                    技能市场
+                  </button>
+                  <button
+                    type="button"
+                    class="active"
+                    role="tab"
+                    aria-selected="true"
+                    data-skill-view-tab="installed"
+                    data-skill-go-installed
+                  >
+                    技能管理
+                    <strong class="skill-view-tabs-count" data-skill-install-count>22</strong>
+                  </button>
+                </div>
+              </div>
 
               <div class="skill-installed-toolbar">
                 <label class="skills-search skills-search--wide">
@@ -1216,6 +1240,7 @@
                   data-my-category="productivity"
                   data-sort-title="腾讯会议"
                   data-recent-order="1"
+                  data-my-skill-agent-ids="pm,doc,lobster,cs,cr,cal,data,ops"
                 >
                   <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
                     <span class="job-enable-toggle-knob" aria-hidden="true"></span>
@@ -1224,13 +1249,21 @@
                     <h2>腾讯会议</h2>
                   </div>
                   <p>创建与管理腾讯会议、日程同步与会议纪要模板，适合团队协作与远程演示。</p>
-                  <div class="skill-card-tags">
-                    <span class="skill-tag skill-tag--safe">安全</span>
-                    <span class="skill-tag skill-tag--muted">Productivity</span>
-                    <span class="skill-tag skill-tag--muted">communication</span>
+                  <div class="skill-card-tags skill-installed-agent-tags" aria-label="关联智能体">
+                    <div class="skill-installed-agent-chips skill-installed-agent-chips--overflow">
+                      <span class="skill-tag skill-tag--agent">产品经理</span>
+                      <span class="skill-tag skill-tag--agent">资料整理大师</span>
+                      <span class="skill-tag skill-tag--agent">主龙虾</span>
+                      <span class="skill-tag skill-tag--agent">客服助手</span>
+                      <span class="skill-tag skill-tag--agent">代码审查员</span>
+                      <span class="skill-tag skill-tag--agent">日程管家</span>
+                      <span class="skill-tag skill-tag--agent">数据分析员</span>
+                      <span class="skill-tag skill-tag--agent">运维哨兵</span>
+                    </div>
+                    <span class="skill-tag skill-tag--agent-count">共8个</span>
                   </div>
                   <footer class="skill-installed-footer">
-                    <span>作者: Community</span>
+                    <button type="button" class="skill-installed-manage" data-my-skill-manage>管理</button>
                     <button type="button" class="skill-installed-remove" aria-label="移除技能" data-my-skill-remove><i data-icon="trash"></i></button>
                   </footer>
                 </article>
@@ -1241,6 +1274,7 @@
                   data-my-category="programming"
                   data-sort-title="one-three-one-rule"
                   data-recent-order="5"
+                  data-my-skill-agent-ids="pm,doc"
                 >
                   <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
                     <span class="job-enable-toggle-knob" aria-hidden="true"></span>
@@ -1249,13 +1283,15 @@
                     <h2>one-three-one-rule</h2>
                   </div>
                   <p>按「一主题、三要点、一行动」结构化输出，用于 PR 评审、方案对齐与复盘。</p>
-                  <div class="skill-card-tags">
-                    <span class="skill-tag skill-tag--safe">安全</span>
-                    <span class="skill-tag skill-tag--muted">Workflow</span>
-                    <span class="skill-tag skill-tag--muted">review</span>
+                  <div class="skill-card-tags skill-installed-agent-tags" aria-label="关联智能体">
+                    <div class="skill-installed-agent-chips">
+                      <span class="skill-tag skill-tag--agent">产品经理</span>
+                      <span class="skill-tag skill-tag--agent">资料整理大师</span>
+                    </div>
+                    <span class="skill-tag skill-tag--agent-count">共2个</span>
                   </div>
                   <footer class="skill-installed-footer">
-                    <span>作者: Community</span>
+                    <button type="button" class="skill-installed-manage" data-my-skill-manage>管理</button>
                     <button type="button" class="skill-installed-remove" aria-label="移除技能" data-my-skill-remove><i data-icon="trash"></i></button>
                   </footer>
                 </article>
@@ -1266,6 +1302,7 @@
                   data-my-category="web"
                   data-sort-title="adversarial-ux-test"
                   data-recent-order="3"
+                  data-my-skill-agent-ids=""
                 >
                   <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
                     <span class="job-enable-toggle-knob" aria-hidden="true"></span>
@@ -1274,13 +1311,14 @@
                     <h2>adversarial-ux-test</h2>
                   </div>
                   <p>以对抗式视角穷举边界操作与异常路径，生成可执行的界面可用性检查清单。</p>
-                  <div class="skill-card-tags">
-                    <span class="skill-tag skill-tag--safe">安全</span>
-                    <span class="skill-tag skill-tag--muted">security</span>
-                    <span class="skill-tag skill-tag--muted">ux</span>
+                  <div class="skill-card-tags skill-installed-agent-tags" aria-label="关联智能体">
+                    <div class="skill-installed-agent-chips">
+                      <span class="skill-installed-agent-empty">未绑定智能体</span>
+                    </div>
+                    <span class="skill-tag skill-tag--agent-count">共0个</span>
                   </div>
                   <footer class="skill-installed-footer">
-                    <span>作者: Community</span>
+                    <button type="button" class="skill-installed-manage" data-my-skill-manage>管理</button>
                     <button type="button" class="skill-installed-remove" aria-label="移除技能" data-my-skill-remove><i data-icon="trash"></i></button>
                   </footer>
                 </article>
@@ -1291,6 +1329,7 @@
                   data-my-category="browser"
                   data-sort-title="browser-use-lite"
                   data-recent-order="8"
+                  data-my-skill-agent-ids="lobster"
                 >
                   <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="false" aria-label="启用技能" data-my-skill-enable>
                     <span class="job-enable-toggle-knob" aria-hidden="true"></span>
@@ -1299,13 +1338,14 @@
                     <h2>browser-use-lite</h2>
                   </div>
                   <p>在受控浏览器会话中完成导航、填表与截图，适用于回归验证与数据采集原型。</p>
-                  <div class="skill-card-tags">
-                    <span class="skill-tag skill-tag--safe">安全</span>
-                    <span class="skill-tag skill-tag--muted">Automation</span>
-                    <span class="skill-tag skill-tag--muted">qa</span>
+                  <div class="skill-card-tags skill-installed-agent-tags" aria-label="关联智能体">
+                    <div class="skill-installed-agent-chips">
+                      <span class="skill-tag skill-tag--agent">主龙虾</span>
+                    </div>
+                    <span class="skill-tag skill-tag--agent-count">共1个</span>
                   </div>
                   <footer class="skill-installed-footer">
-                    <span>作者: Community</span>
+                    <button type="button" class="skill-installed-manage" data-my-skill-manage>管理</button>
                     <button type="button" class="skill-installed-remove" aria-label="移除技能" data-my-skill-remove><i data-icon="trash"></i></button>
                   </footer>
                 </article>
@@ -1316,6 +1356,7 @@
                   data-my-category="git"
                   data-sort-title="git-commit-helper"
                   data-recent-order="2"
+                  data-my-skill-agent-ids=""
                 >
                   <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
                     <span class="job-enable-toggle-knob" aria-hidden="true"></span>
@@ -1324,13 +1365,14 @@
                     <h2>git-commit-helper</h2>
                   </div>
                   <p>根据改动摘要生成符合约定式提交规范的说明，并附带 PR 描述草稿。</p>
-                  <div class="skill-card-tags">
-                    <span class="skill-tag skill-tag--safe">安全</span>
-                    <span class="skill-tag skill-tag--muted">Git</span>
-                    <span class="skill-tag skill-tag--muted">conventional</span>
+                  <div class="skill-card-tags skill-installed-agent-tags" aria-label="关联智能体">
+                    <div class="skill-installed-agent-chips">
+                      <span class="skill-installed-agent-empty">未绑定智能体</span>
+                    </div>
+                    <span class="skill-tag skill-tag--agent-count">共0个</span>
                   </div>
                   <footer class="skill-installed-footer">
-                    <span>作者: Community</span>
+                    <button type="button" class="skill-installed-manage" data-my-skill-manage>管理</button>
                     <button type="button" class="skill-installed-remove" aria-label="移除技能" data-my-skill-remove><i data-icon="trash"></i></button>
                   </footer>
                 </article>
@@ -1341,6 +1383,7 @@
                   data-my-category="ai"
                   data-sort-title="prompt-refinery"
                   data-recent-order="7"
+                  data-my-skill-agent-ids="pm,doc,lobster,cs,cr,cal"
                 >
                   <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
                     <span class="job-enable-toggle-knob" aria-hidden="true"></span>
@@ -1349,13 +1392,19 @@
                     <h2>prompt-refinery</h2>
                   </div>
                   <p>把模糊需求蒸馏成带约束与示例的可执行提示词，减少多轮澄清成本。</p>
-                  <div class="skill-card-tags">
-                    <span class="skill-tag skill-tag--safe">安全</span>
-                    <span class="skill-tag skill-tag--muted">LLM</span>
-                    <span class="skill-tag skill-tag--muted">prompt</span>
+                  <div class="skill-card-tags skill-installed-agent-tags" aria-label="关联智能体">
+                    <div class="skill-installed-agent-chips skill-installed-agent-chips--overflow">
+                      <span class="skill-tag skill-tag--agent">产品经理</span>
+                      <span class="skill-tag skill-tag--agent">资料整理大师</span>
+                      <span class="skill-tag skill-tag--agent">主龙虾</span>
+                      <span class="skill-tag skill-tag--agent">客服助手</span>
+                      <span class="skill-tag skill-tag--agent">代码审查员</span>
+                      <span class="skill-tag skill-tag--agent">日程管家</span>
+                    </div>
+                    <span class="skill-tag skill-tag--agent-count">共6个</span>
                   </div>
                   <footer class="skill-installed-footer">
-                    <span>作者: Community</span>
+                    <button type="button" class="skill-installed-manage" data-my-skill-manage>管理</button>
                     <button type="button" class="skill-installed-remove" aria-label="移除技能" data-my-skill-remove><i data-icon="trash"></i></button>
                   </footer>
                 </article>
@@ -1366,6 +1415,7 @@
                   data-my-category="data"
                   data-sort-title="sql-explainer"
                   data-recent-order="4"
+                  data-my-skill-agent-ids="pm,lobster"
                 >
                   <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
                     <span class="job-enable-toggle-knob" aria-hidden="true"></span>
@@ -1374,13 +1424,15 @@
                     <h2>sql-explainer</h2>
                   </div>
                   <p>解读查询计划、标注潜在性能陷阱，并用业务语言解释结果集含义。</p>
-                  <div class="skill-card-tags">
-                    <span class="skill-tag skill-tag--safe">安全</span>
-                    <span class="skill-tag skill-tag--muted">Data</span>
-                    <span class="skill-tag skill-tag--muted">SQL</span>
+                  <div class="skill-card-tags skill-installed-agent-tags" aria-label="关联智能体">
+                    <div class="skill-installed-agent-chips">
+                      <span class="skill-tag skill-tag--agent">产品经理</span>
+                      <span class="skill-tag skill-tag--agent">主龙虾</span>
+                    </div>
+                    <span class="skill-tag skill-tag--agent-count">共2个</span>
                   </div>
                   <footer class="skill-installed-footer">
-                    <span>作者: Community</span>
+                    <button type="button" class="skill-installed-manage" data-my-skill-manage>管理</button>
                     <button type="button" class="skill-installed-remove" aria-label="移除技能" data-my-skill-remove><i data-icon="trash"></i></button>
                   </footer>
                 </article>
@@ -1391,6 +1443,7 @@
                   data-my-category="devops"
                   data-sort-title="deploy-checklist"
                   data-recent-order="6"
+                  data-my-skill-agent-ids="pm,doc,lobster,growth,success,compliance,kb,duty,presale"
                 >
                   <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
                     <span class="job-enable-toggle-knob" aria-hidden="true"></span>
@@ -1399,13 +1452,22 @@
                     <h2>deploy-checklist</h2>
                   </div>
                   <p>针对容器化与灰度发布场景生成发布前检查项，覆盖配置、监控与回滚。</p>
-                  <div class="skill-card-tags">
-                    <span class="skill-tag skill-tag--safe">安全</span>
-                    <span class="skill-tag skill-tag--muted">DevOps</span>
-                    <span class="skill-tag skill-tag--muted">kubernetes</span>
+                  <div class="skill-card-tags skill-installed-agent-tags" aria-label="关联智能体">
+                    <div class="skill-installed-agent-chips skill-installed-agent-chips--overflow">
+                      <span class="skill-tag skill-tag--agent">产品经理</span>
+                      <span class="skill-tag skill-tag--agent">资料整理大师</span>
+                      <span class="skill-tag skill-tag--agent">主龙虾</span>
+                      <span class="skill-tag skill-tag--agent">增长实验智能体</span>
+                      <span class="skill-tag skill-tag--agent">客户成功助手</span>
+                      <span class="skill-tag skill-tag--agent">合规稽核专员</span>
+                      <span class="skill-tag skill-tag--agent">知识库管理员</span>
+                      <span class="skill-tag skill-tag--agent">值班运维机器人</span>
+                      <span class="skill-tag skill-tag--agent">售前方案顾问</span>
+                    </div>
+                    <span class="skill-tag skill-tag--agent-count">共9个</span>
                   </div>
                   <footer class="skill-installed-footer">
-                    <span>作者: Community</span>
+                    <button type="button" class="skill-installed-manage" data-my-skill-manage>管理</button>
                     <button type="button" class="skill-installed-remove" aria-label="移除技能" data-my-skill-remove><i data-icon="trash"></i></button>
                   </footer>
                 </article>
@@ -1415,16 +1477,32 @@
         </section>
 
         <section class="canvas experts-view" data-panel="experts">
-          <div class="experts-page">
-            <header class="experts-header">
-              <div>
-                <h1>专家广场</h1>
-                <p>展示当前 Agent 已安装的插件能力，选择专家后即可带着对应工具进入对话。</p>
+          <div class="experts-page" data-experts-page>
+            <div class="experts-main-tabs-wrap">
+              <div class="experts-main-tabs-row">
+                <div class="experts-main-tabs" role="tablist" aria-label="智能体视图">
+                <button type="button" class="active" role="tab" aria-selected="true" data-experts-main-tab="templates">
+                  智能体模板
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-experts-main-tab="manage">
+                  智能体管理<span class="experts-main-tabs-count" aria-hidden="true">3</span>
+                </button>
+                </div>
+                <button type="button" class="primary-btn experts-header__create" data-experts-create-agent>
+                  <i data-icon="plus"></i>创建智能体
+                </button>
               </div>
-            </header>
+              <p class="experts-main-subtitle" data-experts-main-subtitle="templates">
+                汇集常用场景模板（预置能力与提示词示意）。选用任一模板即可快速创建智能体，再按需微调后即可对话使用。
+              </p>
+              <p class="experts-main-subtitle" hidden data-experts-main-subtitle="manage">
+                管理已创建的智能体，在左侧选择条目即可查看概览、技能与系统信息。
+              </p>
+            </div>
 
+            <div class="experts-panel" data-experts-panel="templates">
             <div class="expert-tabs-row">
-              <div class="expert-tabs" role="tablist" aria-label="专家分类">
+              <div class="expert-tabs" role="tablist" aria-label="模板场景分类">
                 <button type="button" class="active" data-expert-filter="all">全部</button>
                 <button type="button" data-expert-filter="office">办公协同部</button>
                 <button type="button" data-expert-filter="creative">创意生产部</button>
@@ -1433,15 +1511,15 @@
               </div>
               <label class="experts-search">
                 <i data-icon="search"></i>
-                <input type="search" placeholder="搜索专家" data-expert-search />
+                <input type="search" placeholder="搜索模板" data-expert-search />
               </label>
             </div>
 
             <div class="expert-grid" data-expert-grid>
               <article class="expert-card featured" data-expert-card data-category="engineering" data-keywords="browser use 浏览器 自动化 测试">
-                <button type="button" class="expert-add">添加</button>
+                <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
                 <div class="expert-avatar browser-avatar"><i data-icon="monitor"></i></div>
-                <h2>浏览器操作专家</h2>
+                <h2>浏览器自动化模板</h2>
                 <p>打开、点击、填写与截图本地页面，适合验证前端流程和定位界面问题。</p>
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>Browser Use</span>
@@ -1451,9 +1529,9 @@
               </article>
 
               <article class="expert-card" data-expert-card data-category="office" data-keywords="documents docx 文档 redline">
-                <button type="button" class="expert-add">添加</button>
+                <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
                 <div class="expert-avatar docs-avatar"><i data-icon="file-text"></i></div>
-                <h2>文档整理归档师</h2>
+                <h2>文档整理模板</h2>
                 <p>创建、编辑、批注和渲染 DOCX，把散乱内容整理成可交付文档。</p>
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>Documents</span>
@@ -1463,9 +1541,9 @@
               </article>
 
               <article class="expert-card" data-expert-card data-category="office" data-keywords="presentations ppt slides 幻灯片">
-                <button type="button" class="expert-add">添加</button>
+                <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
                 <div class="expert-avatar slides-avatar"><i data-icon="presentation"></i></div>
-                <h2>演示文稿设计师</h2>
+                <h2>演示文稿模板</h2>
                 <p>生成和修改 PPTX，负责版式、视觉检查与导出交付。</p>
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>Presentations</span>
@@ -1475,9 +1553,9 @@
               </article>
 
               <article class="expert-card" data-expert-card data-category="office" data-keywords="spreadsheets xlsx csv 表格 数据">
-                <button type="button" class="expert-add">添加</button>
+                <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
                 <div class="expert-avatar sheet-avatar"><i data-icon="table"></i></div>
-                <h2>表格分析专家</h2>
+                <h2>表格分析模板</h2>
                 <p>处理 XLSX、CSV、公式、图表和数据透视，快速产出可读分析表。</p>
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>Spreadsheets</span>
@@ -1487,9 +1565,9 @@
               </article>
 
               <article class="expert-card" data-expert-card data-category="creative" data-keywords="imagegen 图片 生成 编辑 视觉">
-                <button type="button" class="expert-add">添加</button>
+                <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
                 <div class="expert-avatar image-avatar"><i data-icon="image"></i></div>
-                <h2>图像提示词工程师</h2>
+                <h2>图像生成模板</h2>
                 <p>生成或编辑位图资产，适合插画、纹理、界面素材与视觉变体。</p>
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>imagegen</span>
@@ -1499,9 +1577,9 @@
               </article>
 
               <article class="expert-card" data-expert-card data-category="research" data-keywords="openai docs api 模型 文档">
-                <button type="button" class="expert-add">添加</button>
+                <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
                 <div class="expert-avatar api-avatar"><i data-icon="book-open"></i></div>
-                <h2>OpenAI 文档顾问</h2>
+                <h2>OpenAI 文档模板</h2>
                 <p>查阅官方文档，帮你选择最新模型、接口和迁移方案。</p>
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>openai-docs</span>
@@ -1511,9 +1589,9 @@
               </article>
 
               <article class="expert-card" data-expert-card data-category="engineering" data-keywords="playwright e2e 测试 浏览器">
-                <button type="button" class="expert-add">添加</button>
+                <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
                 <div class="expert-avatar test-avatar"><i data-icon="activity"></i></div>
-                <h2>端到端测试工程师</h2>
+                <h2>端到端测试模板</h2>
                 <p>用真实浏览器跑流程、截图和断言，让关键路径更可验证。</p>
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>playwright</span>
@@ -1523,9 +1601,9 @@
               </article>
 
               <article class="expert-card" data-expert-card data-category="research" data-keywords="pdf 阅读 生成 审阅">
-                <button type="button" class="expert-add">添加</button>
+                <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
                 <div class="expert-avatar pdf-avatar"><i data-icon="file-text"></i></div>
-                <h2>PDF 审阅专家</h2>
+                <h2>PDF 审阅模板</h2>
                 <p>阅读、生成和检查 PDF 页面，适合合同、报告与版面核验。</p>
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>pdf</span>
@@ -1535,9 +1613,9 @@
               </article>
 
               <article class="expert-card" data-expert-card data-category="engineering" data-keywords="plugin creator 插件 脚手架">
-                <button type="button" class="expert-add">添加</button>
+                <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
                 <div class="expert-avatar plugin-avatar"><i data-icon="plug"></i></div>
-                <h2>插件脚手架工程师</h2>
+                <h2>插件脚手架模板</h2>
                 <p>创建本地 Codex 插件目录、元数据和发布前结构。</p>
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>plugin-creator</span>
@@ -1547,9 +1625,9 @@
               </article>
 
               <article class="expert-card" data-expert-card data-category="engineering" data-keywords="skill creator 技能 workflow">
-                <button type="button" class="expert-add">添加</button>
+                <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
                 <div class="expert-avatar skill-avatar"><i data-icon="sparkles"></i></div>
-                <h2>技能编排专家</h2>
+                <h2>技能编排模板</h2>
                 <p>把稳定工作流沉淀成可复用 Skill，让 Agent 后续执行更稳。</p>
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>skill-creator</span>
@@ -1557,6 +1635,166 @@
                   <span><i data-icon="thumbs-up"></i>244</span>
                 </div>
               </article>
+            </div>
+            </div>
+
+            <div class="experts-panel experts-panel--manage" data-experts-panel="manage" hidden>
+              <div class="experts-manage-layout">
+                <aside class="experts-manage-sidebar" aria-label="智能体列表">
+                  <h2 class="experts-manage-sidebar-title">我的智能体</h2>
+                  <div class="experts-manage-list" role="list">
+                    <button
+                      type="button"
+                      class="experts-manage-item active"
+                      role="listitem"
+                      data-experts-agent-item
+                      data-agent-id="main"
+                      data-agent-name="主龙虾"
+                      data-agent-desc="负责日常对话、任务拆解与多工具协同，适合作为默认工作助手。"
+                      data-agent-model="Qwen3.5 Plus"
+                      data-agent-code="main"
+                      data-agent-created="2026-05-04"
+                      data-agent-active="昨天"
+                      data-agent-default="true"
+                      data-agent-avatar-variant="a"
+                    >
+                      <span class="experts-manage-avatar experts-manage-avatar--a" aria-hidden="true">龙</span>
+                      <span class="experts-manage-item-name">主龙虾</span>
+                      <span class="experts-manage-item-tag">默认</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="experts-manage-item"
+                      role="listitem"
+                      data-experts-agent-item
+                      data-agent-id="n11"
+                      data-agent-name="11"
+                      data-agent-desc="轻量实验智能体，用于快速验证提示词与工具链组合。"
+                      data-agent-model="GPT-4.1"
+                      data-agent-code="agent-11"
+                      data-agent-created="2026-05-02"
+                      data-agent-active="3 天前"
+                      data-agent-default="false"
+                      data-agent-avatar-variant="b"
+                    >
+                      <span class="experts-manage-avatar experts-manage-avatar--b" aria-hidden="true">1</span>
+                      <span class="experts-manage-item-name">11</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="experts-manage-item"
+                      role="listitem"
+                      data-experts-agent-item
+                      data-agent-id="strategy"
+                      data-agent-name="企业战略规划官"
+                      data-agent-desc="聚焦商业分析、竞争格局与中长期路线推演，输出结构化战略备忘录。"
+                      data-agent-model="Claude 3.5 Sonnet"
+                      data-agent-code="strategy-officer"
+                      data-agent-created="2026-04-18"
+                      data-agent-active="上周"
+                      data-agent-default="false"
+                      data-agent-avatar-variant="c"
+                    >
+                      <span class="experts-manage-avatar experts-manage-avatar--c" aria-hidden="true">战</span>
+                      <span class="experts-manage-item-name">企业战略规划官</span>
+                    </button>
+                  </div>
+                </aside>
+                <div class="experts-manage-main">
+                  <header class="experts-manage-detail-head">
+                    <div class="experts-manage-detail-hero">
+                      <span class="experts-manage-avatar experts-manage-avatar--xl experts-manage-avatar--a" data-experts-detail-avatar aria-hidden="true">龙</span>
+                      <div class="experts-manage-detail-titles">
+                        <div class="experts-manage-detail-name-row">
+                          <h2 class="experts-manage-detail-name" data-experts-detail-name>主龙虾</h2>
+                          <button type="button" class="experts-manage-more icon-button" aria-label="更多操作">
+                            <i data-icon="ellipsis"></i>
+                          </button>
+                        </div>
+                        <p class="experts-manage-detail-desc" data-experts-detail-desc>
+                          负责日常对话、任务拆解与多工具协同，适合作为默认工作助手。
+                        </p>
+                      </div>
+                    </div>
+                    <div class="experts-detail-tabs" role="tablist" aria-label="智能体详情">
+                      <button type="button" class="active" data-experts-detail-tab="overview">概览</button>
+                      <button type="button" data-experts-detail-tab="skills">技能<span class="experts-detail-tabs-count">(15)</span></button>
+                      <button type="button" data-experts-detail-tab="remote">手机远程<span class="experts-detail-tabs-count">(1)</span></button>
+                      <button type="button" data-experts-detail-tab="files">文件</button>
+                      <button type="button" data-experts-detail-tab="settings">设定</button>
+                      <button type="button" data-experts-detail-tab="schedule">定时任务</button>
+                    </div>
+                  </header>
+                  <div class="experts-manage-detail-body">
+                    <div class="experts-detail-pane" data-experts-detail-pane="overview">
+                      <section class="experts-info-card">
+                        <div class="experts-info-card-head">
+                          <span class="experts-info-card-icon" aria-hidden="true"></span>
+                          <h3>基本信息</h3>
+                          <button type="button" class="experts-info-card-edit">
+                            <i data-icon="pencil"></i>编辑
+                          </button>
+                        </div>
+                        <dl class="experts-info-dl">
+                          <div class="experts-info-row">
+                            <dt>头像</dt>
+                            <dd>
+                              <span class="experts-manage-avatar experts-manage-avatar--sm experts-manage-avatar--a" data-experts-detail-avatar-sm aria-hidden="true">龙</span>
+                            </dd>
+                          </div>
+                          <div class="experts-info-row">
+                            <dt>名称</dt>
+                            <dd data-experts-detail-name-copy>主龙虾</dd>
+                          </div>
+                          <div class="experts-info-row experts-info-row--block">
+                            <dt>描述</dt>
+                            <dd data-experts-detail-desc-copy>负责日常对话、任务拆解与多工具协同，适合作为默认工作助手。</dd>
+                          </div>
+                          <div class="experts-info-row">
+                            <dt>使用模型</dt>
+                            <dd data-experts-detail-model>Qwen3.5 Plus</dd>
+                          </div>
+                        </dl>
+                      </section>
+                      <section class="experts-info-card">
+                        <div class="experts-info-card-head">
+                          <span class="experts-info-card-icon" aria-hidden="true"></span>
+                          <h3>系统信息</h3>
+                        </div>
+                        <div class="experts-sys-grid">
+                          <div class="experts-sys-cell">
+                            <span class="experts-sys-label">员工编号</span>
+                            <span class="experts-sys-value" data-experts-detail-code>main</span>
+                          </div>
+                          <div class="experts-sys-cell">
+                            <span class="experts-sys-label">创建时间</span>
+                            <span class="experts-sys-value" data-experts-detail-created>2026-05-04</span>
+                          </div>
+                          <div class="experts-sys-cell">
+                            <span class="experts-sys-label">最后活跃</span>
+                            <span class="experts-sys-value" data-experts-detail-active>昨天</span>
+                          </div>
+                        </div>
+                      </section>
+                    </div>
+                    <div class="experts-detail-pane" data-experts-detail-pane="skills" hidden>
+                      <p class="experts-detail-placeholder">技能绑定与排序为原型占位，后续可接入真实数据。</p>
+                    </div>
+                    <div class="experts-detail-pane" data-experts-detail-pane="remote" hidden>
+                      <p class="experts-detail-placeholder">手机远程会话为原型占位。</p>
+                    </div>
+                    <div class="experts-detail-pane" data-experts-detail-pane="files" hidden>
+                      <p class="experts-detail-placeholder">文件与工作区为原型占位。</p>
+                    </div>
+                    <div class="experts-detail-pane" data-experts-detail-pane="settings" hidden>
+                      <p class="experts-detail-placeholder">模型与行为设定为原型占位。</p>
+                    </div>
+                    <div class="experts-detail-pane" data-experts-detail-pane="schedule" hidden>
+                      <p class="experts-detail-placeholder">定时任务为原型占位。</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -1716,6 +1954,62 @@
             <ul class="session-files-list" data-session-files-list></ul>
           </div>
         </aside>
+
+        <div
+          class="chat2-agent-settings-backdrop"
+          data-chat2-agent-settings-backdrop
+          aria-hidden="true"
+        ></div>
+        <aside
+          class="chat2-agent-settings-drawer"
+          id="chat2-agent-settings-drawer"
+          data-chat2-agent-settings-drawer
+          aria-hidden="true"
+          aria-label="员工设置"
+        >
+          <div class="chat2-agent-settings-head">
+            <div class="chat2-agent-settings-head-title">
+              <span class="chat2-agent-settings-head-icon" aria-hidden="true"><i data-icon="sliders"></i></span>
+              <h2 class="chat2-agent-settings-title">员工设置</h2>
+            </div>
+            <button type="button" class="session-files-close" aria-label="关闭" data-chat2-agent-settings-close>
+              <i data-icon="x"></i>
+            </button>
+          </div>
+          <div class="chat2-agent-settings-body">
+            <div class="chat2-agent-settings-profile" data-chat2-settings-profile>
+              <div class="chat2-agent-settings-avatar" data-chat2-settings-avatar aria-hidden="true"></div>
+              <h3 class="chat2-agent-settings-name" data-chat2-settings-name></h3>
+              <p class="chat2-agent-settings-desc" data-chat2-settings-desc></p>
+            </div>
+            <div class="chat2-agent-settings-tabs" role="tablist" aria-label="设置分类">
+              <button
+                type="button"
+                class="chat2-agent-settings-tab active"
+                role="tab"
+                aria-selected="true"
+                data-chat2-settings-tab="remote"
+              >
+                手机远程
+              </button>
+              <button type="button" class="chat2-agent-settings-tab" role="tab" aria-selected="false" data-chat2-settings-tab="skills">
+                技能
+              </button>
+            </div>
+            <div class="chat2-agent-settings-tab-panels">
+              <div class="chat2-agent-settings-panel active" role="tabpanel" data-chat2-settings-panel="remote">
+                <div class="chat2-remote-intro">
+                  <p>通过连接以下频道，可以与当前员工 (Agent) 直接建立通信。</p>
+                  <span class="chat2-remote-count" data-chat2-settings-connected-count></span>
+                </div>
+                <div class="chat2-remote-channels" data-chat2-settings-channels></div>
+              </div>
+              <div class="chat2-agent-settings-panel" role="tabpanel" hidden data-chat2-settings-panel="skills">
+                <ul class="chat2-skills-list" data-chat2-settings-skills></ul>
+              </div>
+            </div>
+          </div>
+        </aside>
       </main>
     </div>
 
@@ -1806,6 +2100,34 @@
         <footer class="folder-modal-actions">
           <button type="button" class="folder-modal-cancel" data-close-folder-modal>取消</button>
           <button type="button" class="folder-modal-confirm" data-confirm-new-folder>确定</button>
+        </footer>
+      </section>
+    </div>
+
+    <div class="skill-agent-modal-layer" data-skill-agent-modal aria-hidden="true">
+      <div class="skill-agent-modal-backdrop" data-close-skill-agent-modal></div>
+      <section
+        class="skill-agent-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="skill-agent-modal-title"
+      >
+        <button type="button" class="skill-agent-modal-close" aria-label="关闭" data-close-skill-agent-modal>
+          <i data-icon="x"></i>
+        </button>
+        <h2 id="skill-agent-modal-title" data-skill-agent-modal-title>技能</h2>
+        <p class="skill-agent-modal-hint">
+          请勾选使用该技能的数字员工，已勾选
+          <strong data-skill-agent-modal-count>0</strong>
+          个
+        </p>
+        <div class="skill-agent-modal-list" data-skill-agent-modal-list></div>
+        <footer class="skill-agent-modal-footer">
+          <label class="skill-agent-modal-select-all">
+            <input type="checkbox" data-skill-agent-modal-select-all checked />
+            <span>全选</span>
+          </label>
+          <button type="button" class="skill-agent-modal-confirm" data-skill-agent-modal-confirm>确定</button>
         </footer>
       </section>
     </div>

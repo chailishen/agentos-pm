@@ -78,7 +78,7 @@ function generateDailyTrend(baseInput, baseOutput, baseCost, numDays = 90) {
 
 const INSTANCES = [
   {
-    id: 'hms-001', name: 'Hermes-张伟',
+    id: 'lhins-8wbx6d64', name: 'hermes-agent',
     employee: { name: '张伟', department: '研发中心', role: '高级工程师', avatar: '张' },
     status: 'running', healthScore: 92,
     model: 'claude-sonnet-4', hermesVersion: 'v2.3.1',
@@ -116,7 +116,7 @@ const INSTANCES = [
     ],
   },
   {
-    id: 'hms-002', name: 'Hermes-李思远',
+    id: 'lhins-k3pm9x2a', name: 'hermes-agent',
     employee: { name: '李思远', department: '研发中心', role: '技术主管', avatar: '李' },
     status: 'running', healthScore: 88,
     model: 'claude-opus-4', hermesVersion: 'v2.3.1',
@@ -152,7 +152,7 @@ const INSTANCES = [
     ],
   },
   {
-    id: 'hms-003', name: 'Hermes-王芳',
+    id: 'lhins-n7qj4h8w', name: 'hermes-agent',
     employee: { name: '王芳', department: '市场营销', role: '营销经理', avatar: '王' },
     status: 'running', healthScore: 76,
     model: 'qwen-max', hermesVersion: 'v2.3.0',
@@ -188,7 +188,7 @@ const INSTANCES = [
     ],
   },
   {
-    id: 'hms-004', name: 'Hermes-刘洋',
+    id: 'lhins-p2vx9m1q', name: 'hermes-agent',
     employee: { name: '刘洋', department: '数据平台', role: '数据工程师', avatar: '刘' },
     status: 'suspended', healthScore: 45,
     model: 'claude-sonnet-4', hermesVersion: 'v2.2.8',
@@ -223,7 +223,7 @@ const INSTANCES = [
     ],
   },
   {
-    id: 'hms-005', name: 'Hermes-赵敏',
+    id: 'lhins-r5nw8k3t', name: 'hermes-agent',
     employee: { name: '赵敏', department: '市场营销', role: '品牌总监', avatar: '赵' },
     status: 'running', healthScore: 81,
     model: 'deepseek-chat', hermesVersion: 'v2.3.1',
@@ -260,7 +260,7 @@ const INSTANCES = [
     ],
   },
   {
-    id: 'hms-006', name: 'Hermes-陈静',
+    id: 'lhins-m9cx4j7y', name: 'hermes-agent',
     employee: { name: '陈静', department: '数据平台', role: '算法工程师', avatar: '陈' },
     status: 'running', healthScore: 94,
     model: 'claude-sonnet-4', hermesVersion: 'v2.3.1',
@@ -297,7 +297,7 @@ const INSTANCES = [
     ],
   },
   {
-    id: 'hms-007', name: 'Hermes-孙鹏',
+    id: 'lhins-t4hb6z2v', name: 'hermes-agent',
     employee: { name: '孙鹏', department: '行政人事', role: 'HR 专员', avatar: '孙' },
     status: 'stopped', healthScore: 32,
     model: 'qwen-max', hermesVersion: 'v2.2.5',
@@ -332,7 +332,7 @@ const INSTANCES = [
     ],
   },
   {
-    id: 'hms-008', name: 'Hermes-周琳',
+    id: 'lhins-w8qk3n5p', name: 'hermes-agent',
     employee: { name: '周琳', department: '市场营销', role: '内容运营', avatar: '周' },
     status: 'running', healthScore: 85,
     model: 'claude-sonnet-4', hermesVersion: 'v2.3.1',
@@ -367,7 +367,7 @@ const INSTANCES = [
     ],
   },
   {
-    id: 'hms-009', name: 'Hermes-吴昊',
+    id: 'lhins-x7jm2r9s', name: 'hermes-agent',
     employee: { name: '吴昊', department: '研发中心', role: '前端工程师', avatar: '吴' },
     status: 'running', healthScore: 71,
     model: 'deepseek-chat', hermesVersion: 'v2.3.0',
@@ -477,16 +477,10 @@ const MANAGE_SIDEBAR_AGENT_MOCK = [
 MANAGE_SIDEBAR_AGENT_MOCK.forEach((prof, i) => {
   const inst = INSTANCES[i];
   if (!inst) return;
-  inst.name = prof.name;
   inst.configTemplate = prof.configTemplate;
   inst.systemPrompt = prof.systemPrompt;
   inst.isMain = !!prof.isMain;
-  inst.employee = {
-    name: prof.name,
-    department: '智能体市场',
-    role: '专家智能体',
-    avatar: prof.avatar,
-  };
+  // 员工列保留 INSTANCES 中的真实姓名与姓氏头像，不与实例/专家展示名混用
 });
 
 // --- Phase 2 Mock Data: config, capabilities, channels per instance ---
@@ -1002,7 +996,7 @@ function escapeHtmlCfg(str) {
 }
 
 function getAgentWorkspaceDir(inst) {
-  const slug = inst.id.replace(/^hms-/, 'agent-');
+  const slug = inst.id.replace(/^lhins-/, 'agent-');
   return `/Users/huaqing-pm/.easyclaw/workspace-${slug}`;
 }
 
@@ -1588,15 +1582,15 @@ function renderFleetPage() {
         return `<tr data-instance-id="${inst.id}">
           <td style="width:32px;"><div class="af-checkbox${checked ? ' af-checkbox--checked' : ''}" data-instance-id="${inst.id}"></div></td>
           <td>
-            <div class="af-instance-name">
-              <strong>${inst.name}</strong>
-              <small style="display:block;color:#9CA3AF;font-size:11px;">${inst.id}</small>
-            </div>
-          </td>
-          <td>
             <div style="display:flex;align-items:center;gap:8px;">
               <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600;flex-shrink:0;">${inst.employee.avatar}</div>
               ${inst.employee.name}
+            </div>
+          </td>
+          <td>
+            <div class="af-instance-name">
+              <strong>${inst.name}</strong>
+              <small style="display:block;color:#9CA3AF;font-size:11px;">${inst.id}</small>
             </div>
           </td>
           <td>${inst.employee.department}</td>
@@ -1697,6 +1691,7 @@ function renderInstanceAgentListForManage(focusInst) {
             <span class="af-instance-sidebar__name">${escapeHtmlCfg(inst.name)}</span>
             ${mainBadge}
           </span>
+          <small style="display:block;color:#9CA3AF;font-size:11px;margin-top:2px;">${escapeHtmlCfg(inst.id)}</small>
         </span>
       </button>`;
   }).join('');
