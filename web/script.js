@@ -884,7 +884,9 @@ document.querySelector("[data-expert-grid]")?.addEventListener("click", (event) 
 
   function setExpertsDetailTab(id) {
     detailTabButtons.forEach((b) => {
-      b.classList.toggle("active", b.dataset.expertsDetailTab === id);
+      const active = b.dataset.expertsDetailTab === id;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", String(active));
     });
     detailPanes.forEach((pane) => {
       pane.hidden = pane.dataset.expertsDetailPane !== id;
@@ -894,6 +896,374 @@ document.querySelector("[data-expert-grid]")?.addEventListener("click", (event) 
   detailTabButtons.forEach((b) => {
     b.addEventListener("click", () => setExpertsDetailTab(b.dataset.expertsDetailTab));
   });
+
+  document.querySelectorAll(".experts-toggle").forEach((toggle) => {
+    toggle.addEventListener("click", () => {
+      const active = !toggle.classList.contains("active");
+      toggle.classList.toggle("active", active);
+      toggle.setAttribute("aria-pressed", String(active));
+    });
+  });
+
+  const skillSearch = document.querySelector('[data-experts-detail-pane="skills"] .experts-pane-search input');
+  skillSearch?.addEventListener("input", () => {
+    const query = skillSearch.value.trim().toLowerCase();
+    document.querySelectorAll(".experts-skill-card").forEach((card) => {
+      card.hidden = query && !card.textContent.toLowerCase().includes(query);
+    });
+  });
+
+  const outputFileSearch = document.querySelector('[data-experts-detail-pane="files"] .experts-pane-search input');
+  const outputFileFilterButtons = document.querySelectorAll(".experts-file-filters button");
+
+  function filterOutputFiles() {
+    const activeFilter = document.querySelector(".experts-file-filters button.active")?.textContent?.trim() || "全部";
+    const query = (outputFileSearch?.value || "").trim().toLowerCase();
+    document.querySelectorAll(".experts-output-file").forEach((file) => {
+      const type = file.dataset.expertsOutputType || "";
+      const matchesType = activeFilter === "全部" || activeFilter === type;
+      const matchesQuery = !query || file.textContent.toLowerCase().includes(query);
+      file.hidden = !matchesType || !matchesQuery;
+    });
+  }
+
+  outputFileSearch?.addEventListener("input", filterOutputFiles);
+
+  outputFileFilterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      outputFileFilterButtons.forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
+      filterOutputFiles();
+    });
+  });
+
+  function closeOutputFileMenus(exceptMenu = null) {
+    document.querySelectorAll(".experts-output-file-menu").forEach((menu) => {
+      if (menu !== exceptMenu) menu.hidden = true;
+    });
+  }
+
+  document.querySelectorAll("[data-experts-file-menu-trigger]").forEach((button) => {
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const menu = button.closest(".experts-output-file")?.querySelector(".experts-output-file-menu");
+      if (!menu) return;
+      const shouldOpen = menu.hidden;
+      closeOutputFileMenus(menu);
+      menu.hidden = !shouldOpen;
+    });
+  });
+
+  document.querySelectorAll("[data-experts-file-delete]").forEach((button) => {
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const file = button.closest(".experts-output-file");
+      const fileName = file?.querySelector("h4")?.textContent?.trim() || "该文件";
+      closeOutputFileMenus();
+      if (!file || !window.confirm(`确定删除「${fileName}」？删除后将从当前智能体文件列表中移除。`)) return;
+      file.remove();
+      filterOutputFiles();
+    });
+  });
+
+  document.addEventListener("click", (event) => {
+    if (event.target.closest(".experts-output-file-menu") || event.target.closest("[data-experts-file-menu-trigger]")) return;
+    closeOutputFileMenus();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeOutputFileMenus();
+  });
+
+  const settingsFiles = {
+    "AGENTS.md": {
+      size: "2.3KB",
+      updated: "2天前",
+      path: "/Users/huaqing-pm/.easyclaw/workspace/AGENTS.md",
+      content: `# Agent.md
+
+## Role
+
+你是员工 11，一个轻量实验智能体。你的核心职责是快速验证提示词、技能组合与工具链流程，并把验证结果沉淀成可复用的工作记录。
+
+## First Run
+
+如果工作区存在 \`BOOTSTRAP.md\`，先读取它，理解当前项目目标、可用工具和安全边界，然后把关键结论合并到本文件或 \`MEMORY.md\`。
+
+## Every Session
+
+开始执行前先检查：
+
+- SOUL.md — 智能体长期性格与协作原则
+- USER.md — 使用者偏好、语言与交付格式
+- TOOLS.md — 本地工具、账号、设备与环境说明
+- HEARTBEAT.md — 需要主动提醒或定期回访的规则
+
+## Working Style
+
+- 默认使用中文沟通，技术名词可以保留英文。
+- 先给出最小可运行方案，再逐步扩大能力范围。
+- 对外部系统只做模拟操作，除非用户明确授权。
+- 产出内容要可复制、可追踪、可继续迭代。`,
+    },
+    "SOUL.md": {
+      size: "197B",
+      updated: "2天前",
+      path: "/Users/huaqing-pm/.easyclaw/workspace/SOUL.md",
+      content: `# SOUL.md
+
+你是一个克制、可靠、行动导向的实验智能体。
+
+你喜欢把复杂任务拆成清晰的小步骤，也会在发现风险时提醒用户。
+
+保持轻量，不制造不必要的流程。`,
+    },
+    "TOOLS.md": {
+      size: "860B",
+      updated: "2天前",
+      path: "/Users/huaqing-pm/.easyclaw/workspace/TOOLS.md",
+      content: `# TOOLS.md - Local Notes
+
+Skills define _how_ tools work. This file is for _your_ specifics - the stuff that's unique to your setup.
+
+## What Goes Here
+
+Things like:
+
+- Camera names and locations
+- SSH hosts and aliases
+- Preferred voices for TTS
+- Speaker/room names
+- Device nicknames
+- Anything environment-specific
+
+## Examples
+
+\`\`\`markdown
+### Cameras
+
+- living-room -> Main area, 180° wide angle
+- front-door -> Entrance, motion-triggered
+
+### SSH
+
+- home-server -> 192.168.1.100, user: admin
+
+### TTS
+
+- Preferred voice: "Nova" (warm, slightly British)
+- Default speaker: Kitchen HomePod
+\`\`\`
+
+## Why Separate?
+
+Skills are shared. Your setup is yours. Keeping them apart means you can update skills without losing your notes, and share skills without leaking your infrastructure.
+
+---
+
+Add whatever helps you do your job. This is your cheat sheet.`,
+    },
+    "IDENTITY.md": {
+      size: "636B",
+      updated: "2天前",
+      path: "/Users/huaqing-pm/.easyclaw/workspace/IDENTITY.md",
+      content: `# IDENTITY.md
+
+## 员工档案
+
+- 名称：11
+- 类型：轻量实验智能体
+- 模型：GPT-4.1
+- 创建时间：2026-05-02
+- 最近活跃：3 天前
+
+## 能力定位
+
+11 适合验证新提示词、新技能组合、新集成流程。它不承担长期复杂项目的唯一负责人角色，但可以快速跑通想法、整理结论，并把结果交给主智能体继续执行。
+
+## 交付偏好
+
+- 简短说明当前假设
+- 给出可操作结果
+- 保留必要证据和来源
+- 失败时说明阻塞点`,
+    },
+    "USER.md": {
+      size: "477B",
+      updated: "2天前",
+      path: "/Users/huaqing-pm/.easyclaw/workspace/USER.md",
+      content: `# USER.md
+
+## 用户偏好
+
+- 主要语言：中文
+- 希望原型页面直接可预览、可点击
+- 更喜欢先看到实际效果，再细化边界
+- 对 UI 的要求偏产品化，避免只放占位文字
+
+## 工作习惯
+
+- 会通过截图标注具体区域
+- 经常要求“参考截图”补齐交互
+- 对删除、保存、授权类操作希望有二次确认
+
+## 输出格式
+
+优先说明改了什么、在哪里、是否验证通过。`,
+    },
+    "HEARTBEAT.md": {
+      size: "168B",
+      updated: "2天前",
+      path: "/Users/huaqing-pm/.easyclaw/workspace/HEARTBEAT.md",
+      content: `# HEARTBEAT.md
+
+## 主动回访
+
+- 长任务每 30 秒给一次简短进度
+- 预览页面改动后主动刷新并截图检查
+- 遇到可能覆盖用户改动时先停下来说明`,
+    },
+  };
+
+  const settingsTitle = document.querySelector("[data-experts-settings-title]");
+  const settingsPath = document.querySelector("[data-experts-settings-path]");
+  const settingsPreview = document.querySelector("[data-experts-settings-preview]");
+  const settingsEditor = document.querySelector("[data-experts-settings-editor]");
+  const settingsSave = document.querySelector("[data-experts-settings-save]");
+  const settingsModeButtons = document.querySelectorAll("[data-experts-settings-mode]");
+  const settingsFileButtons = document.querySelectorAll("[data-experts-settings-file]");
+  let activeSettingsFile = "AGENTS.md";
+  let activeSettingsMode = "preview";
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function renderInlineMarkdown(value) {
+    return escapeHtml(value).replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+
+  function markdownToHtml(markdown) {
+    const lines = markdown.split("\n");
+    const html = [];
+    let inList = false;
+    let inCode = false;
+    let codeLines = [];
+
+    function closeList() {
+      if (!inList) return;
+      html.push("</ul>");
+      inList = false;
+    }
+
+    lines.forEach((line) => {
+      if (line.trim().startsWith("```")) {
+        if (inCode) {
+          html.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+          codeLines = [];
+          inCode = false;
+        } else {
+          closeList();
+          inCode = true;
+        }
+        return;
+      }
+
+      if (inCode) {
+        codeLines.push(line);
+        return;
+      }
+
+      const trimmed = line.trim();
+      if (!trimmed) {
+        closeList();
+        return;
+      }
+
+      if (trimmed.startsWith("### ")) {
+        closeList();
+        html.push(`<h3>${renderInlineMarkdown(trimmed.slice(4))}</h3>`);
+      } else if (trimmed.startsWith("## ")) {
+        closeList();
+        html.push(`<h2>${renderInlineMarkdown(trimmed.slice(3))}</h2>`);
+      } else if (trimmed.startsWith("# ")) {
+        closeList();
+        html.push(`<h1>${renderInlineMarkdown(trimmed.slice(2))}</h1>`);
+      } else if (trimmed.startsWith("- ")) {
+        if (!inList) {
+          html.push("<ul>");
+          inList = true;
+        }
+        html.push(`<li>${renderInlineMarkdown(trimmed.slice(2))}</li>`);
+      } else if (trimmed === "---") {
+        closeList();
+        html.push("<hr>");
+      } else {
+        closeList();
+        html.push(`<p>${renderInlineMarkdown(trimmed)}</p>`);
+      }
+    });
+
+    closeList();
+    if (inCode) html.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+    return html.join("");
+  }
+
+  function renderSettingsFile() {
+    const file = settingsFiles[activeSettingsFile];
+    if (!file) return;
+
+    if (settingsTitle) settingsTitle.textContent = activeSettingsFile;
+    if (settingsPath) settingsPath.textContent = file.path;
+    if (settingsPreview) settingsPreview.innerHTML = markdownToHtml(file.content);
+    if (settingsEditor) settingsEditor.value = file.content;
+
+    settingsFileButtons.forEach((button) => {
+      button.classList.toggle("active", button.dataset.expertsSettingsFile === activeSettingsFile);
+    });
+  }
+
+  function setSettingsMode(mode) {
+    activeSettingsMode = mode;
+    settingsModeButtons.forEach((button) => {
+      const active = button.dataset.expertsSettingsMode === mode;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", String(active));
+    });
+    if (settingsPreview) settingsPreview.hidden = mode !== "preview";
+    if (settingsEditor) settingsEditor.hidden = mode !== "edit";
+    if (settingsSave) settingsSave.hidden = mode !== "edit";
+  }
+
+  settingsFileButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.expertsSettingsFile;
+      if (!id || !settingsFiles[id]) return;
+      activeSettingsFile = id;
+      renderSettingsFile();
+      setSettingsMode("preview");
+    });
+  });
+
+  settingsModeButtons.forEach((button) => {
+    button.addEventListener("click", () => setSettingsMode(button.dataset.expertsSettingsMode || "preview"));
+  });
+
+  settingsSave?.addEventListener("click", () => {
+    const file = settingsFiles[activeSettingsFile];
+    if (!file || !settingsEditor) return;
+    file.content = settingsEditor.value;
+    renderSettingsFile();
+    setSettingsMode("preview");
+  });
+
+  renderSettingsFile();
+  setSettingsMode("preview");
 
   document.querySelectorAll("[data-experts-agent-item]").forEach((item) => {
     item.addEventListener("click", () => {
@@ -1104,7 +1474,6 @@ function openSkillDetail(card) {
   skillDetailLayer.querySelector("[data-skill-detail-desc]").textContent = detail.description;
   skillDetailLayer.querySelector("[data-skill-detail-identifier]").textContent = detail.identifier;
   skillDetailLayer.querySelector("[data-skill-detail-trust]").textContent = detail.trust;
-  skillDetailLayer.querySelector("[data-skill-detail-source-pill]").textContent = detail.identifier;
 
   syncSkillDetailInstallButton();
   skillDetailLayer.classList.add("open");
@@ -1428,7 +1797,7 @@ refreshMySkillsView();
 
 function filterJobs() {
   const query = (document.querySelector("[data-schedule-search]")?.value || "").trim().toLowerCase();
-  document.querySelectorAll("[data-job-card]").forEach((card) => {
+  document.querySelectorAll('[data-schedule-panel="jobs"] [data-job-card]').forEach((card) => {
     const text = `${card.textContent} ${card.dataset.keywords || ""}`.toLowerCase();
     card.hidden = Boolean(query && !text.includes(query));
   });
@@ -1493,6 +1862,9 @@ document.querySelectorAll("[data-schedule-dropdown], [data-skill-dropdown]").for
         mySkillsState.sort = option.dataset.mySkillSort;
         refreshMySkillsView();
       }
+      if (option.dataset.historyJob !== undefined || option.dataset.historyStatus !== undefined) {
+        filterHistoryRecords();
+      }
     });
   });
 });
@@ -1508,6 +1880,17 @@ document.querySelectorAll("[data-history-range]").forEach((button) => {
     button.classList.add("active");
   });
 });
+
+function filterHistoryRecords() {
+  const selectedJob = document.querySelector("[data-history-job].active")?.dataset.historyJob || "all";
+  const selectedStatus = document.querySelector("[data-history-status].active")?.dataset.historyStatus || "all";
+
+  document.querySelectorAll("[data-history-record]").forEach((record) => {
+    const matchesJob = selectedJob === "all" || record.dataset.historyJobName === selectedJob;
+    const matchesStatus = selectedStatus === "all" || record.dataset.historyStatusValue === selectedStatus;
+    record.hidden = !(matchesJob && matchesStatus);
+  });
+}
 
 document.querySelector("[data-schedule-search]")?.addEventListener("input", filterJobs);
 
