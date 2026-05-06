@@ -18,6 +18,9 @@ const icons = {
   "chevron-down": '<path d="m6 9 6 6 6-6"></path>',
   "chevron-right": '<path d="m9 18 6-6-6-6"></path>',
   ellipsis: '<circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle>',
+  /** 会话列表：普通会话左侧/右侧点缀用的气泡与三点（圆点为填充以在细线描边气泡上清晰可见） */
+  "session-bubble":
+    '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><circle cx="9.5" cy="10.5" r="0.9" fill="currentColor" stroke="none"></circle><circle cx="12" cy="10.5" r="0.9" fill="currentColor" stroke="none"></circle><circle cx="14.5" cy="10.5" r="0.9" fill="currentColor" stroke="none"></circle>',
   "bar-chart": '<path d="M5 18v-5"></path><path d="M12 18V7"></path><path d="M19 18v-8"></path>',
   sliders: '<path d="M4 7h7"></path><path d="M15 7h5"></path><path d="M13 5v4"></path><path d="M4 17h4"></path><path d="M12 17h8"></path><path d="M10 15v4"></path>',
   "folder-plus": '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"></path><path d="M12 10v6"></path><path d="M9 13h6"></path>',
@@ -221,7 +224,7 @@ const CHAT2_AGENT_LABELS = {
   lobster: "龙虾管家"
 };
 
-/** 聊天 2 侧栏「员工设置」抽屉展示用（原型数据） */
+/** 聊天 2 侧栏「智能体设置」抽屉展示用（原型数据） */
 const CHAT2_AGENT_PROFILES = {
   organizer: {
     displayName: "资料整理大师",
@@ -402,10 +405,6 @@ function setChat2Agent(agentId) {
     const on = panel.dataset.chat2AgentId === agentId;
     panel.hidden = !on;
   });
-  const heading = side.querySelector("[data-chat2-session-heading]");
-  if (heading) {
-    heading.textContent = `${CHAT2_AGENT_LABELS[agentId]} · 会话`;
-  }
   document.querySelectorAll("[data-chat2-select-agent]").forEach((chip) => {
     chip.classList.toggle("active", chip.dataset.chat2SelectAgent === agentId);
   });
@@ -668,6 +667,112 @@ document.querySelectorAll("[data-chat2-select-agent]").forEach((chip) => {
     else setView("empty2", true);
   });
 });
+
+const chat2RenameModalLayer = document.querySelector("[data-chat2-rename-modal]");
+const chat2RenameInput = document.querySelector("[data-chat2-rename-input]");
+let chat2RenameTargetTitleEl = null;
+
+function openChat2RenameModal(titleEl) {
+  if (!chat2RenameModalLayer || !chat2RenameInput || !titleEl) return;
+  chat2RenameTargetTitleEl = titleEl;
+  chat2RenameInput.value = titleEl.textContent.trim();
+  chat2RenameModalLayer.classList.add("open");
+  chat2RenameModalLayer.setAttribute("aria-hidden", "false");
+  window.requestAnimationFrame(() => {
+    chat2RenameInput.focus();
+    chat2RenameInput.select();
+  });
+}
+
+function closeChat2RenameModal() {
+  if (!chat2RenameModalLayer) return;
+  chat2RenameTargetTitleEl = null;
+  chat2RenameModalLayer.classList.remove("open");
+  chat2RenameModalLayer.setAttribute("aria-hidden", "true");
+}
+
+document.querySelectorAll("[data-close-chat2-rename-modal]").forEach((btn) => {
+  btn.addEventListener("click", closeChat2RenameModal);
+});
+
+document.querySelector("[data-confirm-chat2-rename]")?.addEventListener("click", () => {
+  const titleEl = chat2RenameTargetTitleEl;
+  const raw = chat2RenameInput?.value.trim() || "";
+  if (!titleEl) {
+    closeChat2RenameModal();
+    return;
+  }
+  if (!raw) {
+    chat2RenameInput?.focus();
+    return;
+  }
+  titleEl.textContent = raw;
+  closeChat2RenameModal();
+});
+
+chat2RenameInput?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    document.querySelector("[data-confirm-chat2-rename]")?.click();
+  }
+});
+
+(function initChat2SessionMenus() {
+  const root = document.querySelector("[data-chat2-session-panels]");
+  if (!root) return;
+
+  function closeAllMenus() {
+    root.querySelectorAll(".chat2-session-wrap.is-menu-open").forEach((w) => w.classList.remove("is-menu-open"));
+    root.querySelectorAll("[data-chat2-session-dropdown]").forEach((d) => {
+      d.hidden = true;
+    });
+  }
+
+  root.addEventListener("click", (e) => {
+    const trigger = e.target.closest("[data-chat2-session-menu]");
+    if (trigger) {
+      e.stopPropagation();
+      const wrap = trigger.closest(".chat2-session-wrap");
+      const drop = wrap?.querySelector("[data-chat2-session-dropdown]");
+      if (!wrap || !drop) return;
+      const willOpen = drop.hidden;
+      closeAllMenus();
+      if (willOpen) {
+        drop.hidden = false;
+        wrap.classList.add("is-menu-open");
+      }
+      return;
+    }
+
+    const actionBtn = e.target.closest("[data-chat2-session-action]");
+    if (actionBtn) {
+      e.stopPropagation();
+      const wrap = actionBtn.closest(".chat2-session-wrap");
+      const titleEl = wrap?.querySelector(".chat-row__title");
+      const key = actionBtn.dataset.chat2SessionAction;
+      if (key === "rename" && titleEl) {
+        openChat2RenameModal(titleEl);
+      } else if (key === "delete" && wrap && window.confirm("确定删除此会话？")) {
+        wrap.remove();
+      }
+      closeAllMenus();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-chat2-session-menu]") || e.target.closest("[data-chat2-session-dropdown]")) return;
+    closeAllMenus();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (chat2RenameModalLayer?.classList.contains("open")) {
+      closeChat2RenameModal();
+      return;
+    }
+    closeAllMenus();
+  });
+})();
 
 document.querySelector("[data-chat2-agent-settings]")?.addEventListener("click", () => {
   const open = !workspace?.classList.contains("chat2-agent-settings-open");
@@ -1414,12 +1519,8 @@ function syncJobCardEnableToggle(card) {
 }
 
 function setJobCardPaused(card, paused) {
-  const status = card.querySelector(".job-status");
-  if (!status) return;
   card.dataset.status = paused ? "paused" : "running";
   card.classList.toggle("muted", paused);
-  status.textContent = paused ? "已暂停" : "运行中";
-  status.className = paused ? "job-status paused" : "job-status running";
   syncJobCardEnableToggle(card);
   filterJobs();
 }
@@ -1500,25 +1601,27 @@ document.querySelectorAll("[data-new-job-plan]").forEach((button) => {
 document.querySelector("[data-add-job]")?.addEventListener("click", () => {
   const nameInput = document.querySelector("[data-new-job-name]");
   const promptInput = document.querySelector("[data-new-job-prompt]");
+  const agentSelect = document.querySelector("[data-new-job-agent]");
   const name = nameInput?.value.trim() || "新的任务";
   const desc = promptInput?.value.trim() || "按计划自动执行的自定义任务。";
+  const agentName = (agentSelect?.value || "").trim() || "通用助手";
   const grid = document.querySelector("[data-job-grid]");
   const card = document.createElement("article");
   card.className = "job-card";
   card.dataset.jobCard = "";
   card.dataset.status = "running";
-  card.dataset.keywords = `${name} ${desc}`;
+  card.dataset.keywords = `${name} ${desc} ${agentName}`;
   card.innerHTML = `
     <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="启用任务" data-job-enable><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
     <div class="job-card-head">
       <h2 class="job-card-title">${name}</h2>
-      <span class="job-status running">运行中</span>
     </div>
-    <p>${desc}</p>
+    <p class="job-card-desc"></p>
     <div class="job-meta">
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons.clock}</svg>${document.querySelector("[data-new-job-time]")?.value || "09:00"} · 每天</span>
       <span>下次：明天</span>
     </div>
+    <span class="job-card-agent">${agentName}</span>
     <div class="job-card-more-wrap">
       <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons.ellipsis}</svg>
@@ -1540,10 +1643,16 @@ document.querySelector("[data-add-job]")?.addEventListener("click", () => {
       </div>
     </div>
   `;
+  const descEl = card.querySelector(".job-card-desc");
+  if (descEl) {
+    descEl.textContent = desc;
+    descEl.title = desc;
+  }
   grid?.prepend(card);
   bindJobCardActions(card);
   nameInput.value = "";
   promptInput.value = "";
+  if (agentSelect) agentSelect.selectedIndex = 0;
   closeJobModal();
   filterJobs();
 });
@@ -2903,3 +3012,5 @@ document.querySelector("[data-connect-grid]")?.addEventListener("click", (event)
     openIntegrationModal(appId, "configure");
   }
 });
+
+setMode("chat2");

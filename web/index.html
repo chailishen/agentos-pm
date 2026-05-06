@@ -7,15 +7,15 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="app-shell">
+    <div class="app-shell chat2-mode">
       <aside class="rail" aria-label="主导航">
         <button class="avatar" aria-label="个人头像"><span>👩‍💻</span></button>
         <nav class="rail-nav">
-          <button class="rail-item active" aria-label="聊天" title="聊天" data-mode="chat">
-            <i data-icon="message-circle"></i><span>聊天</span>
+          <button class="rail-item" hidden data-mode="chat" aria-label="聊天1" title="聊天1">
+            <i data-icon="message-circle"></i><span>聊天1</span>
           </button>
-          <button class="rail-item" aria-label="聊天2" title="聊天2" data-mode="chat2">
-            <i data-icon="message-circle"></i><span>聊天2</span>
+          <button class="rail-item active" aria-label="聊天" title="聊天" data-mode="chat2">
+            <i data-icon="message-circle"></i><span>聊天</span>
           </button>
           <button class="rail-item" aria-label="智能体" title="智能体" data-mode="experts">
             <i data-icon="bot"></i><span>智能体</span>
@@ -32,6 +32,9 @@
           <button class="rail-item" aria-label="技能" title="技能" data-mode="skills">
             <i data-icon="puzzle"></i><span>技能</span>
           </button>
+          <button class="rail-item" aria-label="文件" title="文件" data-mode="files">
+            <i data-icon="folder"></i><span>文件</span>
+          </button>
         </nav>
         <div class="rail-bottom">
           <button class="rail-mini theme-toggle" aria-label="夜间模式" title="夜间模式" data-quick-theme><i data-icon="moon"></i></button>
@@ -40,7 +43,7 @@
       </aside>
 
       <aside class="conversation-panel" aria-label="会话列表">
-        <div class="side-view active" data-side="chat">
+        <div class="side-view" data-side="chat">
           <label class="search-box">
             <i data-icon="search"></i>
             <input type="search" placeholder="搜索" />
@@ -118,38 +121,265 @@
           </div>
         </div>
 
-        <div class="side-view" data-side="chat2">
+        <div class="side-view active" data-side="chat2">
           <label class="search-box">
             <i data-icon="search"></i>
             <input type="search" placeholder="搜索会话" />
           </label>
           <button class="new-chat" data-view="empty2"><i data-icon="plus"></i>新建聊天</button>
-          <div class="section-title">
-            <span data-chat2-session-heading>龙虾管家 · 会话</span>
-            <i data-icon="chevron-down"></i>
-          </div>
           <div class="chat2-session-panels" data-chat2-session-panels>
             <div class="chat-list chat-list--sessions-only" data-chat2-agent-id="organizer" hidden>
-              <button type="button" class="chat-row plain" data-view="empty2">
-                <span>介绍一下「资料整理大师」...</span><time>昨天</time>
-              </button>
+              <div class="chat2-session-wrap">
+                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="app">
+                  <span class="chat-row__source chat-row__source--app" aria-hidden="true"><i data-icon="session-bubble"></i></span>
+                  <span class="chat-row__main">
+                    <span class="chat-row__title">介绍一下「资料整理大师」</span>
+                  </span>
+                </button>
+                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
+                  <i data-icon="ellipsis"></i>
+                </button>
+                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
+                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
+                    <i data-icon="pencil"></i><span>编辑名称</span>
+                  </button>
+                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
+                    <i data-icon="trash"></i><span>删除</span>
+                  </button>
+                </div>
+              </div>
+              <div class="chat2-session-wrap">
+                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="app">
+                  <span class="chat-row__source chat-row__source--app" aria-hidden="true"><i data-icon="session-bubble"></i></span>
+                  <span class="chat-row__main">
+                    <span class="chat-row__title">Markdown 批量重命名与归档</span>
+                  </span>
+                </button>
+                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
+                  <i data-icon="ellipsis"></i>
+                </button>
+                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
+                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
+                    <i data-icon="pencil"></i><span>编辑名称</span>
+                  </button>
+                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
+                    <i data-icon="trash"></i><span>删除</span>
+                  </button>
+                </div>
+              </div>
+              <div class="chat2-session-wrap">
+                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="feishu">
+                  <span class="chat-row__source chat-row__source--feishu" aria-hidden="true"><span class="chat-row__source-mark">飞</span></span>
+                  <span class="chat-row__main">
+                    <span class="chat-row__title">飞书多维表导出为 CSV</span>
+                  </span>
+                </button>
+                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
+                  <i data-icon="ellipsis"></i>
+                </button>
+                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
+                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
+                    <i data-icon="pencil"></i><span>编辑名称</span>
+                  </button>
+                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
+                    <i data-icon="trash"></i><span>删除</span>
+                  </button>
+                </div>
+              </div>
+              <div class="chat2-session-wrap">
+                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="dingtalk">
+                  <span class="chat-row__source chat-row__source--dingtalk" aria-hidden="true"><span class="chat-row__source-mark">钉</span></span>
+                  <span class="chat-row__main">
+                    <span class="chat-row__title">钉钉审批模板字段对齐</span>
+                  </span>
+                </button>
+                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
+                  <i data-icon="ellipsis"></i>
+                </button>
+                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
+                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
+                    <i data-icon="pencil"></i><span>编辑名称</span>
+                  </button>
+                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
+                    <i data-icon="trash"></i><span>删除</span>
+                  </button>
+                </div>
+              </div>
             </div>
             <div class="chat-list chat-list--sessions-only" data-chat2-agent-id="pm" hidden>
-              <button type="button" class="chat-row compact" data-view="empty2">
-                <span>AI技能清单概览</span>
-                <i data-icon="ellipsis"></i>
-              </button>
-              <button type="button" class="chat-row plain" data-view="empty2">
-                <span>你好</span><time>10:10</time>
-              </button>
+              <div class="chat2-session-wrap">
+                <button type="button" class="chat-row chat-row--chat2 selected" data-view="chat2" data-current-session data-chat2-source="app">
+                  <span class="chat-row__source chat-row__source--app" aria-hidden="true"><i data-icon="session-bubble"></i></span>
+                  <span class="chat-row__main">
+                    <span class="chat-row__title">AI技能清单概览</span>
+                  </span>
+                </button>
+                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
+                  <i data-icon="ellipsis"></i>
+                </button>
+                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
+                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
+                    <i data-icon="pencil"></i><span>编辑名称</span>
+                  </button>
+                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
+                    <i data-icon="trash"></i><span>删除</span>
+                  </button>
+                </div>
+              </div>
+              <div class="chat2-session-wrap">
+                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="app">
+                  <span class="chat-row__source chat-row__source--app" aria-hidden="true"><i data-icon="session-bubble"></i></span>
+                  <span class="chat-row__main">
+                    <span class="chat-row__title">PRD 模板骨架与用户故事拆分</span>
+                  </span>
+                </button>
+                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
+                  <i data-icon="ellipsis"></i>
+                </button>
+                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
+                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
+                    <i data-icon="pencil"></i><span>编辑名称</span>
+                  </button>
+                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
+                    <i data-icon="trash"></i><span>删除</span>
+                  </button>
+                </div>
+              </div>
+              <div class="chat2-session-wrap">
+                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="feishu">
+                  <span class="chat-row__source chat-row__source--feishu" aria-hidden="true"><span class="chat-row__source-mark">飞</span></span>
+                  <span class="chat-row__main">
+                    <span class="chat-row__title">竞品对比表要点提炼</span>
+                  </span>
+                </button>
+                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
+                  <i data-icon="ellipsis"></i>
+                </button>
+                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
+                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
+                    <i data-icon="pencil"></i><span>编辑名称</span>
+                  </button>
+                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
+                    <i data-icon="trash"></i><span>删除</span>
+                  </button>
+                </div>
+              </div>
+              <div class="chat2-session-wrap">
+                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="dingtalk">
+                  <span class="chat-row__source chat-row__source--dingtalk" aria-hidden="true"><span class="chat-row__source-mark">钉</span></span>
+                  <span class="chat-row__main">
+                    <span class="chat-row__title">项目周报：里程碑与风险</span>
+                  </span>
+                </button>
+                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
+                  <i data-icon="ellipsis"></i>
+                </button>
+                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
+                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
+                    <i data-icon="pencil"></i><span>编辑名称</span>
+                  </button>
+                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
+                    <i data-icon="trash"></i><span>删除</span>
+                  </button>
+                </div>
+              </div>
+              <div class="chat2-session-wrap">
+                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="wecom">
+                  <span class="chat-row__source chat-row__source--wecom" aria-hidden="true"><span class="chat-row__source-mark">企</span></span>
+                  <span class="chat-row__main">
+                    <span class="chat-row__title">内部群需求澄清纪要</span>
+                  </span>
+                </button>
+                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
+                  <i data-icon="ellipsis"></i>
+                </button>
+                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
+                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
+                    <i data-icon="pencil"></i><span>编辑名称</span>
+                  </button>
+                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
+                    <i data-icon="trash"></i><span>删除</span>
+                  </button>
+                </div>
+              </div>
             </div>
             <div class="chat-list chat-list--sessions-only" data-chat2-agent-id="lobster">
-              <button type="button" class="chat-row selected" data-view="chat2" data-current-session>
-                <span>请帮我查看飞书日程，...</span><time>12:30</time>
-              </button>
-              <button type="button" class="chat-row plain" data-view="empty2">
-                <span>目前可以切换的大模型</span><time>4月28日</time>
-              </button>
+              <div class="chat2-session-wrap">
+                <button type="button" class="chat-row chat-row--chat2 selected" data-view="chat2" data-current-session data-chat2-source="feishu">
+                  <span class="chat-row__source chat-row__source--feishu" aria-hidden="true"><span class="chat-row__source-mark">飞</span></span>
+                  <span class="chat-row__main">
+                    <span class="chat-row__title">请帮我查看飞书日程，并整理一份日程表</span>
+                  </span>
+                </button>
+                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
+                  <i data-icon="ellipsis"></i>
+                </button>
+                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
+                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
+                    <i data-icon="pencil"></i><span>编辑名称</span>
+                  </button>
+                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
+                    <i data-icon="trash"></i><span>删除</span>
+                  </button>
+                </div>
+              </div>
+              <div class="chat2-session-wrap">
+                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="app">
+                  <span class="chat-row__source chat-row__source--app" aria-hidden="true"><i data-icon="session-bubble"></i></span>
+                  <span class="chat-row__main">
+                    <span class="chat-row__title">目前可以切换的大模型</span>
+                  </span>
+                </button>
+                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
+                  <i data-icon="ellipsis"></i>
+                </button>
+                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
+                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
+                    <i data-icon="pencil"></i><span>编辑名称</span>
+                  </button>
+                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
+                    <i data-icon="trash"></i><span>删除</span>
+                  </button>
+                </div>
+              </div>
+              <div class="chat2-session-wrap">
+                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="dingtalk">
+                  <span class="chat-row__source chat-row__source--dingtalk" aria-hidden="true"><span class="chat-row__source-mark">钉</span></span>
+                  <span class="chat-row__main">
+                    <span class="chat-row__title">每日晨报摘要与待办同步</span>
+                  </span>
+                </button>
+                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
+                  <i data-icon="ellipsis"></i>
+                </button>
+                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
+                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
+                    <i data-icon="pencil"></i><span>编辑名称</span>
+                  </button>
+                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
+                    <i data-icon="trash"></i><span>删除</span>
+                  </button>
+                </div>
+              </div>
+              <div class="chat2-session-wrap">
+                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="app">
+                  <span class="chat-row__source chat-row__source--app" aria-hidden="true"><i data-icon="session-bubble"></i></span>
+                  <span class="chat-row__main">
+                    <span class="chat-row__title">会议室预定冲突检查</span>
+                  </span>
+                </button>
+                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
+                  <i data-icon="ellipsis"></i>
+                </button>
+                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
+                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
+                    <i data-icon="pencil"></i><span>编辑名称</span>
+                  </button>
+                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
+                    <i data-icon="trash"></i><span>删除</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -191,16 +421,16 @@
           type="button"
           class="chat2-agent-settings-btn"
           data-chat2-agent-settings
-          aria-label="员工设置"
+          aria-label="智能体设置"
           aria-expanded="false"
           aria-controls="chat2-agent-settings-drawer"
-          title="员工设置"
+          title="智能体设置"
         >
           <i data-icon="settings"></i>
         </button>
       </div>
 
-      <main class="workspace">
+      <main class="workspace chat2-mode">
         <header class="topbar">
           <div class="brandline">
             <div class="mark small" aria-hidden="true">
@@ -211,8 +441,6 @@
             <p class="thread-title">请帮我查看飞书日程，并整理一份日程表</p>
           </div>
           <div class="top-actions">
-            <span class="status-dot"></span>
-            <button class="code-toggle">{ }</button>
             <button
               type="button"
               class="file-toggle"
@@ -224,7 +452,6 @@
             >
               <i data-icon="folder"></i>
             </button>
-            <span class="tooltip">会话文件</span>
           </div>
         </header>
 
@@ -247,7 +474,7 @@
           </div>
         </section>
 
-        <section class="canvas chat-view active" data-panel="chat">
+        <section class="canvas chat-view" data-panel="chat">
           <div class="messages">
             <div class="message user">
               <div class="bubble user-bubble">请帮我查看飞书日程，并整理一份日程表</div>
@@ -283,7 +510,7 @@
           </div>
         </section>
 
-        <section class="canvas chat-view" data-panel="chat2">
+        <section class="canvas chat-view active" data-panel="chat2">
           <div class="messages">
             <div class="message user">
               <div class="bubble user-bubble">请帮我查看飞书日程，并整理一份日程表</div>
@@ -652,9 +879,8 @@
               </div>
             </header>
 
-            <div class="file-tabs" role="tablist" aria-label="文件空间切换">
-              <button type="button" class="active" data-file-tab="mine">我的文件</button>
-              <button type="button" data-file-tab="tasks">任务文件</button>
+            <div class="file-tabs" role="tablist" aria-label="文件空间">
+              <button type="button" class="active" data-file-tab="mine" aria-selected="true">我的文件</button>
             </div>
 
             <section class="file-panel active" data-file-panel="mine">
@@ -699,7 +925,7 @@
               </div>
             </section>
 
-            <section class="file-panel" data-file-panel="tasks">
+            <section class="file-panel" data-file-panel="tasks" hidden aria-hidden="true">
               <div class="task-file-summary">
                 <div>
                   <strong>Agent 输出文件</strong>
@@ -814,13 +1040,13 @@
                   <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="启用任务" data-job-enable><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
                   <div class="job-card-head">
                     <h2 class="job-card-title">每日设计资讯推送</h2>
-                    <span class="job-status running">运行中</span>
                   </div>
-                  <p>搜索整理最近 1-2 天的 UI/UX、设计工具、设计系统和 AI 设计动态，输出中文设计早报。</p>
+                  <p class="job-card-desc" title="搜索整理最近 1-2 天的 UI/UX、设计工具、设计系统和 AI 设计动态，输出中文设计早报。">搜索整理最近 1-2 天的 UI/UX、设计工具、设计系统和 AI 设计动态，输出中文设计早报。</p>
                   <div class="job-meta">
                     <span><i data-icon="clock"></i>09:00 · 每天</span>
                     <span>下次：明天 09:00</span>
                   </div>
+                  <span class="job-card-agent">设计资讯助手</span>
                   <div class="job-card-more-wrap">
                     <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
                     <div class="job-card-menu" role="menu">
@@ -836,13 +1062,13 @@
                   <button type="button" class="job-enable-toggle" role="switch" aria-checked="false" aria-label="启用任务" data-job-enable><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
                   <div class="job-card-head">
                     <h2 class="job-card-title">1</h2>
-                    <span class="job-status paused">已暂停</span>
                   </div>
-                  <p>测试任务，保留原始提示词与每日 9 点计划，用于验证暂停和恢复流程。</p>
+                  <p class="job-card-desc" title="测试任务，保留原始提示词与每日 9 点计划，用于验证暂停和恢复流程。">测试任务，保留原始提示词与每日 9 点计划，用于验证暂停和恢复流程。</p>
                   <div class="job-meta">
                     <span><i data-icon="clock"></i>09:00 · 每天</span>
                     <span>上次：2026/4/30 13:53</span>
                   </div>
+                  <span class="job-card-agent">默认智能体</span>
                   <div class="job-card-more-wrap">
                     <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
                     <div class="job-card-menu" role="menu">
@@ -858,13 +1084,13 @@
                   <button type="button" class="job-enable-toggle" role="switch" aria-checked="false" aria-label="启用任务" data-job-enable><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
                   <div class="job-card-head">
                     <h2 class="job-card-title">122</h2>
-                    <span class="job-status paused">已暂停</span>
                   </div>
-                  <p>每 30 分钟执行一次的测试任务，当前已暂停，保留最近运行时间用于排查。</p>
+                  <p class="job-card-desc" title="每 30 分钟执行一次的测试任务，当前已暂停，保留最近运行时间用于排查。">每 30 分钟执行一次的测试任务，当前已暂停，保留最近运行时间用于排查。</p>
                   <div class="job-meta">
                     <span><i data-icon="clock"></i>每 30 分钟</span>
                     <span>上次：2026/5/1 08:35</span>
                   </div>
+                  <span class="job-card-agent">默认智能体</span>
                   <div class="job-card-more-wrap">
                     <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
                     <div class="job-card-menu" role="menu">
@@ -880,13 +1106,13 @@
                   <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="启用任务" data-job-enable><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
                   <div class="job-card-head">
                     <h2 class="job-card-title">资讯推荐</h2>
-                    <span class="job-status running">运行中</span>
                   </div>
-                  <p>持续推荐资讯内容，适合高频信息流监控与本地提醒，当前每 15 分钟运行一次。</p>
+                  <p class="job-card-desc" title="持续推荐资讯内容，适合高频信息流监控与本地提醒，当前每 15 分钟运行一次。">持续推荐资讯内容，适合高频信息流监控与本地提醒，当前每 15 分钟运行一次。</p>
                   <div class="job-meta">
                     <span><i data-icon="clock"></i>每 15 分钟</span>
                     <span>下次：15 分钟后</span>
                   </div>
+                  <span class="job-card-agent">新闻摘要助手</span>
                   <div class="job-card-more-wrap">
                     <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
                     <div class="job-card-menu" role="menu">
@@ -902,13 +1128,13 @@
                   <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="启用任务" data-job-enable><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
                   <div class="job-card-head">
                     <h2 class="job-card-title">周报</h2>
-                    <span class="job-status running">运行中</span>
                   </div>
-                  <p>每周根据桌面的工作相关文件整理完整工作周报，覆盖项目进展、关键变更和待关注事项。</p>
+                  <p class="job-card-desc" title="每周根据桌面的工作相关文件整理完整工作周报，覆盖项目进展、关键变更和待关注事项。">每周根据桌面的工作相关文件整理完整工作周报，覆盖项目进展、关键变更和待关注事项。</p>
                   <div class="job-meta">
                     <span><i data-icon="clock"></i>09:00 · 每周一</span>
                     <span>1 个技能：synthesis</span>
                   </div>
+                  <span class="job-card-agent">synthesis</span>
                   <div class="job-card-more-wrap">
                     <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
                     <div class="job-card-menu" role="menu">
@@ -924,13 +1150,13 @@
                   <button type="button" class="job-enable-toggle" role="switch" aria-checked="true" aria-label="启用任务" data-job-enable><span class="job-enable-toggle-knob" aria-hidden="true"></span></button>
                   <div class="job-card-head">
                     <h2 class="job-card-title">资讯推荐</h2>
-                    <span class="job-status running">运行中</span>
                   </div>
-                  <p>每天推荐 5 条 AI 资讯，适合作为每日早间信息摘要任务模板。</p>
+                  <p class="job-card-desc" title="每天推荐 5 条 AI 资讯，适合作为每日早间信息摘要任务模板。">每天推荐 5 条 AI 资讯，适合作为每日早间信息摘要任务模板。</p>
                   <div class="job-meta">
                     <span><i data-icon="clock"></i>09:00 · 每天</span>
                     <span>上次：从未运行</span>
                   </div>
+                  <span class="job-card-agent">AI 早读助手</span>
                   <div class="job-card-more-wrap">
                     <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
                     <div class="job-card-menu" role="menu">
@@ -1965,12 +2191,12 @@
           id="chat2-agent-settings-drawer"
           data-chat2-agent-settings-drawer
           aria-hidden="true"
-          aria-label="员工设置"
+          aria-label="智能体设置"
         >
           <div class="chat2-agent-settings-head">
             <div class="chat2-agent-settings-head-title">
               <span class="chat2-agent-settings-head-icon" aria-hidden="true"><i data-icon="sliders"></i></span>
-              <h2 class="chat2-agent-settings-title">员工设置</h2>
+              <h2 class="chat2-agent-settings-title">智能体设置</h2>
             </div>
             <button type="button" class="session-files-close" aria-label="关闭" data-chat2-agent-settings-close>
               <i data-icon="x"></i>
@@ -2022,6 +2248,17 @@
           <label>
             <span>名称</span>
             <input type="text" maxlength="20" placeholder="例如：AI新闻监控" data-new-job-name />
+          </label>
+          <label>
+            <span>智能体</span>
+            <select data-new-job-agent aria-label="选择智能体">
+              <option value="通用助手">通用助手</option>
+              <option value="设计资讯助手">设计资讯助手</option>
+              <option value="新闻摘要助手">新闻摘要助手</option>
+              <option value="AI 早读助手">AI 早读助手</option>
+              <option value="synthesis">synthesis</option>
+              <option value="默认智能体">默认智能体</option>
+            </select>
           </label>
           <label>
             <span>任务描述</span>
@@ -2100,6 +2337,39 @@
         <footer class="folder-modal-actions">
           <button type="button" class="folder-modal-cancel" data-close-folder-modal>取消</button>
           <button type="button" class="folder-modal-confirm" data-confirm-new-folder>确定</button>
+        </footer>
+      </section>
+    </div>
+
+    <div class="chat2-rename-modal-layer" data-chat2-rename-modal aria-hidden="true">
+      <div class="chat2-rename-modal-backdrop" data-close-chat2-rename-modal></div>
+      <section
+        class="chat2-rename-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="chat2-rename-modal-title"
+      >
+        <header class="chat2-rename-modal-head">
+          <h2 id="chat2-rename-modal-title">编辑会话名称</h2>
+          <button type="button" class="chat2-rename-modal-close" aria-label="关闭" data-close-chat2-rename-modal>
+            <i data-icon="x"></i>
+          </button>
+        </header>
+        <div class="chat2-rename-modal-body">
+          <label class="chat2-rename-modal-label" for="chat2-rename-input">会话名称</label>
+          <input
+            type="text"
+            id="chat2-rename-input"
+            class="chat2-rename-modal-input"
+            maxlength="120"
+            autocomplete="off"
+            data-chat2-rename-input
+            placeholder="输入名称"
+          />
+        </div>
+        <footer class="chat2-rename-modal-actions">
+          <button type="button" class="ghost-btn" data-close-chat2-rename-modal>取消</button>
+          <button type="button" class="primary-btn" data-confirm-chat2-rename>确定</button>
         </footer>
       </section>
     </div>
