@@ -1224,6 +1224,18 @@ function setPage(page, instanceId) {
   } else if (page === 'templates') {
     selectedInstanceId = null;
     renderTemplatesPage();
+  } else if (page === 'skills') {
+    renderSkillsPage();
+  } else if (page === 'review') {
+    renderReviewPage();
+  } else if (page === 'categories') {
+    renderCategoriesPage();
+  } else if (page === 'developers') {
+    renderDevelopersPage();
+  } else if (page === 'analytics') {
+    renderAnalyticsPage();
+  } else if (page === 'skill-detail') {
+    // handled by openSkillDetail(skillId)
   }
 }
 
@@ -1248,6 +1260,16 @@ function refreshCurrentPage() {
   } else if (currentPage === 'instance-detail' && selectedInstanceId) {
     const inst = findInstance(selectedInstanceId);
     if (inst) renderInstanceDetail(inst);
+  } else if (currentPage === 'skills') {
+    renderSkillsPage();
+  } else if (currentPage === 'review') {
+    renderReviewPage();
+  } else if (currentPage === 'categories') {
+    renderCategoriesPage();
+  } else if (currentPage === 'developers') {
+    renderDevelopersPage();
+  } else if (currentPage === 'analytics') {
+    renderAnalyticsPage();
   }
 }
 
@@ -3205,7 +3227,730 @@ function findInstance(id) {
 
 
 // ============================================================
-// 10. Initialization
+// 10. SkillHub Module
+// ============================================================
+
+// --- SkillHub Mock Data ---
+const SKILL_CATEGORIES = [
+  { id: 'web', name: '网页与前端', slug: 'web', count: 15, sort: 1, visible: true },
+  { id: 'programming', name: '编程代理', slug: 'programming', count: 22, sort: 2, visible: true },
+  { id: 'git', name: 'Git与GitHub', slug: 'git', count: 8, sort: 3, visible: true },
+  { id: 'devops', name: '开发运维与云计算', slug: 'devops', count: 11, sort: 4, visible: true },
+  { id: 'browser', name: '浏览器与自动化', slug: 'browser', count: 6, sort: 5, visible: true },
+  { id: 'media', name: '图像视频', slug: 'media', count: 4, sort: 6, visible: true },
+  { id: 'research', name: '搜索研究', slug: 'research', count: 9, sort: 7, visible: true },
+  { id: 'ai', name: 'AI与大语言模型', slug: 'ai', count: 18, sort: 8, visible: true },
+  { id: 'productivity', name: '生产力', slug: 'productivity', count: 14, sort: 9, visible: true },
+  { id: 'marketing', name: '市场营销与销售', slug: 'marketing', count: 7, sort: 10, visible: true },
+  { id: 'comms', name: '通信', slug: 'comms', count: 5, sort: 11, visible: true },
+  { id: 'data', name: '数据分析', slug: 'data', count: 12, sort: 12, visible: true },
+  { id: 'finance', name: '金融', slug: 'finance', count: 3, sort: 13, visible: true },
+];
+
+const SKILL_TAGS = [
+  { name: 'meeting', color: 'blue', count: 8 },
+  { name: 'calendar', color: 'blue', count: 5 },
+  { name: 'security', color: 'red', count: 12 },
+  { name: 'workflow', color: 'purple', count: 6 },
+  { name: 'code-review', color: 'cyan', count: 9 },
+  { name: 'data-viz', color: 'cyan', count: 7 },
+  { name: 'marketing', color: 'orange', count: 4 },
+  { name: 'writing', color: 'purple', count: 11 },
+  { name: 'automation', color: 'blue', count: 8 },
+  { name: 'analysis', color: 'cyan', count: 10 },
+];
+
+const SKILLS = [
+  { id: 'tencent-meeting', name: '腾讯会议', desc: '自动安排和管理腾讯会议，支持日程冲突检测和会议纪要生成', category: 'productivity', type: 'prompt', authorType: 'official', author: 'AgentForge', version: '2.1.0', status: 'published', installs: 1234, calls7d: 892, rating: 4.6, tags: ['meeting', 'calendar'], created: '2026-01-10', updated: '2026-04-15', errorRate: 0.8 },
+  { id: 'git-commit-helper', name: 'Git Commit 助手', desc: '自动分析代码变更并生成规范的 commit message，支持 Conventional Commits', category: 'git', type: 'tool', authorType: 'official', author: 'AgentForge', version: '1.5.2', status: 'published', installs: 2156, calls7d: 1523, rating: 4.8, tags: ['code-review', 'automation'], created: '2026-01-05', updated: '2026-04-20', errorRate: 0.3 },
+  { id: 'sql-explainer', name: 'SQL 解释器', desc: '解析复杂 SQL 语句，提供可视化执行计划分析和性能优化建议', category: 'data', type: 'prompt', authorType: 'official', author: 'AgentForge', version: '1.3.0', status: 'published', installs: 892, calls7d: 645, rating: 4.5, tags: ['analysis', 'data-viz'], created: '2026-02-01', updated: '2026-03-28', errorRate: 1.2 },
+  { id: 'feishu-bot', name: '飞书机器人', desc: '集成飞书消息推送和群组管理，支持卡片消息和审批流程', category: 'comms', type: 'tool', authorType: 'community', author: 'Zhang Wei', version: '1.0.0', status: 'reviewing', installs: 0, calls7d: 0, rating: 0, tags: ['automation'], created: '2026-05-01', updated: '2026-05-01', errorRate: 0 },
+  { id: 'web-scraper-pro', name: '网页抓取专家', desc: '智能网页内容抓取和结构化数据提取，支持反爬策略和动态页面', category: 'browser', type: 'tool', authorType: 'community', author: 'Li Ming', version: '2.0.1', status: 'published', installs: 567, calls7d: 234, rating: 4.2, tags: ['automation', 'analysis'], created: '2026-01-20', updated: '2026-04-10', errorRate: 2.1 },
+  { id: 'marketing-copy', name: '营销文案生成器', desc: '根据品牌调性和目标受众生成多渠道营销文案，支持 A/B 测试变体', category: 'marketing', type: 'prompt', authorType: 'official', author: 'AgentForge', version: '1.2.0', status: 'published', installs: 423, calls7d: 312, rating: 4.3, tags: ['marketing', 'writing'], created: '2026-02-15', updated: '2026-04-05', errorRate: 0.5 },
+  { id: 'code-review-bot', name: '代码审查机器人', desc: '自动化代码审查，检测安全漏洞、性能问题和代码风格不一致', category: 'programming', type: 'composite', authorType: 'official', author: 'AgentForge', version: '3.0.0', status: 'published', installs: 1876, calls7d: 1245, rating: 4.7, tags: ['code-review', 'security'], created: '2026-01-01', updated: '2026-04-25', errorRate: 0.6 },
+  { id: 'k8s-helper', name: 'K8s 运维助手', desc: 'Kubernetes 集群管理和故障排查助手，支持 Pod 分析和资源优化', category: 'devops', type: 'tool', authorType: 'community', author: 'Chen Jing', version: '1.1.0', status: 'published', installs: 345, calls7d: 189, rating: 4.4, tags: ['automation'], created: '2026-03-01', updated: '2026-04-18', errorRate: 1.5 },
+  { id: 'image-gen', name: 'AI 图像生成', desc: '集成 DALL-E 和 Stable Diffusion 的图像生成工具，支持风格迁移', category: 'media', type: 'workflow', authorType: 'official', author: 'AgentForge', version: '1.0.0', status: 'published', installs: 678, calls7d: 456, rating: 4.1, tags: ['automation'], created: '2026-02-20', updated: '2026-03-15', errorRate: 3.2 },
+  { id: 'financial-report', name: '财务报表分析', desc: '自动解析财务报表，生成关键指标分析和趋势预测', category: 'finance', type: 'prompt', authorType: 'enterprise', author: 'TechCorp', version: '1.0.0', status: 'published', installs: 156, calls7d: 89, rating: 4.6, tags: ['analysis', 'data-viz'], created: '2026-03-10', updated: '2026-04-01', errorRate: 0.9 },
+  { id: 'arxiv-reader', name: '论文阅读助手', desc: '自动获取和解析 arXiv 论文，生成摘要和关键发现总结', category: 'research', type: 'prompt', authorType: 'community', author: 'Wang Fang', version: '1.2.0', status: 'published', installs: 723, calls7d: 534, rating: 4.5, tags: ['analysis', 'writing'], created: '2026-01-25', updated: '2026-04-12', errorRate: 0.7 },
+  { id: 'api-tester', name: 'API 测试工具', desc: '自动生成和执行 API 测试用例，支持 REST 和 GraphQL', category: 'programming', type: 'tool', authorType: 'community', author: 'Liu Yang', version: '0.9.0', status: 'draft', installs: 0, calls7d: 0, rating: 0, tags: ['automation'], created: '2026-04-28', updated: '2026-04-28', errorRate: 0 },
+  { id: 'prompt-optimizer', name: 'Prompt 优化器', desc: '分析和优化系统提示词，提升 AI 输出质量和一致性', category: 'ai', type: 'prompt', authorType: 'official', author: 'AgentForge', version: '2.0.0', status: 'published', installs: 1456, calls7d: 1089, rating: 4.9, tags: ['writing'], created: '2026-01-15', updated: '2026-04-22', errorRate: 0.2 },
+  { id: 'dingtalk-bot', name: '钉钉机器人', desc: '钉钉群聊机器人集成，支持消息推送、审批和任务管理', category: 'comms', type: 'tool', authorType: 'community', author: 'Zhao Min', version: '1.0.0', status: 'reviewing', installs: 0, calls7d: 0, rating: 0, tags: ['automation'], created: '2026-05-02', updated: '2026-05-02', errorRate: 0 },
+  { id: 'doc-translator', name: '文档翻译助手', desc: '支持多语言文档翻译，保持原始格式和专业术语准确性', category: 'productivity', type: 'prompt', authorType: 'official', author: 'AgentForge', version: '1.4.0', status: 'published', installs: 934, calls7d: 678, rating: 4.4, tags: ['writing'], created: '2026-01-30', updated: '2026-04-08', errorRate: 0.4 },
+  { id: 'ci-analyzer', name: 'CI/CD 分析器', desc: '分析持续集成流水线，识别瓶颈并提供优化建议', category: 'devops', type: 'composite', authorType: 'community', author: 'Li Ming', version: '0.8.0', status: 'draft', installs: 0, calls7d: 0, rating: 0, tags: ['automation', 'analysis'], created: '2026-05-03', updated: '2026-05-03', errorRate: 0 },
+  { id: 'react-scaffold', name: 'React 脚手架', desc: '快速生成 React 组件和页面模板，支持 TypeScript 和多种 UI 框架', category: 'web', type: 'workflow', authorType: 'official', author: 'AgentForge', version: '1.1.0', status: 'published', installs: 567, calls7d: 345, rating: 4.3, tags: ['automation'], created: '2026-02-10', updated: '2026-03-20', errorRate: 1.0 },
+  { id: 'sentiment-analyzer', name: '情感分析工具', desc: '多语言文本情感分析，支持社交媒体监控和品牌舆情分析', category: 'ai', type: 'prompt', authorType: 'enterprise', author: 'TechCorp', version: '1.0.0', status: 'suspended', installs: 234, calls7d: 0, rating: 3.8, tags: ['analysis', 'marketing'], created: '2026-02-25', updated: '2026-04-30', errorRate: 5.6 },
+  { id: 'email-drafter', name: '邮件撰写助手', desc: '智能邮件撰写，根据场景和收件人自动调整语气和格式', category: 'productivity', type: 'prompt', authorType: 'official', author: 'AgentForge', version: '1.3.0', status: 'published', installs: 1123, calls7d: 867, rating: 4.6, tags: ['writing'], created: '2026-01-12', updated: '2026-04-15', errorRate: 0.3 },
+  { id: 'data-pipeline', name: '数据流水线构建', desc: '快速搭建数据处理流水线，支持多数据源接入和 ETL 流程', category: 'data', type: 'workflow', authorType: 'community', author: 'Chen Jing', version: '1.0.0', status: 'draft', installs: 0, calls7d: 0, rating: 0, tags: ['automation', 'data-viz'], created: '2026-05-04', updated: '2026-05-04', errorRate: 0 },
+];
+
+const DEVELOPERS = [
+  { id: 'dev-001', name: 'AgentForge', type: 'official', skills: 42, published: 38, status: 'active', joined: '2026-01-01', avatar: 'AF' },
+  { id: 'dev-002', name: 'Zhang Wei', type: 'community', skills: 3, published: 2, status: 'active', joined: '2026-03-15', avatar: '张' },
+  { id: 'dev-003', name: 'Li Ming', type: 'community', skills: 5, published: 3, status: 'active', joined: '2026-02-20', avatar: '李' },
+  { id: 'dev-004', name: 'TechCorp', type: 'enterprise', skills: 8, published: 5, status: 'active', joined: '2026-02-01', avatar: 'TC' },
+  { id: 'dev-005', name: 'Chen Jing', type: 'community', skills: 4, published: 2, status: 'active', joined: '2026-03-01', avatar: '陈' },
+  { id: 'dev-006', name: 'Wang Fang', type: 'community', skills: 2, published: 1, status: 'active', joined: '2026-01-25', avatar: '王' },
+  { id: 'dev-007', name: 'Zhao Min', type: 'community', skills: 1, published: 0, status: 'active', joined: '2026-05-02', avatar: '赵' },
+  { id: 'dev-008', name: 'Liu Yang', type: 'community', skills: 2, published: 1, status: 'active', joined: '2026-04-10', avatar: '刘' },
+];
+
+// --- SkillHub State ---
+let skillStatusFilter = '';
+let skillSearch = '';
+let skillCategoryFilter = '';
+let skillTypeFilter = '';
+let skillPage = 1;
+const SKILL_PAGE_SIZE = 10;
+let reviewStatusFilter = 'reviewing';
+let catSubTab = 'categories';
+let devTypeFilter = '';
+let selectedSkillId = null;
+let skillActiveTab = 'skill-info';
+
+// --- SkillHub Helper Functions ---
+function getStatusBadge(status) {
+  const map = {
+    draft: { cls: 'default', text: '草稿' },
+    reviewing: { cls: 'info', text: '审核中' },
+    approved: { cls: 'success', text: '已通过' },
+    published: { cls: 'success', text: '已发布' },
+    suspended: { cls: 'warning', text: '已暂停' },
+    archived: { cls: 'default', text: '已归档' },
+    rejected: { cls: 'error', text: '已驳回' },
+  };
+  const m = map[status] || { cls: 'default', text: status };
+  return `<span class="af-badge af-badge--${m.cls}">${m.text}</span>`;
+}
+
+function getTypeBadge(type) {
+  return `<span class="af-type-badge af-type-badge--${type}">${type.charAt(0).toUpperCase() + type.slice(1)}</span>`;
+}
+
+function getAuthorBadge(authorType, authorName) {
+  const typeMap = { official: '官方', community: '社区', enterprise: '企业' };
+  return `<span class="af-author-badge"><span class="af-author-badge__type af-author-badge__type--${authorType}">${typeMap[authorType]}</span> ${authorName}</span>`;
+}
+
+function filterSkills() {
+  return SKILLS.filter(s => {
+    if (skillStatusFilter && s.status !== skillStatusFilter) return false;
+    if (skillCategoryFilter && s.category !== skillCategoryFilter) return false;
+    if (skillTypeFilter && s.type !== skillTypeFilter) return false;
+    if (skillSearch) {
+      const q = skillSearch.toLowerCase();
+      if (!s.name.toLowerCase().includes(q) && !s.id.toLowerCase().includes(q) && !s.desc.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+// --- Skills Page ---
+function renderSkillsPage() {
+  const filtered = filterSkills();
+  const total = filtered.length;
+  const maxPage = Math.max(1, Math.ceil(total / SKILL_PAGE_SIZE));
+  if (skillPage > maxPage) skillPage = maxPage;
+  const start = (skillPage - 1) * SKILL_PAGE_SIZE;
+  const pageItems = filtered.slice(start, start + SKILL_PAGE_SIZE);
+
+  // Status counts
+  const counts = { all: SKILLS.length, published: 0, reviewing: 0, draft: 0, suspended: 0 };
+  SKILLS.forEach(s => { if (counts[s.status] !== undefined) counts[s.status]++; });
+
+  // Tabs
+  const tabs = document.querySelectorAll('.af-skill-tabs__item');
+  tabs.forEach(t => {
+    const st = t.dataset.skillStatus || '';
+    t.classList.toggle('af-skill-tabs__item--active', st === skillStatusFilter);
+    const countSpan = t.querySelector('.af-skill-tabs__count');
+    if (countSpan) {
+      const key = st || 'all';
+      countSpan.textContent = counts[key] || 0;
+    }
+  });
+
+  // Table body
+  const tbody = document.getElementById('skill-table-body');
+  if (!tbody) return;
+  tbody.innerHTML = pageItems.map(s => `
+    <tr data-skill-id="${s.id}">
+      <td><div class="af-checkbox" data-skill-check="${s.id}"></div></td>
+      <td>
+        <div class="af-skill-name-cell">
+          <div class="af-skill-name-cell__icon">⚡</div>
+          <div class="af-skill-name-cell__text">
+            <span class="af-skill-name-cell__name">${s.name}</span>
+            <span class="af-skill-name-cell__id">${s.id}</span>
+          </div>
+        </div>
+      </td>
+      <td><span class="af-badge af-badge--default">${(SKILL_CATEGORIES.find(c => c.id === s.category) || {}).name || s.category}</span></td>
+      <td>${getTypeBadge(s.type)}</td>
+      <td>${getAuthorBadge(s.authorType, s.author)}</td>
+      <td><span style="font-family:var(--font-family-code);font-size:12px;color:#6B7280;">v${s.version}</span></td>
+      <td>${getStatusBadge(s.status)}</td>
+      <td style="font-family:var(--font-family-code);font-size:12px;">${s.installs > 0 ? s.installs.toLocaleString() : '--'}</td>
+      <td>
+        <button class="af-btn af-btn--ghost af-btn--sm" data-skill-view="${s.id}">查看</button>
+      </td>
+    </tr>
+  `).join('');
+
+  // Toolbar info
+  const info = document.getElementById('skill-toolbar-info');
+  if (info) {
+    info.textContent = total > 0 ? `Showing ${start + 1} - ${Math.min(start + SKILL_PAGE_SIZE, total)} of ${total} results` : 'No results';
+  }
+
+  // Pagination
+  const pag = document.getElementById('skill-pagination');
+  if (pag) {
+    pag.innerHTML = `
+      <span>${total > 0 ? `Page ${skillPage} of ${maxPage}` : ''}</span>
+      <div class="af-pagination__pages">
+        <button class="af-pagination__btn" ${skillPage <= 1 ? 'disabled' : ''} data-skill-page="${skillPage - 1}">Previous</button>
+        <button class="af-pagination__btn" ${skillPage >= maxPage ? 'disabled' : ''} data-skill-page="${skillPage + 1}">Next</button>
+      </div>
+    `;
+  }
+}
+
+// --- Skill Detail ---
+function openSkillDetail(skillId) {
+  selectedSkillId = skillId;
+  skillActiveTab = 'skill-info';
+  setPage('skill-detail');
+
+  // Update sidebar to keep skills highlighted
+  document.querySelectorAll('.af-sidebar__menu-item').forEach(item => {
+    item.classList.toggle('af-sidebar__menu-item--active', item.dataset.page === 'skills');
+  });
+
+  const skill = SKILLS.find(s => s.id === skillId);
+  if (!skill) return;
+
+  document.getElementById('detail-skill-name').textContent = skill.name;
+  document.getElementById('detail-skill-status').innerHTML = getStatusBadge(skill.status);
+  document.getElementById('detail-skill-meta').textContent = `${skill.id} · v${skill.version} · ${skill.authorType === 'official' ? '官方' : skill.author}`;
+
+  // Reset tabs
+  document.querySelectorAll('[data-page-panel="skill-detail"] .af-tabs__item').forEach(t => {
+    t.classList.toggle('af-tabs__item--active', t.dataset.tab === 'skill-info');
+  });
+
+  renderSkillTabContent(skill);
+}
+
+function renderSkillTabContent(skill) {
+  const container = document.getElementById('skill-tab-content');
+  if (!container) return;
+
+  if (skillActiveTab === 'skill-info') {
+    const catName = (SKILL_CATEGORIES.find(c => c.id === skill.category) || {}).name || skill.category;
+    container.innerHTML = `
+      <div class="af-skill-info-card">
+        <div class="af-skill-info-card__header">
+          <div class="af-skill-info-card__icon">⚡</div>
+          <div>
+            <h3 class="af-skill-info-card__title">${skill.name}</h3>
+            <p class="af-skill-info-card__desc">${skill.desc}</p>
+            <div class="af-skill-info-card__tags">
+              <span class="af-badge af-badge--default">${catName}</span>
+              ${getTypeBadge(skill.type)}
+              ${skill.tags.map(t => {
+                const tag = SKILL_TAGS.find(tt => tt.name === t);
+                const color = tag ? tag.color : 'muted';
+                return `<span class="af-skill-tag af-skill-tag--${color}">${t}</span>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="af-metric-cards">
+        <div class="af-metric-card"><div class="af-metric-card__label">累计安装</div><div class="af-metric-card__value">${skill.installs.toLocaleString()}</div></div>
+        <div class="af-metric-card"><div class="af-metric-card__label">7日调用</div><div class="af-metric-card__value">${skill.calls7d.toLocaleString()}</div></div>
+        <div class="af-metric-card"><div class="af-metric-card__label">平均评分</div><div class="af-metric-card__value">${skill.rating > 0 ? skill.rating.toFixed(1) : '--'}</div></div>
+        <div class="af-metric-card"><div class="af-metric-card__label">7日错误率</div><div class="af-metric-card__value">${skill.errorRate > 0 ? skill.errorRate.toFixed(1) + '%' : '--'}</div></div>
+      </div>
+      <div class="af-card" style="margin-top:20px;">
+        <div class="af-section__title">详细信息</div>
+        <div class="af-basic-kv">
+          <div class="af-basic-kv__row"><div class="af-basic-kv__label">技能 ID</div><div class="af-basic-kv__value" style="font-family:var(--font-family-code);">${skill.id}</div></div>
+          <div class="af-basic-kv__row"><div class="af-basic-kv__label">版本</div><div class="af-basic-kv__value">v${skill.version}</div></div>
+          <div class="af-basic-kv__row"><div class="af-basic-kv__label">作者</div><div class="af-basic-kv__value">${getAuthorBadge(skill.authorType, skill.author)}</div></div>
+          <div class="af-basic-kv__row"><div class="af-basic-kv__label">分类</div><div class="af-basic-kv__value">${catName}</div></div>
+          <div class="af-basic-kv__row"><div class="af-basic-kv__label">创建时间</div><div class="af-basic-kv__value">${skill.created}</div></div>
+          <div class="af-basic-kv__row"><div class="af-basic-kv__label">最后更新</div><div class="af-basic-kv__value">${skill.updated}</div></div>
+        </div>
+      </div>
+    `;
+  } else if (skillActiveTab === 'skill-config') {
+    const promptExample = skill.type === 'prompt'
+      ? `你是一个专业的${skill.name}，请根据用户的输入提供准确、专业的回答。\n\n## 核心能力\n- 理解用户意图\n- 提供结构化输出\n- 支持多轮对话\n\n## 输出格式\n请使用 Markdown 格式输出。`
+      : `{\n  "name": "${skill.id}",\n  "version": "${skill.version}",\n  "tools": [\n    {\n      "name": "${skill.id}_execute",\n      "description": "${skill.desc}",\n      "parameters": {\n        "type": "object",\n        "properties": {\n          "input": { "type": "string", "description": "用户输入" }\n        }\n      }\n    }\n  ]\n}`;
+    container.innerHTML = `
+      <div class="af-section">
+        <div class="af-section__title">技能类型</div>
+        <div style="margin-bottom:16px;">${getTypeBadge(skill.type)}</div>
+      </div>
+      <div class="af-section">
+        <div class="af-section__title">${skill.type === 'prompt' ? '系统提示词' : '工具定义'}</div>
+        <div class="af-code-preview">
+          <div class="af-code-preview__header">
+            <span class="af-code-preview__lang">${skill.type === 'prompt' ? 'SYSTEM PROMPT' : 'JSON'}</span>
+          </div>
+          <code>${promptExample}</code>
+        </div>
+      </div>
+    `;
+  } else if (skillActiveTab === 'skill-versions') {
+    const versions = [
+      { ver: skill.version, date: skill.updated, status: '当前版本', changelog: '优化性能，修复已知问题', reviewer: 'Admin', current: true },
+      { ver: '1.0.0', date: skill.created, status: '历史版本', changelog: '初始发布版本', reviewer: 'Admin', current: false },
+    ];
+    container.innerHTML = `
+      <div class="af-version-timeline">
+        ${versions.map((v, i) => `
+          <div class="af-version-timeline__item">
+            <div class="af-version-timeline__marker">
+              <div class="af-version-timeline__dot ${v.current ? 'af-version-timeline__dot--current' : 'af-version-timeline__dot--old'}"></div>
+              ${i < versions.length - 1 ? '<div class="af-version-timeline__line"></div>' : ''}
+            </div>
+            <div class="af-version-timeline__content">
+              <span class="af-version-timeline__ver">v${v.ver}</span>
+              <span class="af-version-timeline__date">${v.date}</span>
+              <span class="af-badge af-badge--${v.current ? 'success' : 'default'}" style="margin-left:8px;">${v.status}</span>
+              <div class="af-version-timeline__changelog">${v.changelog}</div>
+              <div class="af-version-timeline__reviewer">审核人: ${v.reviewer}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if (skillActiveTab === 'skill-usage') {
+    container.innerHTML = `
+      <div class="af-metric-cards" style="margin-bottom:24px;">
+        <div class="af-metric-card"><div class="af-metric-card__label">30日调用</div><div class="af-metric-card__value">${(skill.calls7d * 4).toLocaleString()}</div></div>
+        <div class="af-metric-card"><div class="af-metric-card__label">30日安装增长</div><div class="af-metric-card__value">+${Math.round(skill.installs * 0.12)}</div></div>
+        <div class="af-metric-card"><div class="af-metric-card__label">活跃用户</div><div class="af-metric-card__value">${Math.round(skill.installs * 0.6)}</div></div>
+      </div>
+      <div class="af-chart-grid">
+        <div class="af-chart-container">
+          <span class="af-chart-container__title">调用趋势（近30天）</span>
+          <div style="height:160px;display:flex;align-items:flex-end;gap:3px;padding-top:16px;">
+            ${Array.from({length: 30}, (_, i) => {
+              const h = Math.round(20 + Math.random() * 80);
+              return `<div style="flex:1;background:#3B82F6;border-radius:2px 2px 0 0;height:${h}%;opacity:${0.5 + i/60};"></div>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="af-chart-container">
+          <span class="af-chart-container__title">安装趋势（近30天）</span>
+          <div style="height:160px;display:flex;align-items:flex-end;gap:3px;padding-top:16px;">
+            ${Array.from({length: 30}, (_, i) => {
+              const h = Math.round(10 + Math.random() * 60);
+              return `<div style="flex:1;background:#52C41A;border-radius:2px 2px 0 0;height:${h}%;opacity:${0.5 + i/60};"></div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (skillActiveTab === 'skill-audit') {
+    const auditItems = [
+      { action: '审核通过', version: skill.version, reviewer: 'Admin', comment: '符合发布标准，予以通过', time: skill.updated, color: '#52C41A' },
+      { action: '提交审核', version: skill.version, reviewer: skill.author, comment: '提交新版本审核', time: skill.updated, color: '#1677FF' },
+      { action: '审核通过', version: '1.0.0', reviewer: 'Admin', comment: '初始版本审核通过', time: skill.created, color: '#52C41A' },
+      { action: '提交审核', version: '1.0.0', reviewer: skill.author, comment: '首次提交审核', time: skill.created, color: '#1677FF' },
+    ];
+    container.innerHTML = `
+      <div class="af-timeline">
+        ${auditItems.map(a => `
+          <div class="af-timeline__item">
+            <div class="af-timeline__dot" style="background:${a.color};"></div>
+            <div class="af-timeline__content">
+              <div style="font-weight:500;">${a.action} <span style="font-family:var(--font-family-code);font-size:12px;color:#6B7280;">v${a.version}</span></div>
+              <div style="color:#6B7280;font-size:12px;margin-top:4px;">审核人: ${a.reviewer}</div>
+              <div style="font-size:13px;margin-top:4px;">${a.comment}</div>
+              <div class="af-timeline__time">${a.time}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+}
+
+// --- Review Page ---
+function renderReviewPage() {
+  const reviewItems = SKILLS.filter(s => {
+    if (reviewStatusFilter === 'reviewing') return s.status === 'reviewing';
+    if (reviewStatusFilter === 'approved') return s.status === 'approved' || s.status === 'published';
+    if (reviewStatusFilter === 'rejected') return false; // no rejected in mock
+    return true;
+  });
+
+  // Tab counts
+  const pendingCount = SKILLS.filter(s => s.status === 'reviewing').length;
+  const tabs = document.querySelectorAll('.af-review-tabs__item');
+  tabs.forEach(t => {
+    t.classList.toggle('af-review-tabs__item--active', (t.dataset.reviewStatus || '') === reviewStatusFilter);
+  });
+
+  const tbody = document.getElementById('review-table-body');
+  if (!tbody) return;
+  tbody.innerHTML = reviewItems.map(s => `
+    <tr>
+      <td>
+        <div class="af-skill-name-cell">
+          <div class="af-skill-name-cell__icon" style="background:${s.status === 'reviewing' ? '#FFFBE6' : '#F6FFED'};">
+            ${s.status === 'reviewing' ? '🟡' : '✅'}
+          </div>
+          <div class="af-skill-name-cell__text">
+            <span class="af-skill-name-cell__name">${s.name}</span>
+            <span class="af-skill-name-cell__id">${s.id}</span>
+          </div>
+        </div>
+      </td>
+      <td><span style="font-family:var(--font-family-code);font-size:12px;">v${s.version}</span></td>
+      <td><span class="af-badge af-badge--${s.version === '1.0.0' ? 'info' : 'default'}">${s.version === '1.0.0' ? '新技能' : '版本更新'}</span></td>
+      <td>${s.author}</td>
+      <td style="font-size:12px;color:#6B7280;">${s.updated}</td>
+      <td>
+        ${s.status === 'reviewing' ? `<button class="af-btn af-btn--primary af-btn--sm" data-review-skill="${s.id}">审核</button>` : `<button class="af-btn af-btn--ghost af-btn--sm" data-skill-view="${s.id}">查看</button>`}
+      </td>
+    </tr>
+  `).join('');
+}
+
+// --- Categories Page ---
+function renderCategoriesPage() {
+  const container = document.getElementById('categories-content');
+  if (!container) return;
+
+  // Update sub-tabs
+  document.querySelectorAll('.af-cat-tabs__item').forEach(t => {
+    t.classList.toggle('af-cat-tabs__item--active', (t.dataset.catTab || 'categories') === catSubTab);
+  });
+
+  if (catSubTab === 'categories') {
+    container.innerHTML = `
+      <div class="af-table__wrapper">
+        <table class="af-table af-table--plain">
+          <thead>
+            <tr>
+              <th style="width:40px;"></th>
+              <th>分类名称</th>
+              <th>slug</th>
+              <th>技能数</th>
+              <th>排序</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${SKILL_CATEGORIES.map(c => `
+              <tr>
+                <td><span class="af-drag-handle">≡</span></td>
+                <td style="font-weight:500;color:#111827;">${c.name}</td>
+                <td><span style="font-family:var(--font-family-code);font-size:12px;color:#6B7280;">${c.slug}</span></td>
+                <td>${c.count}</td>
+                <td>${c.sort}</td>
+                <td>${c.visible ? '<span class="af-badge af-badge--success">可见</span>' : '<span class="af-badge af-badge--default">隐藏</span>'}</td>
+                <td><button class="af-btn af-btn--ghost af-btn--sm">编辑</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } else {
+    container.innerHTML = `
+      <div class="af-table__wrapper">
+        <table class="af-table af-table--plain">
+          <thead>
+            <tr>
+              <th>标签名</th>
+              <th>颜色</th>
+              <th>关联技能数</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${SKILL_TAGS.map(t => `
+              <tr>
+                <td style="font-weight:500;color:#111827;">${t.name}</td>
+                <td><span class="af-skill-tag af-skill-tag--${t.color}">${t.color}</span></td>
+                <td>${t.count}</td>
+                <td><button class="af-btn af-btn--ghost af-btn--sm">编辑</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+}
+
+// --- Developers Page ---
+function renderDevelopersPage() {
+  const filtered = devTypeFilter ? DEVELOPERS.filter(d => d.type === devTypeFilter) : DEVELOPERS;
+
+  // Update tabs
+  document.querySelectorAll('.af-dev-tabs__item').forEach(t => {
+    t.classList.toggle('af-dev-tabs__item--active', (t.dataset.devType || '') === devTypeFilter);
+  });
+
+  const tbody = document.getElementById('developer-table-body');
+  if (!tbody) return;
+  tbody.innerHTML = filtered.map(d => {
+    const typeMap = { official: '官方', community: '社区', enterprise: '企业' };
+    return `
+      <tr>
+        <td>
+          <div class="af-dev-cell">
+            <div class="af-dev-cell__avatar">${d.avatar}</div>
+            <span class="af-dev-cell__name">${d.name}</span>
+          </div>
+        </td>
+        <td><span class="af-author-badge__type af-author-badge__type--${d.type}">${typeMap[d.type]}</span></td>
+        <td>${d.skills}</td>
+        <td>${d.published}</td>
+        <td><span class="af-badge af-badge--success">活跃</span></td>
+        <td style="font-size:12px;color:#6B7280;">${d.joined}</td>
+        <td><button class="af-btn af-btn--ghost af-btn--sm">查看</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// --- Analytics Page ---
+function renderAnalyticsPage() {
+  const cardsEl = document.getElementById('skill-analytics-cards');
+  if (cardsEl) {
+    const publishedCount = SKILLS.filter(s => s.status === 'published').length;
+    const totalInstalls = SKILLS.reduce((sum, s) => sum + s.installs, 0);
+    const totalCalls = SKILLS.reduce((sum, s) => sum + s.calls7d, 0) * 4;
+    const activeRate = Math.round((publishedCount / SKILLS.length) * 100);
+    cardsEl.innerHTML = `
+      <div class="af-metric-card">
+        <div class="af-metric-card__label">总技能数</div>
+        <div class="af-metric-card__value">${SKILLS.length}</div>
+        <div class="af-stat-trend af-stat-trend--up">↑ +8</div>
+      </div>
+      <div class="af-metric-card">
+        <div class="af-metric-card__label">已发布</div>
+        <div class="af-metric-card__value">${publishedCount}</div>
+        <div class="af-stat-trend af-stat-trend--up">↑ +5</div>
+      </div>
+      <div class="af-metric-card">
+        <div class="af-metric-card__label">总安装量</div>
+        <div class="af-metric-card__value">${totalInstalls.toLocaleString()}</div>
+        <div class="af-stat-trend af-stat-trend--up">↑ +1.2K</div>
+      </div>
+      <div class="af-metric-card">
+        <div class="af-metric-card__label">30日调用</div>
+        <div class="af-metric-card__value">${totalCalls.toLocaleString()}</div>
+        <div class="af-stat-trend af-stat-trend--up">↑ +12%</div>
+      </div>
+      <div class="af-metric-card">
+        <div class="af-metric-card__label">活跃率</div>
+        <div class="af-metric-card__value">${activeRate}%</div>
+        <div class="af-stat-trend af-stat-trend--down">↓ -3%</div>
+      </div>
+    `;
+  }
+
+  // Render simple charts
+  const chartContainers = document.querySelectorAll('[data-page-panel="analytics"] .af-chart-container');
+  chartContainers.forEach(c => {
+    const title = c.querySelector('.af-chart-container__title');
+    const chartDiv = c.querySelector('.af-chart-placeholder');
+    if (!chartDiv) return;
+
+    if (title && title.textContent === '安装趋势') {
+      chartDiv.innerHTML = `<div style="height:160px;display:flex;align-items:flex-end;gap:3px;padding-top:8px;">${Array.from({length: 30}, (_, i) => {
+        const h = Math.round(30 + Math.random() * 70);
+        return `<div style="flex:1;background:#3B82F6;border-radius:2px 2px 0 0;height:${h}%;opacity:${0.4 + i/50};"></div>`;
+      }).join('')}</div>`;
+    } else if (title && title.textContent === '分类分布') {
+      const topCats = [...SKILL_CATEGORIES].sort((a, b) => b.count - a.count).slice(0, 6);
+      const maxCount = topCats[0].count;
+      chartDiv.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;padding-top:8px;">${topCats.map(c => `
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="width:100px;font-size:12px;color:#6B7280;text-align:right;">${c.name}</span>
+          <div style="flex:1;height:20px;background:#F3F4F6;border-radius:4px;overflow:hidden;">
+            <div style="height:100%;width:${Math.round(c.count/maxCount*100)}%;background:#3B82F6;border-radius:4px;"></div>
+          </div>
+          <span style="font-size:12px;font-weight:600;color:#111827;width:30px;">${c.count}</span>
+        </div>
+      `).join('')}</div>`;
+    } else if (title && title.textContent.includes('热门')) {
+      const topSkills = [...SKILLS].sort((a, b) => b.installs - a.installs).slice(0, 8);
+      const maxInstalls = topSkills[0].installs;
+      chartDiv.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;padding-top:8px;">${topSkills.map(s => `
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="width:120px;font-size:12px;color:#374151;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.name}</span>
+          <div style="flex:1;height:18px;background:#F3F4F6;border-radius:4px;overflow:hidden;">
+            <div style="height:100%;width:${Math.round(s.installs/maxInstalls*100)}%;background:#6366F1;border-radius:4px;"></div>
+          </div>
+          <span style="font-size:11px;font-weight:600;color:#111827;width:40px;">${s.installs.toLocaleString()}</span>
+        </div>
+      `).join('')}</div>`;
+    } else if (title && title.textContent.includes('审核')) {
+      const pending = SKILLS.filter(s => s.status === 'reviewing').length;
+      chartDiv.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding-top:8px;">
+          <div style="text-align:center;padding:16px;background:#F9FAFB;border-radius:8px;">
+            <div style="font-size:24px;font-weight:700;color:#111827;">4.2h</div>
+            <div style="font-size:12px;color:#6B7280;margin-top:4px;">平均审核时长</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:#F9FAFB;border-radius:8px;">
+            <div style="font-size:24px;font-weight:700;color:#111827;">88%</div>
+            <div style="font-size:12px;color:#6B7280;margin-top:4px;">通过率</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:#F9FAFB;border-radius:8px;">
+            <div style="font-size:24px;font-weight:700;color:#FF4D4F;">${pending}</div>
+            <div style="font-size:12px;color:#6B7280;margin-top:4px;">待审核</div>
+          </div>
+        </div>
+      `;
+    }
+  });
+}
+
+// --- SkillHub Event Listeners ---
+
+// Skills page: status tabs
+document.querySelector('[data-page-panel="skills"]')?.addEventListener('click', (e) => {
+  // Status tab
+  const tab = e.target.closest('.af-skill-tabs__item');
+  if (tab) {
+    skillStatusFilter = tab.dataset.skillStatus || '';
+    skillPage = 1;
+    renderSkillsPage();
+    return;
+  }
+
+  // View skill
+  const viewBtn = e.target.closest('[data-skill-view]');
+  if (viewBtn) {
+    openSkillDetail(viewBtn.dataset.skillView);
+    return;
+  }
+
+  // Pagination
+  const pageBtn = e.target.closest('[data-skill-page]');
+  if (pageBtn) {
+    const p = parseInt(pageBtn.dataset.skillPage);
+    if (p >= 1) {
+      skillPage = p;
+      renderSkillsPage();
+    }
+    return;
+  }
+
+  // Table row click
+  const row = e.target.closest('tr[data-skill-id]');
+  if (row && !e.target.closest('button') && !e.target.closest('.af-checkbox')) {
+    openSkillDetail(row.dataset.skillId);
+    return;
+  }
+});
+
+// Skills page: search
+document.getElementById('skill-search')?.addEventListener('input', (e) => {
+  skillSearch = e.target.value;
+  skillPage = 1;
+  renderSkillsPage();
+});
+
+// Skills page: filters
+document.getElementById('skill-category-filter')?.addEventListener('change', (e) => {
+  skillCategoryFilter = e.target.value;
+  skillPage = 1;
+  renderSkillsPage();
+});
+
+document.getElementById('skill-type-filter')?.addEventListener('change', (e) => {
+  skillTypeFilter = e.target.value;
+  skillPage = 1;
+  renderSkillsPage();
+});
+
+document.getElementById('skill-reset-filters')?.addEventListener('click', () => {
+  skillSearch = '';
+  skillStatusFilter = '';
+  skillCategoryFilter = '';
+  skillTypeFilter = '';
+  skillPage = 1;
+  document.getElementById('skill-search').value = '';
+  document.getElementById('skill-category-filter').value = '';
+  document.getElementById('skill-type-filter').value = '';
+  renderSkillsPage();
+});
+
+// Skill detail: back button
+document.querySelector('[data-back-skills]')?.addEventListener('click', () => {
+  selectedSkillId = null;
+  setPage('skills');
+});
+
+// Skill detail: tabs
+document.querySelector('[data-page-panel="skill-detail"]')?.addEventListener('click', (e) => {
+  const tab = e.target.closest('.af-tabs__item');
+  if (tab && tab.dataset.tab) {
+    skillActiveTab = tab.dataset.tab;
+    document.querySelectorAll('[data-page-panel="skill-detail"] .af-tabs__item').forEach(t => {
+      t.classList.toggle('af-tabs__item--active', t.dataset.tab === skillActiveTab);
+    });
+    const skill = SKILLS.find(s => s.id === selectedSkillId);
+    if (skill) renderSkillTabContent(skill);
+  }
+});
+
+// Review page: tabs
+document.querySelector('[data-page-panel="review"]')?.addEventListener('click', (e) => {
+  const tab = e.target.closest('.af-review-tabs__item');
+  if (tab) {
+    reviewStatusFilter = tab.dataset.reviewStatus || '';
+    renderReviewPage();
+    return;
+  }
+
+  const viewBtn = e.target.closest('[data-skill-view]');
+  if (viewBtn) {
+    openSkillDetail(viewBtn.dataset.skillView);
+    return;
+  }
+
+  const reviewBtn = e.target.closest('[data-review-skill]');
+  if (reviewBtn) {
+    openSkillDetail(reviewBtn.dataset.reviewSkill);
+    return;
+  }
+});
+
+// Categories page: sub-tabs
+document.querySelector('[data-page-panel="categories"]')?.addEventListener('click', (e) => {
+  const tab = e.target.closest('.af-cat-tabs__item');
+  if (tab) {
+    catSubTab = tab.dataset.catTab || 'categories';
+    renderCategoriesPage();
+  }
+});
+
+// Developers page: type tabs
+document.querySelector('[data-page-panel="developers"]')?.addEventListener('click', (e) => {
+  const tab = e.target.closest('.af-dev-tabs__item');
+  if (tab) {
+    devTypeFilter = tab.dataset.devType || '';
+    renderDevelopersPage();
+  }
+});
+
+
+// ============================================================
+// 11. Initialization
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
   // Inject icons into all [data-icon] elements

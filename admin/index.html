@@ -53,7 +53,30 @@
     </button>
     <button class="af-sidebar__menu-item" data-page="templates">
       <span class="af-icon" data-icon="layout"></span>
-      <span>实例模板</span>
+      <span>智能体模板</span>
+    </button>
+
+    <!-- Group 2: SkillHub -->
+    <div class="af-sidebar__group-title">SkillHub</div>
+    <button class="af-sidebar__menu-item" data-page="skills">
+      <span class="af-icon" data-icon="zap"></span>
+      <span>技能管理</span>
+    </button>
+    <button class="af-sidebar__menu-item" data-page="review">
+      <span class="af-icon" data-icon="check"></span>
+      <span>审核中心</span>
+    </button>
+    <button class="af-sidebar__menu-item" data-page="categories">
+      <span class="af-icon" data-icon="folder"></span>
+      <span>分类管理</span>
+    </button>
+    <button class="af-sidebar__menu-item" data-page="developers">
+      <span class="af-icon" data-icon="users"></span>
+      <span>开发者</span>
+    </button>
+    <button class="af-sidebar__menu-item" data-page="analytics">
+      <span class="af-icon" data-icon="bar-chart-2"></span>
+      <span>数据分析</span>
     </button>
   </aside>
 
@@ -193,8 +216,8 @@
     <section class="af-page" data-page-panel="templates">
       <div class="af-page-header">
         <div>
-          <h2>实例模板</h2>
-          <p class="af-page-header__sub">管理预配置的实例模板蓝图</p>
+          <h2>智能体模板</h2>
+          <p class="af-page-header__sub">管理预配置的智能体模板蓝图</p>
         </div>
         <div class="af-page-header__actions">
           <button class="af-btn af-btn--primary" id="create-template-btn"><span class="af-icon" data-icon="plus"></span> 创建模板</button>
@@ -251,6 +274,314 @@
         <span class="af-icon" data-icon="cpu" style="font-size:32px;display:block;margin-bottom:12px;"></span>
         <p style="font-size:15px;">功能开发中...</p>
       </div>
+    </section>
+
+    <!-- --------------------------------------------------------
+         SkillHub: Skills Page
+         -------------------------------------------------------- -->
+    <section class="af-page" data-page-panel="skills">
+
+      <!-- Page Header -->
+      <div class="af-page-header">
+        <div>
+          <h2>技能管理</h2>
+          <p class="af-page-header__sub">管理 SkillHub 技能全生命周期</p>
+        </div>
+        <div class="af-page-header__actions">
+          <button class="af-btn af-btn--primary" id="create-skill-btn"><span class="af-icon" data-icon="plus"></span> 创建技能</button>
+        </div>
+      </div>
+
+      <!-- Status Tabs -->
+      <div class="af-skill-tabs">
+        <button class="af-skill-tabs__item af-skill-tabs__item--active" data-skill-status="">全部(<span class="af-skill-tabs__count">0</span>)</button>
+        <button class="af-skill-tabs__item" data-skill-status="published">已发布(<span class="af-skill-tabs__count">0</span>)</button>
+        <button class="af-skill-tabs__item" data-skill-status="reviewing">审核中(<span class="af-skill-tabs__count">0</span>)</button>
+        <button class="af-skill-tabs__item" data-skill-status="draft">草稿(<span class="af-skill-tabs__count">0</span>)</button>
+        <button class="af-skill-tabs__item" data-skill-status="suspended">已暂停(<span class="af-skill-tabs__count">0</span>)</button>
+      </div>
+
+      <!-- Filter Toolbar -->
+      <div class="af-toolbar">
+        <div class="af-toolbar__filters">
+          <div class="af-toolbar__search-wrap">
+            <span class="af-icon af-search-icon" data-icon="search"></span>
+            <input class="af-input af-search" id="skill-search" placeholder="搜索技能名称或ID...">
+          </div>
+          <select class="af-input af-select" id="skill-category-filter">
+            <option value="">全部分类</option>
+            <option value="web">网页与前端</option>
+            <option value="programming">编程代理</option>
+            <option value="git">Git与GitHub</option>
+            <option value="devops">开发运维与云计算</option>
+            <option value="browser">浏览器与自动化</option>
+            <option value="media">图像视频</option>
+            <option value="research">搜索研究</option>
+            <option value="ai">AI与大语言模型</option>
+            <option value="productivity">生产力</option>
+            <option value="marketing">市场营销与销售</option>
+            <option value="comms">通信</option>
+            <option value="data">数据分析</option>
+            <option value="finance">金融</option>
+          </select>
+          <select class="af-input af-select" id="skill-type-filter">
+            <option value="">全部类型</option>
+            <option value="prompt">Prompt</option>
+            <option value="tool">Tool</option>
+            <option value="workflow">Workflow</option>
+            <option value="composite">Composite</option>
+          </select>
+          <button class="af-btn af-btn--ghost af-btn--sm" id="skill-reset-filters">重置</button>
+        </div>
+        <div class="af-toolbar__info" id="skill-toolbar-info">
+          <!-- JS renders "Showing X - Y of Z results" -->
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="af-table__wrapper">
+        <table class="af-table">
+          <thead>
+            <tr>
+              <th style="width:32px;"><div class="af-checkbox" data-select-all="skills"></div></th>
+              <th>名称</th>
+              <th>分类</th>
+              <th>类型</th>
+              <th>作者</th>
+              <th>版本</th>
+              <th>状态</th>
+              <th>安装量</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="skill-table-body">
+            <!-- JS will render rows -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="af-pagination" id="skill-pagination">
+        <!-- JS renders pagination -->
+      </div>
+
+    </section>
+
+    <!-- --------------------------------------------------------
+         SkillHub: Review Page
+         -------------------------------------------------------- -->
+    <section class="af-page" data-page-panel="review">
+
+      <!-- Page Header -->
+      <div class="af-page-header">
+        <div>
+          <h2>审核中心</h2>
+          <p class="af-page-header__sub">处理技能审核请求</p>
+        </div>
+      </div>
+
+      <!-- Status Tabs -->
+      <div class="af-review-tabs">
+        <button class="af-review-tabs__item af-review-tabs__item--active" data-review-status="reviewing">待审核(12)</button>
+        <button class="af-review-tabs__item" data-review-status="approved">已通过(245)</button>
+        <button class="af-review-tabs__item" data-review-status="rejected">已驳回(18)</button>
+        <button class="af-review-tabs__item" data-review-status="">全部</button>
+      </div>
+
+      <!-- Table -->
+      <div class="af-table__wrapper">
+        <table class="af-table">
+          <thead>
+            <tr>
+              <th>技能名称</th>
+              <th>版本</th>
+              <th>审核类型</th>
+              <th>提交人</th>
+              <th>提交时间</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="review-table-body">
+            <!-- JS will render rows -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="af-pagination" id="review-pagination">
+        <!-- JS renders pagination -->
+      </div>
+
+    </section>
+
+    <!-- --------------------------------------------------------
+         SkillHub: Categories Page
+         -------------------------------------------------------- -->
+    <section class="af-page" data-page-panel="categories">
+
+      <!-- Page Header -->
+      <div class="af-page-header">
+        <div>
+          <h2>分类管理</h2>
+          <p class="af-page-header__sub">管理技能分类与标签体系</p>
+        </div>
+        <div class="af-page-header__actions">
+          <button class="af-btn af-btn--primary" id="create-category-btn"><span class="af-icon" data-icon="plus"></span> 新建分类</button>
+        </div>
+      </div>
+
+      <!-- Sub Tabs -->
+      <div class="af-cat-tabs">
+        <button class="af-cat-tabs__item af-cat-tabs__item--active" data-cat-tab="categories">分类</button>
+        <button class="af-cat-tabs__item" data-cat-tab="tags">标签</button>
+      </div>
+
+      <!-- Content Area -->
+      <div id="categories-content">
+        <!-- JS renders category/tag table -->
+      </div>
+
+    </section>
+
+    <!-- --------------------------------------------------------
+         SkillHub: Developers Page
+         -------------------------------------------------------- -->
+    <section class="af-page" data-page-panel="developers">
+
+      <!-- Page Header -->
+      <div class="af-page-header">
+        <div>
+          <h2>开发者管理</h2>
+          <p class="af-page-header__sub">管理有权提交技能的开发者</p>
+        </div>
+        <div class="af-page-header__actions">
+          <button class="af-btn af-btn--primary" id="invite-developer-btn"><span class="af-icon" data-icon="plus"></span> 邀请开发者</button>
+        </div>
+      </div>
+
+      <!-- Status Tabs -->
+      <div class="af-dev-tabs">
+        <button class="af-dev-tabs__item af-dev-tabs__item--active" data-dev-type="">全部(36)</button>
+        <button class="af-dev-tabs__item" data-dev-type="official">官方(5)</button>
+        <button class="af-dev-tabs__item" data-dev-type="community">社区(28)</button>
+        <button class="af-dev-tabs__item" data-dev-type="enterprise">企业(3)</button>
+        <button class="af-dev-tabs__item" data-dev-type="disabled">已禁用(0)</button>
+      </div>
+
+      <!-- Table -->
+      <div class="af-table__wrapper">
+        <table class="af-table">
+          <thead>
+            <tr>
+              <th>开发者</th>
+              <th>类型</th>
+              <th>技能数</th>
+              <th>已发布</th>
+              <th>状态</th>
+              <th>加入时间</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="developer-table-body">
+            <!-- JS will render rows -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="af-pagination" id="developer-pagination">
+        <!-- JS renders pagination -->
+      </div>
+
+    </section>
+
+    <!-- --------------------------------------------------------
+         SkillHub: Analytics Page
+         -------------------------------------------------------- -->
+    <section class="af-page" data-page-panel="analytics">
+
+      <!-- Page Header -->
+      <div class="af-page-header">
+        <div>
+          <h2>数据分析</h2>
+          <p class="af-page-header__sub">SkillHub 运营数据概览</p>
+        </div>
+        <div class="af-page-header__actions">
+          <select class="af-input af-select" id="analytics-time-range">
+            <option value="7d">近7天</option>
+            <option value="30d">近30天</option>
+            <option value="90d">近90天</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Metric Cards -->
+      <div class="af-metric-cards" id="skill-analytics-cards">
+        <!-- JS will render metric cards -->
+      </div>
+
+      <!-- Chart Grid -->
+      <div class="af-chart-grid">
+        <div class="af-chart-container">
+          <span class="af-chart-container__title">安装趋势</span>
+          <div class="af-chart-placeholder"></div>
+        </div>
+        <div class="af-chart-container">
+          <span class="af-chart-container__title">分类分布</span>
+          <div class="af-chart-placeholder"></div>
+        </div>
+        <div class="af-chart-container">
+          <span class="af-chart-container__title">热门技能 Top 10</span>
+          <div class="af-chart-placeholder"></div>
+        </div>
+        <div class="af-chart-container">
+          <span class="af-chart-container__title">审核效率</span>
+          <div class="af-chart-placeholder"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- --------------------------------------------------------
+         SkillHub: Skill Detail Page
+         -------------------------------------------------------- -->
+    <section class="af-page" data-page-panel="skill-detail">
+
+      <div class="af-detail-header">
+        <div style="display:flex;align-items:center;gap:16px;">
+          <button type="button" class="af-detail-back" data-back-skills>
+            <span class="af-icon" data-icon="chevron-left"></span>
+            返回列表
+          </button>
+          <h2 id="detail-skill-name">—</h2>
+          <span id="detail-skill-status"></span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="af-btn af-btn--default af-btn--sm" data-action="edit-skill">编辑</button>
+          <button type="button" class="af-btn af-btn--default af-btn--sm" data-action="suspend-skill">暂停</button>
+          <button type="button" class="af-btn af-btn--default af-btn--sm" data-action="skill-more">⋯</button>
+        </div>
+      </div>
+
+      <!-- Sub info line -->
+      <div class="af-detail-meta">
+        <span id="detail-skill-meta">— · — · —</span>
+      </div>
+
+      <!-- Tabs -->
+      <div class="af-tabs">
+        <div class="af-tabs__item af-tabs__item--active" data-tab="skill-info">基本信息</div>
+        <div class="af-tabs__item" data-tab="skill-config">技能配置</div>
+        <div class="af-tabs__item" data-tab="skill-versions">版本历史</div>
+        <div class="af-tabs__item" data-tab="skill-usage">使用数据</div>
+        <div class="af-tabs__item" data-tab="skill-audit">审核记录</div>
+      </div>
+
+      <!-- Tab Content -->
+      <div id="skill-tab-content">
+        <!-- JS renders tab content -->
+      </div>
+
     </section>
 
   </main>

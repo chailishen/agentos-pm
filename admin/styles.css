@@ -3234,3 +3234,560 @@ body {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* ============================================================
+   SKILLHUB MODULE
+   ============================================================ */
+
+/* ---------- 1. Skill Status Tabs ---------- */
+.af-skill-tabs,
+.af-review-tabs,
+.af-cat-tabs,
+.af-dev-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 4px;
+  background: #F5F5F5;
+  border-radius: 8px;
+}
+
+.af-skill-tabs__item,
+.af-review-tabs__item,
+.af-cat-tabs__item,
+.af-dev-tabs__item {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #6B7280;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+
+.af-skill-tabs__item:hover,
+.af-review-tabs__item:hover,
+.af-cat-tabs__item:hover,
+.af-dev-tabs__item:hover {
+  color: #374151;
+}
+
+.af-skill-tabs__item--active,
+.af-review-tabs__item--active,
+.af-cat-tabs__item--active,
+.af-dev-tabs__item--active {
+  background: #FFFFFF;
+  color: #111827;
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.af-skill-tabs__count,
+.af-review-tabs__count,
+.af-cat-tabs__count,
+.af-dev-tabs__count {
+  margin-left: 4px;
+  font-size: 11px;
+  color: #9CA3AF;
+}
+
+.af-skill-tabs__item--active .af-skill-tabs__count,
+.af-review-tabs__item--active .af-review-tabs__count,
+.af-cat-tabs__item--active .af-cat-tabs__count,
+.af-dev-tabs__item--active .af-dev-tabs__count {
+  color: #6B7280;
+}
+
+/* ---------- 2. Skill Table Name Cell ---------- */
+.af-skill-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.af-skill-name-cell__icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #EEF2FF, #E0E7FF);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.af-skill-name-cell__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.af-skill-name-cell__name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #111827;
+}
+
+.af-skill-name-cell__id {
+  font-size: 11px;
+  color: #9CA3AF;
+  font-family: var(--font-family-code);
+}
+
+/* ---------- 3. Skill Type Badge ---------- */
+.af-type-badge {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.af-type-badge--prompt {
+  background: #E6F4FF;
+  color: #1677FF;
+}
+
+.af-type-badge--tool {
+  background: #F6FFED;
+  color: #52C41A;
+}
+
+.af-type-badge--workflow {
+  background: #F5F3FF;
+  color: #7C3AED;
+}
+
+.af-type-badge--composite {
+  background: #FFF7ED;
+  color: #EA580C;
+}
+
+/* ---------- 4. Author Badge ---------- */
+.af-author-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.af-author-badge__type {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.af-author-badge__type--official {
+  background: #E6F4FF;
+  color: #1677FF;
+}
+
+.af-author-badge__type--community {
+  background: #F6FFED;
+  color: #52C41A;
+}
+
+.af-author-badge__type--enterprise {
+  background: #F5F3FF;
+  color: #7C3AED;
+}
+
+/* ---------- 5. Skill Detail Header ---------- */
+.af-skill-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.af-skill-detail-header__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.af-skill-detail-header__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.af-skill-detail-header__meta {
+  font-size: 12px;
+  color: #6B7280;
+  font-family: var(--font-family-code);
+}
+
+/* ---------- 6. Skill Info Card ---------- */
+.af-skill-info-card {
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.af-skill-info-card__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.af-skill-info-card__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #EEF2FF, #C7D2FE);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.af-skill-info-card__title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0 0 4px;
+}
+
+.af-skill-info-card__desc {
+  font-size: 13px;
+  color: #6B7280;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.af-skill-info-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+/* ---------- 7. Skill Tag ---------- */
+.af-skill-tag {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.af-skill-tag--blue {
+  background: #DBEAFE;
+  color: #1D4ED8;
+}
+
+.af-skill-tag--orange {
+  background: #FED7AA;
+  color: #C2410C;
+}
+
+.af-skill-tag--purple {
+  background: #E9D5FF;
+  color: #7C3AED;
+}
+
+.af-skill-tag--red {
+  background: #FECACA;
+  color: #DC2626;
+}
+
+.af-skill-tag--cyan {
+  background: #CFFAFE;
+  color: #0E7490;
+}
+
+.af-skill-tag--muted {
+  background: #F3F4F6;
+  color: #6B7280;
+}
+
+/* ---------- 8. Review Diff Panel ---------- */
+.af-review-diff {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.af-review-diff__panel {
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.af-review-diff__panel-head {
+  padding: 10px 16px;
+  background: #FAFAFA;
+  border-bottom: 1px solid #E5E7EB;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6B7280;
+}
+
+.af-review-diff__panel-body {
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  font-family: var(--font-family-code);
+  white-space: pre-wrap;
+}
+
+.af-review-diff__add {
+  background: #F0FDF4;
+  color: #166534;
+}
+
+.af-review-diff__del {
+  background: #FEF2F2;
+  color: #991B1B;
+  text-decoration: line-through;
+}
+
+/* ---------- 9. Review Action Panel ---------- */
+.af-review-action {
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.af-review-action__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 16px;
+}
+
+.af-review-action__radios {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.af-review-action__radio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+}
+
+.af-review-action__radio input[type="radio"] {
+  accent-color: #3B82F6;
+}
+
+.af-review-action__textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 10px 12px;
+  border: 1px solid #D9D9D9;
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: inherit;
+  resize: vertical;
+  outline: none;
+}
+
+.af-review-action__textarea:focus {
+  border-color: #3B82F6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+}
+
+.af-review-action__btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ---------- 10. Category Drag Handle ---------- */
+.af-drag-handle {
+  cursor: grab;
+  color: #D1D5DB;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.af-drag-handle:hover {
+  color: #9CA3AF;
+}
+
+/* ---------- 11. Analytics Stat Trend ---------- */
+.af-stat-trend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.af-stat-trend--up {
+  color: #52C41A;
+}
+
+.af-stat-trend--down {
+  color: #FF4D4F;
+}
+
+/* ---------- 12. Skill Config Preview (Code Block) ---------- */
+.af-code-preview {
+  background: #1E293B;
+  border-radius: 8px;
+  padding: 16px 20px;
+  overflow-x: auto;
+}
+
+.af-code-preview code {
+  font-family: var(--font-family-code);
+  font-size: 12px;
+  line-height: 1.6;
+  color: #E2E8F0;
+  white-space: pre-wrap;
+}
+
+.af-code-preview__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.af-code-preview__lang {
+  font-size: 11px;
+  color: #94A3B8;
+  font-family: var(--font-family-code);
+}
+
+/* ---------- 13. Version History Timeline ---------- */
+.af-version-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.af-version-timeline__item {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid #F3F4F6;
+}
+
+.af-version-timeline__item:last-child {
+  border-bottom: none;
+}
+
+.af-version-timeline__marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.af-version-timeline__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #3B82F6;
+  flex-shrink: 0;
+}
+
+.af-version-timeline__dot--current {
+  width: 12px;
+  height: 12px;
+  background: #3B82F6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.af-version-timeline__dot--old {
+  background: #D1D5DB;
+}
+
+.af-version-timeline__line {
+  width: 2px;
+  flex: 1;
+  background: #E5E7EB;
+  margin-top: 4px;
+}
+
+.af-version-timeline__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.af-version-timeline__ver {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.af-version-timeline__date {
+  font-size: 11px;
+  color: #9CA3AF;
+  margin-left: 8px;
+  font-family: var(--font-family-code);
+}
+
+.af-version-timeline__changelog {
+  font-size: 13px;
+  color: #374151;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.af-version-timeline__reviewer {
+  font-size: 11px;
+  color: #6B7280;
+  margin-top: 4px;
+}
+
+/* ---------- 14. Developer Card in Table ---------- */
+.af-dev-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.af-dev-cell__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #E0E7FF, #C7D2FE);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4338CA;
+  flex-shrink: 0;
+}
+
+.af-dev-cell__name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #111827;
+}
+
+/* Skill detail meta line */
+.af-detail-meta {
+  font-size: 12px;
+  color: #6B7280;
+  font-family: var(--font-family-code);
+  margin-bottom: 16px;
+  margin-top: -12px;
+}
+
+/* af-detail-back reset */
+.af-detail-back {
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: inherit;
+}
