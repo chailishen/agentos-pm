@@ -409,6 +409,7 @@ function setChat2Agent(agentId) {
     chip.classList.toggle("active", chip.dataset.chat2SelectAgent === agentId);
   });
   if (workspace?.classList.contains("chat2-agent-settings-open")) renderChat2AgentSettingsDrawer();
+  if (typeof syncQuickAgent === "function") syncQuickAgent(agentId);
 }
 
 function getAgentDef(agentId) {
@@ -2044,6 +2045,184 @@ document.querySelector(".composer").addEventListener("submit", (event) => {
   event.preventDefault();
   const railMode = document.querySelector(".rail-item.active")?.dataset.mode;
   setView(railMode === "chat2" ? "chat2" : "chat");
+});
+
+const quickAgentEl = document.querySelector("[data-quick-agent]");
+const quickAgentOrb = document.querySelector("[data-quick-agent-orb]");
+const quickAgentInput = document.querySelector("[data-quick-agent-input]");
+const quickAgentResult = document.querySelector("[data-quick-agent-result]");
+const quickAgentTextMode = document.querySelector("[data-quick-agent-text-mode]");
+const quickAgentVoiceMode = document.querySelector("[data-quick-agent-voice-mode]");
+const quickAgentMeta = {
+  lobster: { name: "龙虾管家", avatar: "🦞", jobName: "龙虾管家快捷任务" },
+  pm: { name: "产品经理", avatar: "👩‍💼", jobName: "产品需求快捷任务" },
+  organizer: { name: "资料整理大师", avatar: "📁", jobName: "资料整理快捷任务" }
+};
+let quickAgentActive = chat2ActiveAgent || "lobster";
+
+function getQuickAgentContext() {
+  const mode = document.querySelector(".rail-item.active")?.dataset.mode || "chat2";
+  const map = {
+    chat2: { label: "聊天", hint: "将使用当前选中的智能体处理任务，并沉淀到聊天会话。" },
+    chat: { label: "聊天", hint: "将创建一条快捷聊天任务，并同步到当前会话。" },
+    experts: { label: "智能体", hint: "将优先使用正在查看或选择的智能体处理任务。" },
+    connect: { label: "集成", hint: "可描述要连接的应用，助手会引导到对应集成配置。" },
+    channel: { label: "IM频道", hint: "可描述要接入的 IM 渠道，助手会检查智能体绑定状态。" },
+    schedule: { label: "任务", hint: "识别到提醒、每天、每周等表达时，会预填定时任务。" },
+    skills: { label: "技能", hint: "输入 / 可以模拟选择技能，再交给当前智能体执行。" },
+    files: { label: "文件", hint: "将携带当前文件空间上下文，适合整理、摘要或生成文件。" }
+  };
+  return map[mode] || map.chat2;
+}
+
+function syncQuickAgent(agentId = quickAgentActive) {
+  if (!quickAgentEl) return;
+  quickAgentActive = quickAgentMeta[agentId] ? agentId : "lobster";
+  const meta = quickAgentMeta[quickAgentActive];
+  const ctx = getQuickAgentContext();
+  document.querySelectorAll("[data-quick-agent-avatar], [data-quick-agent-current-avatar]").forEach((el) => {
+    el.textContent = meta.avatar;
+  });
+  const voiceAvatar = document.querySelector("[data-quick-agent-voice-avatar]");
+  if (voiceAvatar) voiceAvatar.textContent = meta.avatar;
+  const nameEl = document.querySelector("[data-quick-agent-name]");
+  const contextEl = document.querySelector("[data-quick-agent-context]");
+  const hintEl = document.querySelector("[data-quick-agent-hint]");
+  if (nameEl) nameEl.textContent = meta.name;
+  if (contextEl) contextEl.textContent = `当前页面：${ctx.label}`;
+  if (hintEl) hintEl.textContent = ctx.hint;
+  document.querySelectorAll("[data-quick-agent-select]").forEach((button) => {
+    const on = button.dataset.quickAgentSelect === quickAgentActive;
+    button.classList.toggle("active", on);
+    button.setAttribute("aria-selected", on ? "true" : "false");
+  });
+}
+
+function setQuickAgentState(state) {
+  if (!quickAgentEl) return;
+  quickAgentEl.dataset.state = state;
+  const open = state !== "dock";
+  quickAgentOrb?.setAttribute("aria-expanded", open ? "true" : "false");
+  document.querySelector("[data-quick-agent-panel]")?.setAttribute("aria-hidden", open ? "false" : "true");
+  if (quickAgentTextMode) quickAgentTextMode.hidden = state === "voice";
+  if (quickAgentVoiceMode) quickAgentVoiceMode.hidden = state !== "voice";
+  syncQuickAgent();
+  if (state === "open") window.setTimeout(() => quickAgentInput?.focus(), 80);
+}
+
+function quickAgentEscape(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[ch]);
+}
+
+function appendQuickAgentMessage(task) {
+  const messages = document.querySelector('[data-panel="chat2"] .messages');
+  if (!messages) return;
+  const meta = quickAgentMeta[quickAgentActive];
+  const safeTask = quickAgentEscape(task);
+  const safeName = quickAgentEscape(meta.name);
+  messages.insertAdjacentHTML(
+    "beforeend",
+    `
+      <div class="message user">
+        <div class="bubble user-bubble">${safeTask}</div>
+        <div class="mini-avatar">👩‍💻</div>
+      </div>
+      <div class="message assistant">
+        <div class="bot-badge"><i data-icon="bot"></i></div>
+        <div class="bubble assistant-bubble">
+          <p><b>${safeName}</b> 已通过全局悬浮球接收任务。</p>
+          <p>原型演示：后续会根据页面上下文调用技能、文件、集成或 IM 渠道，并把结果沉淀到当前会话。</p>
+        </div>
+      </div>
+    `
+  );
+  messages.querySelectorAll("[data-icon]").forEach(hydrateDataIconNode);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function submitQuickAgentTask(rawTask) {
+  const task = rawTask.trim();
+  if (!task) {
+    quickAgentInput?.focus();
+    return;
+  }
+  const scheduleLike = /(每天|每周|每月|提醒|定时|自动|周期|早上|晚上|上午|下午|明天)/.test(task);
+  const meta = quickAgentMeta[quickAgentActive];
+  if (scheduleLike) {
+    setMode("schedule");
+    document.querySelector("[data-new-job-name]").value = meta.jobName;
+    document.querySelector("[data-new-job-prompt]").value = task;
+    const agentSelect = document.querySelector("[data-new-job-agent]");
+    if (agentSelect) agentSelect.value = meta.name;
+    openJobModal();
+    if (quickAgentResult) {
+      quickAgentResult.hidden = false;
+      quickAgentResult.textContent = "已识别为定时/提醒任务，已为你打开任务创建弹窗并预填内容。";
+    }
+  } else {
+    setMode("chat2");
+    setChat2Agent(quickAgentActive);
+    setView("chat2", true);
+    if (prompt) prompt.value = task;
+    if (threadTitle) threadTitle.textContent = task;
+    appendQuickAgentMessage(task);
+    if (quickAgentResult) {
+      quickAgentResult.hidden = false;
+      quickAgentResult.textContent = `已提交给「${meta.name}」，任务已沉淀到聊天会话。`;
+    }
+  }
+  if (quickAgentInput) quickAgentInput.value = "";
+  showDriveToast("快捷智能体：任务已提交");
+}
+
+quickAgentOrb?.addEventListener("click", () => setQuickAgentState("open"));
+
+document.querySelector("[data-quick-agent-close]")?.addEventListener("click", () => setQuickAgentState("dock"));
+
+document.querySelector("[data-quick-agent-voice]")?.addEventListener("click", () => {
+  setQuickAgentState("voice");
+  const voiceText = document.querySelector("[data-quick-agent-voice-text]");
+  if (voiceText) voiceText.textContent = `正在听取「${quickAgentMeta[quickAgentActive].name}」任务`;
+});
+
+document.querySelector("[data-quick-agent-text]")?.addEventListener("click", () => setQuickAgentState("open"));
+document.querySelector("[data-quick-agent-hangup]")?.addEventListener("click", () => setQuickAgentState("dock"));
+
+document.querySelector("[data-quick-agent-cycle]")?.addEventListener("click", () => {
+  const ids = Object.keys(quickAgentMeta);
+  const next = ids[(ids.indexOf(quickAgentActive) + 1) % ids.length];
+  syncQuickAgent(next);
+});
+
+document.querySelectorAll("[data-quick-agent-select]").forEach((button) => {
+  button.addEventListener("click", () => syncQuickAgent(button.dataset.quickAgentSelect));
+});
+
+document.querySelector("[data-quick-agent-form]")?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  submitQuickAgentTask(quickAgentInput?.value || "");
+});
+
+document.querySelector("[data-quick-agent-attach]")?.addEventListener("click", () => {
+  const ctx = getQuickAgentContext();
+  showDriveToast(`演示：已携带「${ctx.label}」页面上下文`);
+});
+
+document.querySelectorAll("[data-quick-agent-mode], [data-quick-agent-more]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const label = button.textContent.trim() || "更多";
+    showDriveToast(`演示：${label}能力即将展开`);
+  });
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && quickAgentEl?.dataset.state !== "dock") setQuickAgentState("dock");
 });
 
 function hydrateDataIconNode(node) {

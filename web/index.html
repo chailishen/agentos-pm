@@ -2560,6 +2560,82 @@
       </main>
     </div>
 
+    <section class="quick-agent" data-quick-agent data-state="dock" aria-label="全局智能体快捷入口">
+      <button
+        type="button"
+        class="quick-agent-orb"
+        aria-label="打开快捷智能体"
+        aria-expanded="false"
+        data-quick-agent-orb
+      >
+        <span class="quick-agent-orb__avatar" data-quick-agent-avatar aria-hidden="true">🦞</span>
+        <span class="quick-agent-orb__pulse" aria-hidden="true"></span>
+      </button>
+
+      <div class="quick-agent-panel" data-quick-agent-panel aria-hidden="true">
+        <header class="quick-agent-head">
+          <div class="quick-agent-current">
+            <span class="quick-agent-current__avatar" data-quick-agent-current-avatar aria-hidden="true">🦞</span>
+            <div>
+              <strong data-quick-agent-name>龙虾管家</strong>
+              <span data-quick-agent-context>当前页面：聊天</span>
+            </div>
+          </div>
+          <div class="quick-agent-head__actions">
+            <button type="button" aria-label="切换语音模式" title="语音模式" data-quick-agent-voice><i data-icon="mic"></i></button>
+            <button type="button" aria-label="收起" title="收起" data-quick-agent-close><i data-icon="x"></i></button>
+          </div>
+        </header>
+
+        <div class="quick-agent-body" data-quick-agent-text-mode>
+          <div class="quick-agent-context-card">
+            <i data-icon="sparkles"></i>
+            <span data-quick-agent-hint>将使用当前选中的智能体处理任务。</span>
+          </div>
+
+          <div class="quick-agent-picker" role="listbox" aria-label="选择智能体">
+            <button type="button" class="active" data-quick-agent-select="lobster" role="option" aria-selected="true">
+              <span>🦞</span><strong>龙虾管家</strong>
+            </button>
+            <button type="button" data-quick-agent-select="pm" role="option" aria-selected="false">
+              <span>👩‍💼</span><strong>产品经理</strong>
+            </button>
+            <button type="button" data-quick-agent-select="organizer" role="option" aria-selected="false">
+              <span>📁</span><strong>资料整理大师</strong>
+            </button>
+          </div>
+
+          <form class="quick-agent-compose" data-quick-agent-form>
+            <textarea rows="2" placeholder="发消息或输入 / 选择技能" data-quick-agent-input></textarea>
+            <div class="quick-agent-tools">
+              <div class="quick-agent-tool-left">
+                <button type="button" aria-label="添加上下文" title="添加上下文" data-quick-agent-attach><i data-icon="plus"></i></button>
+                <button type="button" data-quick-agent-mode="fast"><i data-icon="sparkles"></i>快速</button>
+                <button type="button" data-quick-agent-mode="power"><i data-icon="cube"></i>超能模式</button>
+                <button type="button" data-quick-agent-more><i data-icon="grid"></i>更多</button>
+              </div>
+              <button type="submit" class="quick-agent-send" aria-label="发送快捷任务"><i data-icon="arrow-up"></i></button>
+            </div>
+          </form>
+
+          <div class="quick-agent-result" data-quick-agent-result hidden></div>
+        </div>
+
+        <div class="quick-agent-voice" data-quick-agent-voice-mode hidden>
+          <div class="quick-agent-window-dots" aria-hidden="true"><span></span><span></span></div>
+          <div class="quick-agent-voice-avatar" data-quick-agent-voice-avatar aria-hidden="true">🦞</div>
+          <div class="quick-agent-listening" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p data-quick-agent-voice-text>请开始说话</p>
+          <div class="quick-agent-voice-actions">
+            <button type="button" aria-label="切回文字" title="切回文字" data-quick-agent-text><i data-icon="message-circle"></i></button>
+            <button type="button" aria-label="选择智能体" title="选择智能体" data-quick-agent-cycle><i data-icon="bot"></i></button>
+            <button type="button" class="active" aria-label="麦克风" title="麦克风"><i data-icon="mic"></i></button>
+            <button type="button" class="danger" aria-label="挂断" title="挂断" data-quick-agent-hangup><i data-icon="x"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="job-modal-layer" aria-hidden="true">
       <div class="job-modal-backdrop" data-close-job-modal></div>
       <section class="job-modal" role="dialog" aria-modal="true" aria-labelledby="job-modal-title">
