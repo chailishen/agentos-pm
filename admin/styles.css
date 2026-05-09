@@ -3214,10 +3214,6 @@ body {
   display: block;
 }
 
-#create-skill-tag-dropdown {
-  position: relative;
-}
-
 .af-tag-multiselect-trigger {
   width: 100%;
   display: flex;
@@ -3245,24 +3241,21 @@ body {
   color: #9CA3AF;
 }
 
-.af-tag-multiselect__menu {
+/**
+ * 创建技能 — 标签多选浮层（挂在 body 上，避免撑高 modal-body）
+ * 若不保留「池子多选」交互，可删除本块及 script 中 create-skill-tag-float 相关逻辑。
+ */
+.af-tag-multiselect__float {
   display: none;
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(100% + 4px);
-  z-index: 30;
-  max-height: 220px;
+  position: fixed;
+  z-index: 11000;
+  max-height: min(280px, 40vh);
   overflow-y: auto;
   background: #fff;
   border: 1px solid #E5E7EB;
   border-radius: 8px;
   padding: 8px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
-}
-
-.af-tag-multiselect__menu--open {
-  display: block;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
 }
 
 .af-tag-multiselect__option {

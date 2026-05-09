@@ -2780,8 +2780,25 @@ function updateBatchBar() {
 /** When set, modal「确认」执行此函数；返回 false 表示校验失败不关闭弹窗 */
 let modalConfirmAction = null;
 
-/** 创建技能弹窗内「标签下拉」外点击关闭用 */
+/** 创建技能：标签浮层外点击关闭用（监听挂在 document 上） */
 let createSkillModalAbortController = null;
+
+function removeCreateSkillTagFloatPanel() {
+  document.getElementById('create-skill-tag-float-root')?.remove();
+  document.getElementById('create-skill-tag-trigger')?.setAttribute('aria-expanded', 'false');
+}
+
+function positionCreateSkillTagFloat(trigger, floatRoot) {
+  if (!trigger || !floatRoot) return;
+  const r = trigger.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const w = Math.max(Math.min(r.width, 360), 260);
+  let left = r.left;
+  if (left + w > vw - 8) left = Math.max(8, vw - w - 8);
+  floatRoot.style.left = `${left}px`;
+  floatRoot.style.top = `${r.bottom + 4}px`;
+  floatRoot.style.width = `${w}px`;
+}
 
 function showModal(type, data) {
   modalConfirmAction = null;
@@ -2859,6 +2876,7 @@ function hideModal() {
   modalConfirmAction = null;
   createSkillModalAbortController?.abort();
   createSkillModalAbortController = null;
+  removeCreateSkillTagFloatPanel();
   const overlay = document.getElementById('modal-root');
   const container = document.getElementById('modal-container');
   if (container) container.classList.remove('af-modal--create-skill');
@@ -2878,6 +2896,7 @@ function openCreateSkillModal() {
   modalConfirmAction = null;
   createSkillModalAbortController?.abort();
   createSkillModalAbortController = null;
+  removeCreateSkillTagFloatPanel();
   title.textContent = '创建技能';
   container.classList.add('af-modal--create-skill');
 
@@ -2951,49 +2970,66 @@ function openCreateSkillModal() {
           <span id="create-skill-tag-summary">请选择标签（可多选）</span>
           <span class="af-tag-multiselect-trigger__chevron" aria-hidden="true">▼</span>
         </button>
-        <div class="af-tag-multiselect__menu" id="create-skill-tag-panel" role="listbox" aria-multiselectable="true">
-          ${tagCheckboxes}
-        </div>
-        <div class="af-create-skill-form__hint">选项来自「分类管理 → 标签」标签池，与列表页标签一致；可不选。</div>
+        <div class="af-create-skill-form__hint">选项来自「分类管理 → 标签」标签池；点开后在窗口外展开列表，不撑高本弹窗。可不选。</div>
       </div>
     </div>
     <div class="af-create-skill-form__error" id="create-skill-form-error" role="alert"></div>
   `;
 
-  const tagPanel = document.getElementById('create-skill-tag-panel');
   const tagTrigger = document.getElementById('create-skill-tag-trigger');
   const tagSummary = document.getElementById('create-skill-tag-summary');
 
   function updateCreateSkillTagSummary() {
-    const checked = Array.from(body.querySelectorAll('input[name="create-skill-tag"]:checked')).map((cb) => cb.value);
+    const floatRoot = document.getElementById('create-skill-tag-float-root');
+    const checked = floatRoot
+      ? Array.from(floatRoot.querySelectorAll('input[name="create-skill-tag"]:checked')).map((cb) => cb.value)
+      : [];
     if (tagSummary) {
       tagSummary.textContent = checked.length
         ? `已选 ${checked.length} 项：${checked.join('、')}`
         : '请选择标签（可多选）';
     }
-    if (tagTrigger) tagTrigger.setAttribute('aria-expanded', tagPanel?.classList.contains('af-tag-multiselect__menu--open') ? 'true' : 'false');
+    const open = floatRoot && floatRoot.style.display === 'block';
+    if (tagTrigger) tagTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
   tagTrigger?.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    tagPanel?.classList.toggle('af-tag-multiselect__menu--open');
+    let floatRoot = document.getElementById('create-skill-tag-float-root');
+    if (floatRoot && floatRoot.style.display === 'block') {
+      floatRoot.style.display = 'none';
+      updateCreateSkillTagSummary();
+      return;
+    }
+    if (!floatRoot) {
+      floatRoot = document.createElement('div');
+      floatRoot.id = 'create-skill-tag-float-root';
+      floatRoot.className = 'af-tag-multiselect__float';
+      floatRoot.setAttribute('role', 'listbox');
+      floatRoot.setAttribute('aria-multiselectable', 'true');
+      floatRoot.innerHTML = tagCheckboxes;
+      document.body.appendChild(floatRoot);
+      floatRoot.querySelectorAll('input[name="create-skill-tag"]').forEach((cb) => {
+        cb.addEventListener('change', updateCreateSkillTagSummary);
+      });
+    }
+    floatRoot.style.display = 'block';
+    positionCreateSkillTagFloat(tagTrigger, floatRoot);
     updateCreateSkillTagSummary();
   });
 
-  body.querySelectorAll('input[name="create-skill-tag"]').forEach((cb) => {
-    cb.addEventListener('change', updateCreateSkillTagSummary);
-  });
-
   createSkillModalAbortController = new AbortController();
-  body.addEventListener(
-    'click',
+  document.addEventListener(
+    'mousedown',
     (e) => {
-      const root = document.getElementById('create-skill-tag-dropdown');
-      if (!root?.contains(e.target)) {
-        tagPanel?.classList.remove('af-tag-multiselect__menu--open');
-        updateCreateSkillTagSummary();
-      }
+      const floatRoot = document.getElementById('create-skill-tag-float-root');
+      const trig = document.getElementById('create-skill-tag-trigger');
+      if (!floatRoot || floatRoot.style.display !== 'block') return;
+      const t = e.target;
+      if (floatRoot.contains(t) || trig?.contains(t)) return;
+      floatRoot.style.display = 'none';
+      updateCreateSkillTagSummary();
     },
     { capture: true, signal: createSkillModalAbortController.signal },
   );
@@ -3027,7 +3063,10 @@ function submitCreateSkillFromModal() {
   const author = document.getElementById('create-skill-author')?.value.trim() || 'AgentForge';
   const version = document.getElementById('create-skill-version')?.value.trim() || '1.0.0';
   const status = document.getElementById('create-skill-status')?.value || 'draft';
-  const tags = Array.from(document.querySelectorAll('#modal-body input[name="create-skill-tag"]:checked')).map((cb) => cb.value);
+  const floatRoot = document.getElementById('create-skill-tag-float-root');
+  const tags = floatRoot
+    ? Array.from(floatRoot.querySelectorAll('input[name="create-skill-tag"]:checked')).map((cb) => cb.value)
+    : [];
 
   if (!idRaw) {
     setErr('请填写技能 ID。');
