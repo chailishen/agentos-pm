@@ -2777,8 +2777,14 @@ function updateBatchBar() {
   }
 }
 
+/** When set, modal「确认」执行此函数；返回 false 表示校验失败不关闭弹窗 */
+let modalConfirmAction = null;
+
 function showModal(type, data) {
+  modalConfirmAction = null;
   const overlay = document.getElementById('modal-root');
+  const container = document.getElementById('modal-container');
+  if (container) container.classList.remove('af-modal--create-skill');
   const title = document.getElementById('modal-title');
   const body = document.getElementById('modal-body');
   if (!overlay || !title || !body) return;
@@ -2847,8 +2853,180 @@ function showModal(type, data) {
 }
 
 function hideModal() {
+  modalConfirmAction = null;
   const overlay = document.getElementById('modal-root');
+  const container = document.getElementById('modal-container');
+  if (container) container.classList.remove('af-modal--create-skill');
   if (overlay) overlay.classList.remove('af-modal-overlay--visible');
+}
+
+/**
+ * 打开「创建技能」小窗：填写后确认即写入本地 SKILLS 池（原型数据）。
+ */
+function openCreateSkillModal() {
+  const overlay = document.getElementById('modal-root');
+  const container = document.getElementById('modal-container');
+  const title = document.getElementById('modal-title');
+  const body = document.getElementById('modal-body');
+  if (!overlay || !title || !body || !container) return;
+
+  modalConfirmAction = null;
+  title.textContent = '创建技能';
+  container.classList.add('af-modal--create-skill');
+
+  const catOptions = SKILL_CATEGORIES.map(c => `<option value="${c.id}">${escapeHtmlCfg(c.name)}</option>`).join('');
+
+  body.innerHTML = `
+    <p style="margin:0 0 16px;font-size:13px;color:#6B7280;">填写基本信息后加入技能池；技能 ID 用于列表与路由，需唯一（小写字母、数字、连字符）。</p>
+    <div class="af-create-skill-form">
+      <div class="af-create-skill-form__row">
+        <label for="create-skill-id">技能 ID <span style="color:#FF4D4F">*</span></label>
+        <input class="af-input" id="create-skill-id" type="text" placeholder="例如 my-new-skill" autocomplete="off">
+      </div>
+      <div class="af-create-skill-form__row">
+        <label for="create-skill-name">显示名称 <span style="color:#FF4D4F">*</span></label>
+        <input class="af-input" id="create-skill-name" type="text" placeholder="例如 会议纪要助手" autocomplete="off">
+      </div>
+      <div class="af-create-skill-form__row">
+        <label for="create-skill-desc">简介</label>
+        <textarea class="af-input" id="create-skill-desc" rows="3" placeholder="一句话说明技能用途" style="resize:vertical;min-height:72px;"></textarea>
+      </div>
+      <div class="af-create-skill-form__row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <label for="create-skill-category">分类</label>
+          <select class="af-input af-select" id="create-skill-category">${catOptions}</select>
+        </div>
+        <div>
+          <label for="create-skill-type">类型</label>
+          <select class="af-input af-select" id="create-skill-type">
+            <option value="prompt">Prompt</option>
+            <option value="tool">Tool</option>
+            <option value="workflow">Workflow</option>
+            <option value="composite">Composite</option>
+          </select>
+        </div>
+      </div>
+      <div class="af-create-skill-form__row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <label for="create-skill-author-type">作者类型</label>
+          <select class="af-input af-select" id="create-skill-author-type">
+            <option value="official">官方</option>
+            <option value="community">社区</option>
+            <option value="enterprise">企业</option>
+          </select>
+        </div>
+        <div>
+          <label for="create-skill-author">作者名称</label>
+          <input class="af-input" id="create-skill-author" type="text" placeholder="例如 AgentForge">
+        </div>
+      </div>
+      <div class="af-create-skill-form__row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <label for="create-skill-version">版本</label>
+          <input class="af-input" id="create-skill-version" type="text" value="1.0.0" placeholder="SemVer">
+        </div>
+        <div>
+          <label for="create-skill-status">状态</label>
+          <select class="af-input af-select" id="create-skill-status">
+            <option value="draft" selected>草稿</option>
+            <option value="reviewing">审核中</option>
+            <option value="published">已发布</option>
+          </select>
+        </div>
+      </div>
+      <div class="af-create-skill-form__row">
+        <label for="create-skill-tags">标签</label>
+        <input class="af-input" id="create-skill-tags" type="text" placeholder="逗号分隔，如 meeting, calendar">
+        <div class="af-create-skill-form__hint">可选；用于列表与筛选展示</div>
+      </div>
+    </div>
+    <div class="af-create-skill-form__error" id="create-skill-form-error" role="alert"></div>
+  `;
+
+  modalConfirmAction = submitCreateSkillFromModal;
+  overlay.classList.add('af-modal-overlay--visible');
+}
+
+function submitCreateSkillFromModal() {
+  const errEl = document.getElementById('create-skill-form-error');
+  const setErr = (msg) => {
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.classList.add('af-create-skill-form__error--visible');
+    }
+  };
+  const clearErr = () => {
+    if (errEl) {
+      errEl.textContent = '';
+      errEl.classList.remove('af-create-skill-form__error--visible');
+    }
+  };
+  clearErr();
+
+  const idRaw = document.getElementById('create-skill-id')?.value.trim() || '';
+  const name = document.getElementById('create-skill-name')?.value.trim() || '';
+  const desc = document.getElementById('create-skill-desc')?.value.trim() || '';
+  const category = document.getElementById('create-skill-category')?.value || 'productivity';
+  const type = document.getElementById('create-skill-type')?.value || 'prompt';
+  const authorType = document.getElementById('create-skill-author-type')?.value || 'official';
+  const author = document.getElementById('create-skill-author')?.value.trim() || 'AgentForge';
+  const version = document.getElementById('create-skill-version')?.value.trim() || '1.0.0';
+  const status = document.getElementById('create-skill-status')?.value || 'draft';
+  const tagsRaw = document.getElementById('create-skill-tags')?.value.trim() || '';
+  const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
+
+  if (!idRaw) {
+    setErr('请填写技能 ID。');
+    return false;
+  }
+  const id = idRaw.toLowerCase();
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) {
+    setErr('技能 ID 只能使用小写字母、数字和连字符，且不能以连字符开头。');
+    return false;
+  }
+  if (!name) {
+    setErr('请填写显示名称。');
+    return false;
+  }
+  if (SKILLS.some(s => s.id === id)) {
+    setErr('该技能 ID 已存在，请换一个。');
+    return false;
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const installs = 0;
+  const calls7d = 0;
+  const rating = 0;
+  const errorRate = 0;
+
+  SKILLS.push({
+    id,
+    name,
+    desc: desc || `${name}（新建技能）`,
+    category,
+    type,
+    authorType,
+    author,
+    version,
+    status,
+    installs,
+    calls7d,
+    rating,
+    tags,
+    created: today,
+    updated: today,
+    errorRate,
+  });
+
+  const catRow = SKILL_CATEGORIES.find(c => c.id === category);
+  if (catRow) catRow.count = (catRow.count || 0) + 1;
+
+  modalConfirmAction = null;
+  skillPage = 1;
+  if (currentPage === 'skills') renderSkillsPage();
+  if (currentPage === 'review') renderReviewPage();
+  if (currentPage === 'analytics') renderAnalyticsPage();
+  return true;
 }
 
 
@@ -3105,6 +3283,13 @@ document.getElementById('modal-root')?.addEventListener('click', (e) => {
   if (e.target === document.getElementById('modal-root')) hideModal();
 });
 document.getElementById('modal-confirm-btn')?.addEventListener('click', () => {
+  if (modalConfirmAction) {
+    const ok = modalConfirmAction();
+    if (ok === false) return;
+    modalConfirmAction = null;
+    hideModal();
+    return;
+  }
   hideModal();
   selectedInstances.clear();
   updateBatchBar();
@@ -3260,7 +3445,7 @@ const SKILL_TAGS = [
   { name: 'analysis', color: 'cyan', count: 10 },
 ];
 
-const SKILLS = [
+let SKILLS = [
   { id: 'tencent-meeting', name: '腾讯会议', desc: '自动安排和管理腾讯会议，支持日程冲突检测和会议纪要生成', category: 'productivity', type: 'prompt', authorType: 'official', author: 'AgentForge', version: '2.1.0', status: 'published', installs: 1234, calls7d: 892, rating: 4.6, tags: ['meeting', 'calendar'], created: '2026-01-10', updated: '2026-04-15', errorRate: 0.8 },
   { id: 'git-commit-helper', name: 'Git Commit 助手', desc: '自动分析代码变更并生成规范的 commit message，支持 Conventional Commits', category: 'git', type: 'tool', authorType: 'official', author: 'AgentForge', version: '1.5.2', status: 'published', installs: 2156, calls7d: 1523, rating: 4.8, tags: ['code-review', 'automation'], created: '2026-01-05', updated: '2026-04-20', errorRate: 0.3 },
   { id: 'sql-explainer', name: 'SQL 解释器', desc: '解析复杂 SQL 语句，提供可视化执行计划分析和性能优化建议', category: 'data', type: 'prompt', authorType: 'official', author: 'AgentForge', version: '1.3.0', status: 'published', installs: 892, calls7d: 645, rating: 4.5, tags: ['analysis', 'data-viz'], created: '2026-02-01', updated: '2026-03-28', errorRate: 1.2 },
@@ -3855,6 +4040,11 @@ document.querySelector('[data-page-panel="skills"]')?.addEventListener('click', 
     openSkillDetail(row.dataset.skillId);
     return;
   }
+});
+
+// Skills page: create skill
+document.getElementById('create-skill-btn')?.addEventListener('click', () => {
+  openCreateSkillModal();
 });
 
 // Skills page: search

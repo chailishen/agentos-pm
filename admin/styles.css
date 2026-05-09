@@ -3179,6 +3179,41 @@ body {
   border-top: 1px solid #E5E7EB;
 }
 
+.af-modal--create-skill {
+  width: 560px;
+  max-width: 94vw;
+  max-height: 88vh;
+}
+
+.af-create-skill-form__row {
+  margin-bottom: 14px;
+}
+
+.af-create-skill-form__row label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #6B7280;
+  margin-bottom: 6px;
+}
+
+.af-create-skill-form__hint {
+  font-size: 11px;
+  color: #9CA3AF;
+  margin-top: 4px;
+}
+
+.af-create-skill-form__error {
+  font-size: 12px;
+  color: #FF4D4F;
+  margin-top: 8px;
+  display: none;
+}
+
+.af-create-skill-form__error.af-create-skill-form__error--visible {
+  display: block;
+}
+
 /* Modal instance list */
 .af-modal__instance-list {
   display: flex;
