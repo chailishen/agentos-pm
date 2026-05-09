@@ -2973,7 +2973,7 @@ function openCreateSkillModal() {
         <div class="af-create-skill-form__hint">选项来自「分类管理 → 标签」标签池；点开后在窗口外展开列表，不撑高本弹窗。可不选。</div>
       </div>
     </div>
-    <div class="af-create-skill-form__error" id="create-skill-form-error" role="alert"></div>
+    <div class="af-create-skill-form__error" id="create-skill-form-error" role="alert" aria-live="polite" aria-hidden="true"></div>
   `;
 
   const tagTrigger = document.getElementById('create-skill-tag-trigger');
@@ -3044,12 +3044,14 @@ function submitCreateSkillFromModal() {
     if (errEl) {
       errEl.textContent = msg;
       errEl.classList.add('af-create-skill-form__error--visible');
+      errEl.setAttribute('aria-hidden', 'false');
     }
   };
   const clearErr = () => {
     if (errEl) {
       errEl.textContent = '';
       errEl.classList.remove('af-create-skill-form__error--visible');
+      errEl.setAttribute('aria-hidden', 'true');
     }
   };
   clearErr();
