@@ -2780,6 +2780,9 @@ function updateBatchBar() {
 /** When set, modal「确认」执行此函数；返回 false 表示校验失败不关闭弹窗 */
 let modalConfirmAction = null;
 
+/** 创建技能弹窗内「标签下拉」外点击关闭用 */
+let createSkillModalAbortController = null;
+
 function showModal(type, data) {
   modalConfirmAction = null;
   const overlay = document.getElementById('modal-root');
@@ -2854,6 +2857,8 @@ function showModal(type, data) {
 
 function hideModal() {
   modalConfirmAction = null;
+  createSkillModalAbortController?.abort();
+  createSkillModalAbortController = null;
   const overlay = document.getElementById('modal-root');
   const container = document.getElementById('modal-container');
   if (container) container.classList.remove('af-modal--create-skill');
@@ -2871,10 +2876,16 @@ function openCreateSkillModal() {
   if (!overlay || !title || !body || !container) return;
 
   modalConfirmAction = null;
+  createSkillModalAbortController?.abort();
+  createSkillModalAbortController = null;
   title.textContent = '创建技能';
   container.classList.add('af-modal--create-skill');
 
   const catOptions = SKILL_CATEGORIES.map(c => `<option value="${c.id}">${escapeHtmlCfg(c.name)}</option>`).join('');
+  const tagCheckboxes = SKILL_TAGS.map((t) => {
+    const name = escapeHtmlCfg(t.name);
+    return `<label class="af-tag-multiselect__option"><input type="checkbox" name="create-skill-tag" value="${name}"> <span class="af-skill-tag af-skill-tag--${t.color}">${name}</span></label>`;
+  }).join('');
 
   body.innerHTML = `
     <p style="margin:0 0 16px;font-size:13px;color:#6B7280;">填写基本信息后加入技能池；技能 ID 用于列表与路由，需唯一（小写字母、数字、连字符）。</p>
@@ -2934,14 +2945,58 @@ function openCreateSkillModal() {
           </select>
         </div>
       </div>
-      <div class="af-create-skill-form__row">
-        <label for="create-skill-tags">标签</label>
-        <input class="af-input" id="create-skill-tags" type="text" placeholder="逗号分隔，如 meeting, calendar">
-        <div class="af-create-skill-form__hint">可选；用于列表与筛选展示</div>
+      <div class="af-create-skill-form__row" id="create-skill-tag-dropdown">
+        <label id="create-skill-tag-label">标签（多选）</label>
+        <button type="button" class="af-tag-multiselect-trigger" id="create-skill-tag-trigger" aria-expanded="false" aria-labelledby="create-skill-tag-label">
+          <span id="create-skill-tag-summary">请选择标签（可多选）</span>
+          <span class="af-tag-multiselect-trigger__chevron" aria-hidden="true">▼</span>
+        </button>
+        <div class="af-tag-multiselect__menu" id="create-skill-tag-panel" role="listbox" aria-multiselectable="true">
+          ${tagCheckboxes}
+        </div>
+        <div class="af-create-skill-form__hint">选项来自「分类管理 → 标签」标签池，与列表页标签一致；可不选。</div>
       </div>
     </div>
     <div class="af-create-skill-form__error" id="create-skill-form-error" role="alert"></div>
   `;
+
+  const tagPanel = document.getElementById('create-skill-tag-panel');
+  const tagTrigger = document.getElementById('create-skill-tag-trigger');
+  const tagSummary = document.getElementById('create-skill-tag-summary');
+
+  function updateCreateSkillTagSummary() {
+    const checked = Array.from(body.querySelectorAll('input[name="create-skill-tag"]:checked')).map((cb) => cb.value);
+    if (tagSummary) {
+      tagSummary.textContent = checked.length
+        ? `已选 ${checked.length} 项：${checked.join('、')}`
+        : '请选择标签（可多选）';
+    }
+    if (tagTrigger) tagTrigger.setAttribute('aria-expanded', tagPanel?.classList.contains('af-tag-multiselect__menu--open') ? 'true' : 'false');
+  }
+
+  tagTrigger?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    tagPanel?.classList.toggle('af-tag-multiselect__menu--open');
+    updateCreateSkillTagSummary();
+  });
+
+  body.querySelectorAll('input[name="create-skill-tag"]').forEach((cb) => {
+    cb.addEventListener('change', updateCreateSkillTagSummary);
+  });
+
+  createSkillModalAbortController = new AbortController();
+  body.addEventListener(
+    'click',
+    (e) => {
+      const root = document.getElementById('create-skill-tag-dropdown');
+      if (!root?.contains(e.target)) {
+        tagPanel?.classList.remove('af-tag-multiselect__menu--open');
+        updateCreateSkillTagSummary();
+      }
+    },
+    { capture: true, signal: createSkillModalAbortController.signal },
+  );
 
   modalConfirmAction = submitCreateSkillFromModal;
   overlay.classList.add('af-modal-overlay--visible');
@@ -2972,8 +3027,7 @@ function submitCreateSkillFromModal() {
   const author = document.getElementById('create-skill-author')?.value.trim() || 'AgentForge';
   const version = document.getElementById('create-skill-version')?.value.trim() || '1.0.0';
   const status = document.getElementById('create-skill-status')?.value || 'draft';
-  const tagsRaw = document.getElementById('create-skill-tags')?.value.trim() || '';
-  const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
+  const tags = Array.from(document.querySelectorAll('#modal-body input[name="create-skill-tag"]:checked')).map((cb) => cb.value);
 
   if (!idRaw) {
     setErr('请填写技能 ID。');
