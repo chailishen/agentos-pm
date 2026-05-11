@@ -1204,6 +1204,8 @@ function setPage(page, instanceId) {
     panel.classList.toggle('active', panel.dataset.pagePanel === page);
   });
 
+  document.querySelector('.af-layout')?.classList.toggle('af-layout--skills-surface', page === 'skills');
+
   // Update sidebar active state
   document.querySelectorAll('.af-sidebar__menu-item').forEach(item => {
     item.classList.toggle('af-sidebar__menu-item--active', item.dataset.page === page);
@@ -1226,12 +1228,10 @@ function setPage(page, instanceId) {
     renderTemplatesPage();
   } else if (page === 'skills') {
     renderSkillsPage();
-  } else if (page === 'review') {
-    renderReviewPage();
   } else if (page === 'categories') {
     renderCategoriesPage();
-  } else if (page === 'developers') {
-    renderDevelopersPage();
+  } else if (page === 'cat-tag-detail') {
+    renderCatTagDetailPage();
   } else if (page === 'analytics') {
     renderAnalyticsPage();
   } else if (page === 'skill-detail') {
@@ -1262,12 +1262,10 @@ function refreshCurrentPage() {
     if (inst) renderInstanceDetail(inst);
   } else if (currentPage === 'skills') {
     renderSkillsPage();
-  } else if (currentPage === 'review') {
-    renderReviewPage();
   } else if (currentPage === 'categories') {
     renderCategoriesPage();
-  } else if (currentPage === 'developers') {
-    renderDevelopersPage();
+  } else if (currentPage === 'cat-tag-detail') {
+    renderCatTagDetailPage();
   } else if (currentPage === 'analytics') {
     renderAnalyticsPage();
   }
@@ -2769,7 +2767,7 @@ function updateBatchBar() {
     cb.classList.toggle('af-checkbox--checked', selectedInstances.has(cb.dataset.instanceId));
   });
   // Update select-all
-  const selectAll = document.querySelector('.af-checkbox[data-select-all]');
+  const selectAll = document.querySelector('.af-checkbox[data-select-all="fleet"]');
   if (selectAll) {
     const allOnPage = document.querySelectorAll('.af-checkbox[data-instance-id]');
     const allChecked = allOnPage.length > 0 && Array.from(allOnPage).every(cb => selectedInstances.has(cb.dataset.instanceId));
@@ -2785,7 +2783,71 @@ let createSkillModalAbortController = null;
 
 function removeCreateSkillTagFloatPanel() {
   document.getElementById('create-skill-tag-float-root')?.remove();
+  document.getElementById('create-skill-category-float-root')?.remove();
   document.getElementById('create-skill-tag-trigger')?.setAttribute('aria-expanded', 'false');
+  document.getElementById('create-skill-category-trigger')?.setAttribute('aria-expanded', 'false');
+}
+
+/** 技能详情页「修改分类/标签」草稿（与创建弹窗浮层 id 分离） */
+let skillDetailCatTagDraft = null;
+
+function removeSkillDetailCatTagFloatPanels() {
+  document.getElementById('skill-detail-tag-float-root')?.remove();
+  document.getElementById('skill-detail-category-float-root')?.remove();
+  document.getElementById('skill-detail-tag-trigger')?.setAttribute('aria-expanded', 'false');
+  document.getElementById('skill-detail-category-trigger')?.setAttribute('aria-expanded', 'false');
+}
+
+function applySkillCategoryTagCountDelta(oldCategory, newCategory, oldTags, newTags) {
+  if (oldCategory !== newCategory) {
+    const oldRow = SKILL_CATEGORIES.find((c) => c.id === oldCategory);
+    if (oldRow && oldRow.count > 0) oldRow.count -= 1;
+    const newRow = SKILL_CATEGORIES.find((c) => c.id === newCategory);
+    if (newRow) newRow.count = (newRow.count || 0) + 1;
+  }
+  const oldSet = new Set(oldTags || []);
+  const newSet = new Set(newTags || []);
+  for (const name of oldSet) {
+    if (!newSet.has(name)) {
+      const row = SKILL_TAGS.find((t) => t.name === name);
+      if (row && row.count > 0) row.count -= 1;
+    }
+  }
+  for (const name of newSet) {
+    if (!oldSet.has(name)) {
+      const row = SKILL_TAGS.find((t) => t.name === name);
+      if (row) row.count = (row.count || 0) + 1;
+    }
+  }
+}
+
+function updateSkillDetailTagSummaryFromDraft() {
+  const tagSummary = document.getElementById('skill-detail-tag-summary');
+  if (!tagSummary || !skillDetailCatTagDraft) return;
+  const checked = skillDetailCatTagDraft.tags || [];
+  tagSummary.textContent = checked.length
+    ? `已选 ${checked.length} 项：${checked.join('、')}`
+    : '请选择标签（可多选）';
+  const floatRoot = document.getElementById('skill-detail-tag-float-root');
+  const tagTrigger = document.getElementById('skill-detail-tag-trigger');
+  const open = floatRoot && floatRoot.style.display === 'block';
+  if (tagTrigger) tagTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function skillDetailSyncTagFloatCheckboxes() {
+  const floatRoot = document.getElementById('skill-detail-tag-float-root');
+  if (!floatRoot || !skillDetailCatTagDraft) return;
+  const set = new Set(skillDetailCatTagDraft.tags);
+  floatRoot.querySelectorAll('input[name="skill-detail-edit-tag"]').forEach((cb) => {
+    cb.checked = set.has(cb.value);
+  });
+}
+
+function closeSkillDetailCatTagEdit() {
+  const panel = document.getElementById('skill-info-cat-tag-edit');
+  if (panel) panel.hidden = true;
+  removeSkillDetailCatTagFloatPanels();
+  skillDetailCatTagDraft = null;
 }
 
 function positionCreateSkillTagFloat(trigger, floatRoot) {
@@ -2900,81 +2962,109 @@ function openCreateSkillModal() {
   title.textContent = '创建技能';
   container.classList.add('af-modal--create-skill');
 
-  const catOptions = SKILL_CATEGORIES.map(c => `<option value="${c.id}">${escapeHtmlCfg(c.name)}</option>`).join('');
+  const defaultCat = SKILL_CATEGORIES[0] || { id: 'web', name: '网页与前端' };
   const tagCheckboxes = SKILL_TAGS.map((t) => {
     const name = escapeHtmlCfg(t.name);
     return `<label class="af-tag-multiselect__option"><input type="checkbox" name="create-skill-tag" value="${name}"> <span class="af-skill-tag af-skill-tag--${t.color}">${name}</span></label>`;
   }).join('');
 
   body.innerHTML = `
-    <p style="margin:0 0 16px;font-size:13px;color:#6B7280;">填写基本信息后加入技能池；技能 ID 用于列表与路由，需唯一（小写字母、数字、连字符）。</p>
+    <p class="af-create-skill-form__intro">填写后加入技能池；若技能 ID 已存在则视为<strong>更新</strong>：覆盖为当前表单内容，状态为审核中，并记录变更说明。技能 ID 使用小写字母、数字与连字符。</p>
     <div class="af-create-skill-form">
-      <div class="af-create-skill-form__row">
-        <label for="create-skill-id">技能 ID <span style="color:#FF4D4F">*</span></label>
-        <input class="af-input" id="create-skill-id" type="text" placeholder="例如 my-new-skill" autocomplete="off">
-      </div>
-      <div class="af-create-skill-form__row">
-        <label for="create-skill-name">显示名称 <span style="color:#FF4D4F">*</span></label>
-        <input class="af-input" id="create-skill-name" type="text" placeholder="例如 会议纪要助手" autocomplete="off">
+      <div class="af-create-skill-form__grid af-create-skill-form__grid--2">
+        <div class="af-create-skill-form__cell">
+          <label for="create-skill-id">技能 ID <span class="af-create-skill-form__req">*</span></label>
+          <input class="af-input" id="create-skill-id" type="text" placeholder="例如 my-new-skill" autocomplete="off">
+        </div>
+        <div class="af-create-skill-form__cell">
+          <label for="create-skill-name">显示名称 <span class="af-create-skill-form__req">*</span></label>
+          <input class="af-input" id="create-skill-name" type="text" placeholder="例如 会议纪要助手" autocomplete="off">
+        </div>
       </div>
       <div class="af-create-skill-form__row">
         <label for="create-skill-desc">简介</label>
-        <textarea class="af-input" id="create-skill-desc" rows="3" placeholder="一句话说明技能用途" style="resize:vertical;min-height:72px;"></textarea>
+        <textarea class="af-input af-create-skill-form__textarea" id="create-skill-desc" rows="3" placeholder="一句话说明技能用途"></textarea>
       </div>
-      <div class="af-create-skill-form__row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-        <div>
-          <label for="create-skill-category">分类</label>
-          <select class="af-input af-select" id="create-skill-category">${catOptions}</select>
-        </div>
-        <div>
-          <label for="create-skill-type">类型</label>
-          <select class="af-input af-select" id="create-skill-type">
-            <option value="prompt">Prompt</option>
-            <option value="tool">Tool</option>
-            <option value="workflow">Workflow</option>
-            <option value="composite">Composite</option>
-          </select>
-        </div>
+      <div class="af-create-skill-form__row">
+        <label for="create-skill-github-url">GitHub 仓库 <span class="af-create-skill-form__req">*</span></label>
+        <input class="af-input" type="url" id="create-skill-github-url" placeholder="https://github.com/org/repo/tree/main/path-to-skill" autocomplete="off" inputmode="url">
+        <div class="af-create-skill-form__hint">须以 <code>https://github.com/</code> 开头，且包含组织/仓库路径。</div>
       </div>
-      <div class="af-create-skill-form__row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-        <div>
-          <label for="create-skill-author-type">作者类型</label>
-          <select class="af-input af-select" id="create-skill-author-type">
-            <option value="official">官方</option>
-            <option value="community">社区</option>
-            <option value="enterprise">企业</option>
-          </select>
+      <div class="af-create-skill-form__group-title">分类与标签</div>
+      <div class="af-create-skill-form__grid af-create-skill-form__grid--2">
+        <div class="af-create-skill-form__cell">
+          <label id="create-skill-category-field-label">分类</label>
+          <input type="hidden" id="create-skill-category" value="${defaultCat.id}">
+          <button type="button" class="af-tag-multiselect-trigger" id="create-skill-category-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="create-skill-category-field-label">
+            <span id="create-skill-category-label">${escapeHtmlCfg(defaultCat.name)}</span>
+            <span class="af-tag-multiselect-trigger__chevron" aria-hidden="true">▼</span>
+          </button>
         </div>
-        <div>
-          <label for="create-skill-author">作者名称</label>
-          <input class="af-input" id="create-skill-author" type="text" placeholder="例如 AgentForge">
+        <div class="af-create-skill-form__cell" id="create-skill-tag-dropdown">
+          <label id="create-skill-tag-label">标签（多选）</label>
+          <button type="button" class="af-tag-multiselect-trigger" id="create-skill-tag-trigger" aria-expanded="false" aria-labelledby="create-skill-tag-label">
+            <span id="create-skill-tag-summary">请选择标签（可多选）</span>
+            <span class="af-tag-multiselect-trigger__chevron" aria-hidden="true">▼</span>
+          </button>
+          <div class="af-create-skill-form__hint">来自「分类管理 → 标签」；在窗口外展开，可不选。</div>
         </div>
       </div>
-      <div class="af-create-skill-form__row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-        <div>
-          <label for="create-skill-version">版本</label>
-          <input class="af-input" id="create-skill-version" type="text" value="1.0.0" placeholder="SemVer">
-        </div>
-        <div>
-          <label for="create-skill-status">状态</label>
-          <select class="af-input af-select" id="create-skill-status">
-            <option value="draft" selected>草稿</option>
-            <option value="reviewing">审核中</option>
-            <option value="published">已发布</option>
-          </select>
-        </div>
+      <div class="af-create-skill-form__row">
+        <label>发布方</label>
+        <div class="af-create-skill-status-readonly af-create-skill-status-readonly--badge" aria-readonly="true">官方</div>
       </div>
-      <div class="af-create-skill-form__row" id="create-skill-tag-dropdown">
-        <label id="create-skill-tag-label">标签（多选）</label>
-        <button type="button" class="af-tag-multiselect-trigger" id="create-skill-tag-trigger" aria-expanded="false" aria-labelledby="create-skill-tag-label">
-          <span id="create-skill-tag-summary">请选择标签（可多选）</span>
-          <span class="af-tag-multiselect-trigger__chevron" aria-hidden="true">▼</span>
-        </button>
-        <div class="af-create-skill-form__hint">选项来自「分类管理 → 标签」标签池；点开后在窗口外展开列表，不撑高本弹窗。可不选。</div>
+      <div class="af-create-skill-form__row">
+        <label for="create-skill-version">版本</label>
+        <input class="af-input" id="create-skill-version" type="text" value="1.0.0" placeholder="例如 1.0.0">
+      </div>
+      <div class="af-create-skill-form__row">
+        <label for="create-skill-change-note">变更说明 <span class="af-create-skill-form__req">*</span></label>
+        <textarea class="af-input af-create-skill-form__textarea" id="create-skill-change-note" rows="3" maxlength="2000" placeholder="新建或更新时均需填写；更新时将追加到版本历史。"></textarea>
       </div>
     </div>
     <div class="af-create-skill-form__error" id="create-skill-form-error" role="alert" aria-live="polite" aria-hidden="true"></div>
   `;
+
+  const categoryTrigger = document.getElementById('create-skill-category-trigger');
+  const categoryLabel = document.getElementById('create-skill-category-label');
+
+  function buildCategoryFloatHtml() {
+    return SKILL_CATEGORIES.map((c) =>
+      `<button type="button" class="af-create-skill-category-float__item" data-cat-id="${c.id}" role="option">${escapeHtmlCfg(c.name)}</button>`,
+    ).join('');
+  }
+
+  categoryTrigger?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    let catFloat = document.getElementById('create-skill-category-float-root');
+    if (catFloat && catFloat.style.display === 'block') {
+      catFloat.style.display = 'none';
+      categoryTrigger.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    if (!catFloat) {
+      catFloat = document.createElement('div');
+      catFloat.id = 'create-skill-category-float-root';
+      catFloat.className = 'af-tag-multiselect__float af-create-skill-category-float';
+      catFloat.setAttribute('role', 'listbox');
+      catFloat.innerHTML = buildCategoryFloatHtml();
+      document.body.appendChild(catFloat);
+      catFloat.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('.af-create-skill-category-float__item');
+        if (!btn) return;
+        const id = btn.dataset.catId;
+        const hidden = document.getElementById('create-skill-category');
+        if (hidden) hidden.value = id;
+        if (categoryLabel) categoryLabel.textContent = btn.textContent.trim();
+        catFloat.style.display = 'none';
+        categoryTrigger.setAttribute('aria-expanded', 'false');
+      });
+    }
+    catFloat.style.display = 'block';
+    positionCreateSkillTagFloat(categoryTrigger, catFloat);
+    categoryTrigger.setAttribute('aria-expanded', 'true');
+  });
 
   const tagTrigger = document.getElementById('create-skill-tag-trigger');
   const tagSummary = document.getElementById('create-skill-tag-summary');
@@ -3025,11 +3115,22 @@ function openCreateSkillModal() {
     (e) => {
       const floatRoot = document.getElementById('create-skill-tag-float-root');
       const trig = document.getElementById('create-skill-tag-trigger');
-      if (!floatRoot || floatRoot.style.display !== 'block') return;
-      const t = e.target;
-      if (floatRoot.contains(t) || trig?.contains(t)) return;
-      floatRoot.style.display = 'none';
-      updateCreateSkillTagSummary();
+      if (floatRoot && floatRoot.style.display === 'block') {
+        const t = e.target;
+        if (!floatRoot.contains(t) && !trig?.contains(t)) {
+          floatRoot.style.display = 'none';
+          updateCreateSkillTagSummary();
+        }
+      }
+      const catFloat = document.getElementById('create-skill-category-float-root');
+      const catTrig = document.getElementById('create-skill-category-trigger');
+      if (catFloat && catFloat.style.display === 'block') {
+        const t = e.target;
+        if (!catFloat.contains(t) && !catTrig?.contains(t)) {
+          catFloat.style.display = 'none';
+          catTrig?.setAttribute('aria-expanded', 'false');
+        }
+      }
     },
     { capture: true, signal: createSkillModalAbortController.signal },
   );
@@ -3060,11 +3161,8 @@ function submitCreateSkillFromModal() {
   const name = document.getElementById('create-skill-name')?.value.trim() || '';
   const desc = document.getElementById('create-skill-desc')?.value.trim() || '';
   const category = document.getElementById('create-skill-category')?.value || 'productivity';
-  const type = document.getElementById('create-skill-type')?.value || 'prompt';
-  const authorType = document.getElementById('create-skill-author-type')?.value || 'official';
-  const author = document.getElementById('create-skill-author')?.value.trim() || 'AgentForge';
   const version = document.getElementById('create-skill-version')?.value.trim() || '1.0.0';
-  const status = document.getElementById('create-skill-status')?.value || 'draft';
+  const changeNote = document.getElementById('create-skill-change-note')?.value.trim() || '';
   const floatRoot = document.getElementById('create-skill-tag-float-root');
   const tags = floatRoot
     ? Array.from(floatRoot.querySelectorAll('input[name="create-skill-tag"]:checked')).map((cb) => cb.value)
@@ -3083,44 +3181,98 @@ function submitCreateSkillFromModal() {
     setErr('请填写显示名称。');
     return false;
   }
-  if (SKILLS.some(s => s.id === id)) {
-    setErr('该技能 ID 已存在，请换一个。');
+  if (!changeNote) {
+    setErr('请填写变更说明。');
+    return false;
+  }
+  const verNorm = version.replace(/^v/i, '').trim();
+  if (!/^\d+\.\d+\.\d+$/.test(verNorm)) {
+    setErr('版本号请使用三段数字，形如 1.2.3。');
     return false;
   }
 
+  const urlRaw = document.getElementById('create-skill-github-url')?.value.trim() || '';
+  const urlCheck = validateSkillGithubPageUrl(urlRaw);
+  if (!urlCheck.ok) {
+    setErr(urlCheck.message);
+    return false;
+  }
+  const sourceSummary = urlCheck.sourceSummary;
+
   const today = new Date().toISOString().slice(0, 10);
-  const installs = 0;
-  const calls7d = 0;
-  const rating = 0;
-  const errorRate = 0;
+  const existingIdx = SKILLS.findIndex((s) => s.id === id);
+  let didUpdateExistingSkill = false;
 
-  SKILLS.push({
-    id,
-    name,
-    desc: desc || `${name}（新建技能）`,
-    category,
-    type,
-    authorType,
-    author,
-    version,
-    status,
-    installs,
-    calls7d,
-    rating,
-    tags,
-    created: today,
-    updated: today,
-    errorRate,
-  });
-
-  const catRow = SKILL_CATEGORIES.find(c => c.id === category);
-  if (catRow) catRow.count = (catRow.count || 0) + 1;
+  if (existingIdx >= 0) {
+    didUpdateExistingSkill = true;
+    const old = SKILLS[existingIdx];
+    if (old.category !== category) {
+      const oldRow = SKILL_CATEGORIES.find((c) => c.id === old.category);
+      if (oldRow && oldRow.count > 0) oldRow.count -= 1;
+      const newRow = SKILL_CATEGORIES.find((c) => c.id === category);
+      if (newRow) newRow.count = (newRow.count || 0) + 1;
+    }
+    const oldVerNorm = String(old.version).replace(/^v/i, '');
+    if (!Array.isArray(old.versionHistory) || old.versionHistory.length === 0) {
+      old.versionHistory = [
+        {
+          ver: oldVerNorm,
+          date: old.updated || old.created,
+          changelog: '（更新前自动归档）',
+        },
+      ];
+    }
+    old.versionHistory.unshift({ ver: verNorm, date: today, changelog: changeNote });
+    old.name = name;
+    old.desc = desc || `${name}（技能）`;
+    old.category = category;
+    old.version = verNorm;
+    old.status = 'reviewing';
+    old.tags = tags;
+    old.updated = today;
+    old.sourceKind = 'github';
+    old.sourceSummary = sourceSummary;
+  } else {
+    const installs = 0;
+    const calls7d = 0;
+    const rating = 0;
+    const errorRate = 0;
+    const trustLevel = 'builtin';
+    SKILLS.push({
+      id,
+      name,
+      desc: desc || `${name}（新建技能）`,
+      category,
+      version: verNorm,
+      status: 'reviewing',
+      installs,
+      calls7d,
+      rating,
+      tags,
+      created: today,
+      updated: today,
+      errorRate,
+      sourceKind: 'github',
+      sourceSummary,
+      versionHistory: [{ ver: verNorm, date: today, changelog: changeNote }],
+      hermesGuard: {
+        trustLevel,
+        verdict: 'safe',
+        findingsCount: 0,
+        scannedAt: `${today}T12:00:00Z`,
+      },
+    });
+    const catRow = SKILL_CATEGORIES.find((c) => c.id === category);
+    if (catRow) catRow.count = (catRow.count || 0) + 1;
+  }
 
   modalConfirmAction = null;
-  skillPage = 1;
   if (currentPage === 'skills') renderSkillsPage();
-  if (currentPage === 'review') renderReviewPage();
   if (currentPage === 'analytics') renderAnalyticsPage();
+  if (didUpdateExistingSkill && currentPage === 'skill-detail' && selectedSkillId === id) {
+    const ret = skillDetailReturnContext ? { ...skillDetailReturnContext } : null;
+    openSkillDetail(id, ret, { activeTab: 'skill-versions' });
+  }
   return true;
 }
 
@@ -3512,110 +3664,281 @@ function findInstance(id) {
 
 // --- SkillHub Mock Data ---
 const SKILL_CATEGORIES = [
-  { id: 'web', name: '网页与前端', slug: 'web', count: 15, sort: 1, visible: true },
-  { id: 'programming', name: '编程代理', slug: 'programming', count: 22, sort: 2, visible: true },
-  { id: 'git', name: 'Git与GitHub', slug: 'git', count: 8, sort: 3, visible: true },
-  { id: 'devops', name: '开发运维与云计算', slug: 'devops', count: 11, sort: 4, visible: true },
-  { id: 'browser', name: '浏览器与自动化', slug: 'browser', count: 6, sort: 5, visible: true },
-  { id: 'media', name: '图像视频', slug: 'media', count: 4, sort: 6, visible: true },
-  { id: 'research', name: '搜索研究', slug: 'research', count: 9, sort: 7, visible: true },
-  { id: 'ai', name: 'AI与大语言模型', slug: 'ai', count: 18, sort: 8, visible: true },
-  { id: 'productivity', name: '生产力', slug: 'productivity', count: 14, sort: 9, visible: true },
-  { id: 'marketing', name: '市场营销与销售', slug: 'marketing', count: 7, sort: 10, visible: true },
-  { id: 'comms', name: '通信', slug: 'comms', count: 5, sort: 11, visible: true },
-  { id: 'data', name: '数据分析', slug: 'data', count: 12, sort: 12, visible: true },
-  { id: 'finance', name: '金融', slug: 'finance', count: 3, sort: 13, visible: true },
+  { id: 'web', name: '网页与前端', slug: 'web', count: 15, sort: 1, visible: true, desc: '覆盖 Web 前端、组件工程、脚手架与页面构建等技能，便于在前端研发流程中即插即用。' },
+  { id: 'programming', name: '编程代理', slug: 'programming', count: 22, sort: 2, visible: true, desc: '面向代码编写、重构、解释与调试的代理类技能，辅助提升开发与排障效率。' },
+  { id: 'git', name: 'Git与GitHub', slug: 'git', count: 8, sort: 3, visible: true, desc: '围绕版本控制、提交规范、PR 与 GitHub 协作流程的技能集合。' },
+  { id: 'devops', name: '开发运维与云计算', slug: 'devops', count: 12, sort: 4, visible: true, desc: 'Kubernetes、云平台、CI/CD 与可观测性等运维侧能力。' },
+  { id: 'browser', name: '浏览器与自动化', slug: 'browser', count: 6, sort: 5, visible: true, desc: '浏览器内自动化、抓取与端到端测试相关技能。' },
+  { id: 'media', name: '图像视频', slug: 'media', count: 4, sort: 6, visible: true, desc: '图像/音视频生成、编辑与多媒体内容生产。' },
+  { id: 'research', name: '搜索研究', slug: 'research', count: 9, sort: 7, visible: true, desc: '检索、论文阅读、摘要与知识整理类研究辅助技能。' },
+  { id: 'ai', name: 'AI与大语言模型', slug: 'ai', count: 18, sort: 8, visible: true, desc: '大模型应用、Prompt 工程与生成式 AI 场景下的通用能力。' },
+  { id: 'productivity', name: '生产力', slug: 'productivity', count: 14, sort: 9, visible: true, desc: '会议、日历、文档与日常办公效率相关技能。' },
+  { id: 'marketing', name: '市场营销与销售', slug: 'marketing', count: 7, sort: 10, visible: true, desc: '文案、增长、投放与营销物料生成类技能。' },
+  { id: 'comms', name: '通信', slug: 'comms', count: 5, sort: 11, visible: true, desc: '飞书、钉钉、邮件等消息与协作平台集成。' },
+  { id: 'data', name: '数据分析', slug: 'data', count: 12, sort: 12, visible: true, desc: 'SQL、指标分析、可视化与数据管道相关技能。' },
+  { id: 'finance', name: '金融', slug: 'finance', count: 3, sort: 13, visible: true, desc: '财务报表、合规与金融文本分析等场景。' },
 ];
 
 const SKILL_TAGS = [
-  { name: 'meeting', color: 'blue', count: 8 },
-  { name: 'calendar', color: 'blue', count: 5 },
-  { name: 'security', color: 'red', count: 12 },
-  { name: 'workflow', color: 'purple', count: 6 },
-  { name: 'code-review', color: 'cyan', count: 9 },
-  { name: 'data-viz', color: 'cyan', count: 7 },
-  { name: 'marketing', color: 'orange', count: 4 },
-  { name: 'writing', color: 'purple', count: 11 },
-  { name: 'automation', color: 'blue', count: 8 },
-  { name: 'analysis', color: 'cyan', count: 10 },
+  { name: 'meeting', color: 'blue', count: 8, desc: '会议创建、视频会议与纪要相关能力。' },
+  { name: 'calendar', color: 'blue', count: 5, desc: '日程安排、冲突检测与日历读写。' },
+  { name: 'security', color: 'red', count: 12, desc: '安全扫描、漏洞提示与合规检查。' },
+  { name: 'workflow', color: 'purple', count: 7, desc: '多步骤流程编排与审批类自动化。' },
+  { name: 'code-review', color: 'cyan', count: 9, desc: '代码审查、规范检查与变更说明。' },
+  { name: 'data-viz', color: 'cyan', count: 7, desc: '图表、看板与数据可视化呈现。' },
+  { name: 'marketing', color: 'orange', count: 4, desc: '营销文案、活动与渠道物料。' },
+  { name: 'writing', color: 'purple', count: 11, desc: '写作、润色、翻译与多文体生成。' },
+  { name: 'automation', color: 'blue', count: 9, desc: '脚本化与机器人式任务自动化。' },
+  { name: 'analysis', color: 'cyan', count: 10, desc: '数据分析、统计与洞察总结。' },
 ];
 
+/** 技能池（原型）：status 使用 reviewing | published | rejected | review_failed（审核中 / 已发布 / 未通过 / 未响应）。 */
 let SKILLS = [
-  { id: 'tencent-meeting', name: '腾讯会议', desc: '自动安排和管理腾讯会议，支持日程冲突检测和会议纪要生成', category: 'productivity', type: 'prompt', authorType: 'official', author: 'AgentForge', version: '2.1.0', status: 'published', installs: 1234, calls7d: 892, rating: 4.6, tags: ['meeting', 'calendar'], created: '2026-01-10', updated: '2026-04-15', errorRate: 0.8 },
-  { id: 'git-commit-helper', name: 'Git Commit 助手', desc: '自动分析代码变更并生成规范的 commit message，支持 Conventional Commits', category: 'git', type: 'tool', authorType: 'official', author: 'AgentForge', version: '1.5.2', status: 'published', installs: 2156, calls7d: 1523, rating: 4.8, tags: ['code-review', 'automation'], created: '2026-01-05', updated: '2026-04-20', errorRate: 0.3 },
-  { id: 'sql-explainer', name: 'SQL 解释器', desc: '解析复杂 SQL 语句，提供可视化执行计划分析和性能优化建议', category: 'data', type: 'prompt', authorType: 'official', author: 'AgentForge', version: '1.3.0', status: 'published', installs: 892, calls7d: 645, rating: 4.5, tags: ['analysis', 'data-viz'], created: '2026-02-01', updated: '2026-03-28', errorRate: 1.2 },
-  { id: 'feishu-bot', name: '飞书机器人', desc: '集成飞书消息推送和群组管理，支持卡片消息和审批流程', category: 'comms', type: 'tool', authorType: 'community', author: 'Zhang Wei', version: '1.0.0', status: 'reviewing', installs: 0, calls7d: 0, rating: 0, tags: ['automation'], created: '2026-05-01', updated: '2026-05-01', errorRate: 0 },
-  { id: 'web-scraper-pro', name: '网页抓取专家', desc: '智能网页内容抓取和结构化数据提取，支持反爬策略和动态页面', category: 'browser', type: 'tool', authorType: 'community', author: 'Li Ming', version: '2.0.1', status: 'published', installs: 567, calls7d: 234, rating: 4.2, tags: ['automation', 'analysis'], created: '2026-01-20', updated: '2026-04-10', errorRate: 2.1 },
-  { id: 'marketing-copy', name: '营销文案生成器', desc: '根据品牌调性和目标受众生成多渠道营销文案，支持 A/B 测试变体', category: 'marketing', type: 'prompt', authorType: 'official', author: 'AgentForge', version: '1.2.0', status: 'published', installs: 423, calls7d: 312, rating: 4.3, tags: ['marketing', 'writing'], created: '2026-02-15', updated: '2026-04-05', errorRate: 0.5 },
-  { id: 'code-review-bot', name: '代码审查机器人', desc: '自动化代码审查，检测安全漏洞、性能问题和代码风格不一致', category: 'programming', type: 'composite', authorType: 'official', author: 'AgentForge', version: '3.0.0', status: 'published', installs: 1876, calls7d: 1245, rating: 4.7, tags: ['code-review', 'security'], created: '2026-01-01', updated: '2026-04-25', errorRate: 0.6 },
-  { id: 'k8s-helper', name: 'K8s 运维助手', desc: 'Kubernetes 集群管理和故障排查助手，支持 Pod 分析和资源优化', category: 'devops', type: 'tool', authorType: 'community', author: 'Chen Jing', version: '1.1.0', status: 'published', installs: 345, calls7d: 189, rating: 4.4, tags: ['automation'], created: '2026-03-01', updated: '2026-04-18', errorRate: 1.5 },
-  { id: 'image-gen', name: 'AI 图像生成', desc: '集成 DALL-E 和 Stable Diffusion 的图像生成工具，支持风格迁移', category: 'media', type: 'workflow', authorType: 'official', author: 'AgentForge', version: '1.0.0', status: 'published', installs: 678, calls7d: 456, rating: 4.1, tags: ['automation'], created: '2026-02-20', updated: '2026-03-15', errorRate: 3.2 },
-  { id: 'financial-report', name: '财务报表分析', desc: '自动解析财务报表，生成关键指标分析和趋势预测', category: 'finance', type: 'prompt', authorType: 'enterprise', author: 'TechCorp', version: '1.0.0', status: 'published', installs: 156, calls7d: 89, rating: 4.6, tags: ['analysis', 'data-viz'], created: '2026-03-10', updated: '2026-04-01', errorRate: 0.9 },
-  { id: 'arxiv-reader', name: '论文阅读助手', desc: '自动获取和解析 arXiv 论文，生成摘要和关键发现总结', category: 'research', type: 'prompt', authorType: 'community', author: 'Wang Fang', version: '1.2.0', status: 'published', installs: 723, calls7d: 534, rating: 4.5, tags: ['analysis', 'writing'], created: '2026-01-25', updated: '2026-04-12', errorRate: 0.7 },
-  { id: 'api-tester', name: 'API 测试工具', desc: '自动生成和执行 API 测试用例，支持 REST 和 GraphQL', category: 'programming', type: 'tool', authorType: 'community', author: 'Liu Yang', version: '0.9.0', status: 'draft', installs: 0, calls7d: 0, rating: 0, tags: ['automation'], created: '2026-04-28', updated: '2026-04-28', errorRate: 0 },
-  { id: 'prompt-optimizer', name: 'Prompt 优化器', desc: '分析和优化系统提示词，提升 AI 输出质量和一致性', category: 'ai', type: 'prompt', authorType: 'official', author: 'AgentForge', version: '2.0.0', status: 'published', installs: 1456, calls7d: 1089, rating: 4.9, tags: ['writing'], created: '2026-01-15', updated: '2026-04-22', errorRate: 0.2 },
-  { id: 'dingtalk-bot', name: '钉钉机器人', desc: '钉钉群聊机器人集成，支持消息推送、审批和任务管理', category: 'comms', type: 'tool', authorType: 'community', author: 'Zhao Min', version: '1.0.0', status: 'reviewing', installs: 0, calls7d: 0, rating: 0, tags: ['automation'], created: '2026-05-02', updated: '2026-05-02', errorRate: 0 },
-  { id: 'doc-translator', name: '文档翻译助手', desc: '支持多语言文档翻译，保持原始格式和专业术语准确性', category: 'productivity', type: 'prompt', authorType: 'official', author: 'AgentForge', version: '1.4.0', status: 'published', installs: 934, calls7d: 678, rating: 4.4, tags: ['writing'], created: '2026-01-30', updated: '2026-04-08', errorRate: 0.4 },
-  { id: 'ci-analyzer', name: 'CI/CD 分析器', desc: '分析持续集成流水线，识别瓶颈并提供优化建议', category: 'devops', type: 'composite', authorType: 'community', author: 'Li Ming', version: '0.8.0', status: 'draft', installs: 0, calls7d: 0, rating: 0, tags: ['automation', 'analysis'], created: '2026-05-03', updated: '2026-05-03', errorRate: 0 },
-  { id: 'react-scaffold', name: 'React 脚手架', desc: '快速生成 React 组件和页面模板，支持 TypeScript 和多种 UI 框架', category: 'web', type: 'workflow', authorType: 'official', author: 'AgentForge', version: '1.1.0', status: 'published', installs: 567, calls7d: 345, rating: 4.3, tags: ['automation'], created: '2026-02-10', updated: '2026-03-20', errorRate: 1.0 },
-  { id: 'sentiment-analyzer', name: '情感分析工具', desc: '多语言文本情感分析，支持社交媒体监控和品牌舆情分析', category: 'ai', type: 'prompt', authorType: 'enterprise', author: 'TechCorp', version: '1.0.0', status: 'suspended', installs: 234, calls7d: 0, rating: 3.8, tags: ['analysis', 'marketing'], created: '2026-02-25', updated: '2026-04-30', errorRate: 5.6 },
-  { id: 'email-drafter', name: '邮件撰写助手', desc: '智能邮件撰写，根据场景和收件人自动调整语气和格式', category: 'productivity', type: 'prompt', authorType: 'official', author: 'AgentForge', version: '1.3.0', status: 'published', installs: 1123, calls7d: 867, rating: 4.6, tags: ['writing'], created: '2026-01-12', updated: '2026-04-15', errorRate: 0.3 },
-  { id: 'data-pipeline', name: '数据流水线构建', desc: '快速搭建数据处理流水线，支持多数据源接入和 ETL 流程', category: 'data', type: 'workflow', authorType: 'community', author: 'Chen Jing', version: '1.0.0', status: 'draft', installs: 0, calls7d: 0, rating: 0, tags: ['automation', 'data-viz'], created: '2026-05-04', updated: '2026-05-04', errorRate: 0 },
-];
-
-const DEVELOPERS = [
-  { id: 'dev-001', name: 'AgentForge', type: 'official', skills: 42, published: 38, status: 'active', joined: '2026-01-01', avatar: 'AF' },
-  { id: 'dev-002', name: 'Zhang Wei', type: 'community', skills: 3, published: 2, status: 'active', joined: '2026-03-15', avatar: '张' },
-  { id: 'dev-003', name: 'Li Ming', type: 'community', skills: 5, published: 3, status: 'active', joined: '2026-02-20', avatar: '李' },
-  { id: 'dev-004', name: 'TechCorp', type: 'enterprise', skills: 8, published: 5, status: 'active', joined: '2026-02-01', avatar: 'TC' },
-  { id: 'dev-005', name: 'Chen Jing', type: 'community', skills: 4, published: 2, status: 'active', joined: '2026-03-01', avatar: '陈' },
-  { id: 'dev-006', name: 'Wang Fang', type: 'community', skills: 2, published: 1, status: 'active', joined: '2026-01-25', avatar: '王' },
-  { id: 'dev-007', name: 'Zhao Min', type: 'community', skills: 1, published: 0, status: 'active', joined: '2026-05-02', avatar: '赵' },
-  { id: 'dev-008', name: 'Liu Yang', type: 'community', skills: 2, published: 1, status: 'active', joined: '2026-04-10', avatar: '刘' },
+  { id: 'tencent-meeting', name: '腾讯会议', desc: '自动安排和管理腾讯会议，支持日程冲突检测和会议纪要生成', category: 'productivity', version: '2.1.0', status: 'published', installs: 1234, calls7d: 892, rating: 4.6, tags: ['meeting', 'calendar'], created: '2026-01-10', updated: '2026-04-15', errorRate: 0.8, sourceKind: 'github', sourceSummary: 'https://github.com/anthropics/skills/tree/main/template', hermesGuard: { trustLevel: 'builtin', verdict: 'safe', findingsCount: 0, scannedAt: '2026-04-10' } },
+  { id: 'git-commit-helper', name: 'Git Commit 助手', desc: '自动分析代码变更并生成规范的 commit message，支持 Conventional Commits', category: 'git', version: '1.5.2', status: 'published', installs: 2156, calls7d: 1523, rating: 4.8, tags: ['code-review', 'automation'], created: '2026-01-05', updated: '2026-04-20', errorRate: 0.3 },
+  { id: 'sql-explainer', name: 'SQL 解释器', desc: '解析复杂 SQL 语句，提供可视化执行计划分析和性能优化建议', category: 'data', version: '1.3.0', status: 'published', installs: 892, calls7d: 645, rating: 4.5, tags: ['analysis', 'data-viz'], created: '2026-02-01', updated: '2026-03-28', errorRate: 1.2 },
+  { id: 'feishu-bot', name: '飞书机器人', desc: '集成飞书消息推送和群组管理，支持卡片消息和审批流程', category: 'comms', version: '1.0.0', status: 'reviewing', installs: 0, calls7d: 0, rating: 0, tags: ['automation'], created: '2026-05-01', updated: '2026-05-01', errorRate: 0 },
+  { id: 'web-scraper-pro', name: '网页抓取专家', desc: '智能网页内容抓取和结构化数据提取，支持反爬策略和动态页面', category: 'browser', version: '2.0.1', status: 'published', installs: 567, calls7d: 234, rating: 4.2, tags: ['automation', 'analysis'], created: '2026-01-20', updated: '2026-04-10', errorRate: 2.1 },
+  { id: 'marketing-copy', name: '营销文案生成器', desc: '根据品牌调性和目标受众生成多渠道营销文案，支持 A/B 测试变体', category: 'marketing', version: '1.2.0', status: 'published', installs: 423, calls7d: 312, rating: 4.3, tags: ['marketing', 'writing'], created: '2026-02-15', updated: '2026-04-05', errorRate: 0.5 },
+  { id: 'code-review-bot', name: '代码审查机器人', desc: '自动化代码审查，检测安全漏洞、性能问题和代码风格不一致', category: 'programming', version: '3.0.0', status: 'published', installs: 1876, calls7d: 1245, rating: 4.7, tags: ['code-review', 'security'], created: '2026-01-01', updated: '2026-04-25', errorRate: 0.6 },
+  { id: 'k8s-helper', name: 'K8s 运维助手', desc: 'Kubernetes 集群管理和故障排查助手，支持 Pod 分析和资源优化', category: 'devops', version: '1.1.0', status: 'published', installs: 345, calls7d: 189, rating: 4.4, tags: ['automation'], created: '2026-03-01', updated: '2026-04-18', errorRate: 1.5 },
+  { id: 'image-gen', name: 'AI 图像生成', desc: '集成 DALL-E 和 Stable Diffusion 的图像生成工具，支持风格迁移', category: 'media', version: '1.0.0', status: 'published', installs: 678, calls7d: 456, rating: 4.1, tags: ['automation'], created: '2026-02-20', updated: '2026-03-15', errorRate: 3.2 },
+  { id: 'financial-report', name: '财务报表分析', desc: '自动解析财务报表，生成关键指标分析和趋势预测', category: 'finance', version: '1.0.0', status: 'published', installs: 156, calls7d: 89, rating: 4.6, tags: ['analysis', 'data-viz'], created: '2026-03-10', updated: '2026-04-01', errorRate: 0.9 },
+  { id: 'arxiv-reader', name: '论文阅读助手', desc: '自动获取和解析 arXiv 论文，生成摘要和关键发现总结', category: 'research', version: '1.2.0', status: 'published', installs: 723, calls7d: 534, rating: 4.5, tags: ['analysis', 'writing'], created: '2026-01-25', updated: '2026-04-12', errorRate: 0.7 },
+  { id: 'api-tester', name: 'API 测试工具', desc: '自动生成和执行 API 测试用例，支持 REST 和 GraphQL', category: 'programming', version: '0.9.0', status: 'review_failed', installs: 0, calls7d: 0, rating: 0, tags: ['automation'], created: '2026-04-28', updated: '2026-04-28', errorRate: 0 },
+  { id: 'prompt-optimizer', name: 'Prompt 优化器', desc: '分析和优化系统提示词，提升 AI 输出质量和一致性', category: 'ai', version: '2.0.0', status: 'published', installs: 1456, calls7d: 1089, rating: 4.9, tags: ['writing'], created: '2026-01-15', updated: '2026-04-22', errorRate: 0.2 },
+  { id: 'dingtalk-bot', name: '钉钉机器人', desc: '钉钉群聊机器人集成，支持消息推送、审批和任务管理', category: 'comms', version: '1.0.0', status: 'reviewing', installs: 0, calls7d: 0, rating: 0, tags: ['automation'], created: '2026-05-02', updated: '2026-05-02', errorRate: 0 },
+  { id: 'doc-translator', name: '文档翻译助手', desc: '支持多语言文档翻译，保持原始格式和专业术语准确性', category: 'productivity', version: '1.4.0', status: 'published', installs: 934, calls7d: 678, rating: 4.4, tags: ['writing'], created: '2026-01-30', updated: '2026-04-08', errorRate: 0.4 },
+  { id: 'ci-analyzer', name: 'CI/CD 分析器', desc: '分析持续集成流水线，识别瓶颈并提供优化建议', category: 'devops', version: '0.8.0', status: 'review_failed', installs: 0, calls7d: 0, rating: 0, tags: ['automation', 'analysis'], created: '2026-05-03', updated: '2026-05-03', errorRate: 0 },
+  { id: 'react-scaffold', name: 'React 脚手架', desc: '快速生成 React 组件和页面模板，支持 TypeScript 和多种 UI 框架', category: 'web', version: '1.1.0', status: 'published', installs: 567, calls7d: 345, rating: 4.3, tags: ['automation'], created: '2026-02-10', updated: '2026-03-20', errorRate: 1.0 },
+  { id: 'sentiment-analyzer', name: '情感分析工具', desc: '多语言文本情感分析，支持社交媒体监控和品牌舆情分析', category: 'ai', version: '1.0.0', status: 'rejected', installs: 234, calls7d: 0, rating: 3.8, tags: ['analysis', 'marketing'], created: '2026-02-25', updated: '2026-04-30', errorRate: 5.6, hermesGuard: { trustLevel: 'trusted', verdict: 'caution', findingsCount: 3, scannedAt: '2026-04-28' } },
+  { id: 'email-drafter', name: '邮件撰写助手', desc: '智能邮件撰写，根据场景和收件人自动调整语气和格式', category: 'productivity', version: '1.3.0', status: 'published', installs: 1123, calls7d: 867, rating: 4.6, tags: ['writing'], created: '2026-01-12', updated: '2026-04-15', errorRate: 0.3 },
+  { id: 'data-pipeline', name: '数据流水线构建', desc: '快速搭建数据处理流水线，支持多数据源接入和 ETL 流程', category: 'data', version: '1.0.0', status: 'reviewing', installs: 0, calls7d: 0, rating: 0, tags: ['automation', 'data-viz'], created: '2026-05-04', updated: '2026-05-04', errorRate: 0 },
+  {
+    id: 'test1',
+    name: 'test1',
+    desc: '示例技能：Azure 工作负载评估与跨云迁移至 Azure（仓库内 SKILL.md 用于「技能配置」远程预览演示）。',
+    category: 'devops',
+    version: '1.0.0',
+    status: 'reviewing',
+    installs: 0,
+    calls7d: 0,
+    rating: 0,
+    tags: ['automation', 'workflow'],
+    created: '2026-05-09',
+    updated: '2026-05-09',
+    errorRate: 0,
+    sourceKind: 'github',
+    sourceSummary: 'https://github.com/microsoft/azure-skills/tree/main/skills/azure-cloud-migrate',
+  },
 ];
 
 // --- SkillHub State ---
 let skillStatusFilter = '';
 let skillSearch = '';
 let skillCategoryFilter = '';
-let skillTypeFilter = '';
-let skillPage = 1;
-const SKILL_PAGE_SIZE = 10;
-let reviewStatusFilter = 'reviewing';
+let skillTagFilter = '';
+/** 「已发布 / 未通过 / 未响应」列表多选：仅上述状态 Tab 时生效。 */
+let selectedSkillHubIds = new Set();
 let catSubTab = 'categories';
-let devTypeFilter = '';
+/** @type {{ kind: 'category' | 'tag', id: string } | null} */
+let catTagDetailContext = null;
 let selectedSkillId = null;
+/** 打开「修改名称」弹窗时记录原技能 ID，用于提交校验与写回。 */
+let renameSkillModalOldId = null;
+/** 从分类/标签「绑定技能」列表进入详情时记录，用于返回该列表；否则为 null。 */
+let skillDetailReturnContext = null;
 let skillActiveTab = 'skill-info';
 
 // --- SkillHub Helper Functions ---
 function getStatusBadge(status) {
   const map = {
-    draft: { cls: 'default', text: '草稿' },
     reviewing: { cls: 'info', text: '审核中' },
-    approved: { cls: 'success', text: '已通过' },
     published: { cls: 'success', text: '已发布' },
-    suspended: { cls: 'warning', text: '已暂停' },
+    rejected: { cls: 'error', text: '未通过' },
+    review_failed: { cls: 'warning', text: '未响应' },
+    draft: { cls: 'info', text: '审核中' },
+    suspended: { cls: 'error', text: '未通过' },
+    pending_review: { cls: 'warning', text: '待审核' },
+    approved: { cls: 'success', text: '已通过' },
+    unsafe: { cls: 'error', text: '不安全' },
     archived: { cls: 'default', text: '已归档' },
-    rejected: { cls: 'error', text: '已驳回' },
   };
   const m = map[status] || { cls: 'default', text: status };
   return `<span class="af-badge af-badge--${m.cls}">${m.text}</span>`;
 }
 
-function getTypeBadge(type) {
-  return `<span class="af-type-badge af-type-badge--${type}">${type.charAt(0).toUpperCase() + type.slice(1)}</span>`;
+function getOfficialPublisherCell() {
+  return '<span class="af-author-badge"><span class="af-author-badge__type af-author-badge__type--official">官方</span></span>';
 }
 
-function getAuthorBadge(authorType, authorName) {
-  const typeMap = { official: '官方', community: '社区', enterprise: '企业' };
-  return `<span class="af-author-badge"><span class="af-author-badge__type af-author-badge__type--${authorType}">${typeMap[authorType]}</span> ${authorName}</span>`;
+/** 当前技能池中绑定该分类的技能数量（分类管理表「技能数」）。 */
+function countSkillsInCategory(categoryId) {
+  return SKILLS.filter((s) => s.category === categoryId).length;
+}
+
+/** 当前技能池中包含该标签的技能数量（标签管理表「关联技能数」）。 */
+function countSkillsWithTag(tagName) {
+  return SKILLS.filter((s) => Array.isArray(s.tags) && s.tags.includes(tagName)).length;
+}
+
+function decrementCategoryTagCountsForSkill(skill) {
+  if (!skill) return;
+  const catRow = SKILL_CATEGORIES.find((c) => c.id === skill.category);
+  if (catRow && catRow.count > 0) catRow.count -= 1;
+  const tags = Array.isArray(skill.tags) ? skill.tags : [];
+  for (const name of tags) {
+    const row = SKILL_TAGS.find((t) => t.name === name);
+    if (row && row.count > 0) row.count -= 1;
+  }
+}
+
+function removeSkillsFromHubByIds(ids) {
+  const set = new Set(ids);
+  for (let i = SKILLS.length - 1; i >= 0; i--) {
+    if (set.has(SKILLS[i].id)) {
+      decrementCategoryTagCountsForSkill(SKILLS[i]);
+      SKILLS.splice(i, 1);
+    }
+  }
+  set.forEach((id) => selectedSkillHubIds.delete(id));
+  if (selectedSkillId && set.has(selectedSkillId)) {
+    const wasDetail = currentPage === 'skill-detail';
+    selectedSkillId = null;
+    skillDetailReturnContext = null;
+    if (wasDetail) setPage('skills');
+  }
+}
+
+function isSkillHubBulkActionsTab() {
+  return (
+    skillStatusFilter === 'review_failed' ||
+    skillStatusFilter === 'rejected' ||
+    skillStatusFilter === 'published'
+  );
+}
+
+/** 将「已发布」「未响应」「未通过」技能重新置为审核中。 */
+function resubmitSkillsForReview(ids) {
+  const today = new Date().toISOString().slice(0, 10);
+  ids.forEach((id) => {
+    const s = SKILLS.find((x) => x.id === id);
+    if (s && (s.status === 'review_failed' || s.status === 'rejected' || s.status === 'published')) {
+      s.status = 'reviewing';
+      s.updated = today;
+    }
+  });
+}
+
+function updateSkillHubBatchBar() {
+  const bar = document.getElementById('skill-batch-action-bar');
+  const countEl = document.getElementById('skill-batch-count');
+  if (!bar || !countEl) return;
+  if (!isSkillHubBulkActionsTab()) {
+    bar.classList.remove('af-batch-bar--visible');
+    return;
+  }
+  const n = selectedSkillHubIds.size;
+  const show = n > 0;
+  bar.classList.toggle('af-batch-bar--visible', show);
+  countEl.textContent = `已选 ${n} 个`;
+}
+
+function refreshOpenSkillDetailIfNeeded() {
+  if (currentPage !== 'skill-detail' || !selectedSkillId) return;
+  if (!SKILLS.some((s) => s.id === selectedSkillId)) return;
+  const ret = skillDetailReturnContext ? { ...skillDetailReturnContext } : null;
+  openSkillDetail(selectedSkillId, ret);
+}
+
+/** 将 GitHub 网页 URL 转为 raw.githubusercontent.com 上的 SKILL.md 地址（仅支持 github.com）。 */
+function githubPageUrlToSkillMdRawUrl(urlString) {
+  const s = (urlString || '').trim();
+  if (!s) return null;
+  let u;
+  try {
+    u = new URL(s);
+  } catch {
+    return null;
+  }
+  if (u.hostname !== 'github.com') return null;
+  const parts = u.pathname.split('/').filter(Boolean);
+  if (parts.length < 2) return null;
+  const org = parts[0];
+  const repo = parts[1].replace(/\.git$/, '');
+  const toRaw = (branch, filePath) => {
+    const p = (filePath || '').replace(/^\/+/, '');
+    return `https://raw.githubusercontent.com/${org}/${repo}/${branch}/${p}`;
+  };
+
+  if (parts.length === 2) {
+    return toRaw('main', 'SKILL.md');
+  }
+  if (parts[2] === 'tree' && parts.length >= 4) {
+    const branch = parts[3];
+    const rest = parts.slice(4).join('/');
+    if (!rest) return toRaw(branch, 'SKILL.md');
+    const normalized = rest.replace(/\/+$/, '');
+    if (normalized.toLowerCase().endsWith('skill.md')) return toRaw(branch, normalized);
+    return toRaw(branch, `${normalized}/SKILL.md`);
+  }
+  if (parts[2] === 'blob' && parts.length >= 4) {
+    const branch = parts[3];
+    const rest = parts.slice(4).join('/');
+    if (!rest) return null;
+    return toRaw(branch, rest);
+  }
+  return null;
+}
+
+function fetchSkillMdText(rawUrl) {
+  return fetch(rawUrl, { mode: 'cors', headers: { Accept: 'text/plain' } }).then((r) => {
+    if (r.ok) return r.text();
+    if (r.status === 404 && /\/main\//i.test(rawUrl)) {
+      const alt = rawUrl.replace(/\/main\//i, '/master/');
+      return fetch(alt, { mode: 'cors', headers: { Accept: 'text/plain' } }).then((r2) => {
+        if (!r2.ok) throw new Error(`HTTP ${r.status}（已尝试将分支 main 换为 master）`);
+        return r2.text();
+      });
+    }
+    throw new Error(`HTTP ${r.status}`);
+  });
+}
+
+/** 技能配置 Tab：在 <pre> 中加载远程 SKILL.md 全文（纯文本预览）。 */
+function mountSkillMdPreview(preEl, skill) {
+  if (!preEl) return;
+  const pageUrl =
+    skill.sourceKind === 'github' && skill.sourceSummary ? String(skill.sourceSummary).trim() : '';
+  const rawUrl = pageUrl ? githubPageUrlToSkillMdRawUrl(pageUrl) : null;
+  if (!pageUrl) {
+    preEl.textContent =
+      '未配置 GitHub 仓库地址。创建技能时填写仓库链接，或在数据中为该技能设置 sourceKind: "github" 与 sourceSummary 后，即可在此预览 SKILL.md。';
+    return;
+  }
+  if (!rawUrl) {
+    preEl.textContent =
+      '无法从当前 GitHub 链接解析出 raw 的 SKILL.md 地址。请使用 github.com 的仓库根、tree/… 或 blob/… 形式的链接。';
+    return;
+  }
+  preEl.textContent = '正在从 GitHub 加载 SKILL.md…';
+  fetchSkillMdText(rawUrl)
+    .then((text) => {
+      preEl.textContent = text;
+    })
+    .catch((err) => {
+      preEl.textContent = `加载失败：${err && err.message ? err.message : String(err)}。若为私有仓库或受网络策略限制，浏览器可能无法直接访问 raw.githubusercontent.com。`;
+    });
 }
 
 function filterSkills() {
   return SKILLS.filter(s => {
     if (skillStatusFilter && s.status !== skillStatusFilter) return false;
     if (skillCategoryFilter && s.category !== skillCategoryFilter) return false;
-    if (skillTypeFilter && s.type !== skillTypeFilter) return false;
+    if (skillTagFilter) {
+      const tags = Array.isArray(s.tags) ? s.tags : [];
+      if (!tags.includes(skillTagFilter)) return false;
+    }
     if (skillSearch) {
       const q = skillSearch.toLowerCase();
       if (!s.name.toLowerCase().includes(q) && !s.id.toLowerCase().includes(q) && !s.desc.toLowerCase().includes(q)) return false;
@@ -3627,14 +3950,35 @@ function filterSkills() {
 // --- Skills Page ---
 function renderSkillsPage() {
   const filtered = filterSkills();
+  if (!isSkillHubBulkActionsTab()) {
+    selectedSkillHubIds.clear();
+  } else {
+    const allowed = new Set(filtered.map((s) => s.id));
+    for (const id of [...selectedSkillHubIds]) {
+      if (!allowed.has(id)) selectedSkillHubIds.delete(id);
+    }
+  }
   const total = filtered.length;
-  const maxPage = Math.max(1, Math.ceil(total / SKILL_PAGE_SIZE));
-  if (skillPage > maxPage) skillPage = maxPage;
-  const start = (skillPage - 1) * SKILL_PAGE_SIZE;
-  const pageItems = filtered.slice(start, start + SKILL_PAGE_SIZE);
+  const pageItems = filtered;
+  const bulkTab = isSkillHubBulkActionsTab();
+
+  const shell = document.querySelector('.af-skills-shell');
+  if (shell) {
+    shell.classList.toggle('af-skills-shell--skill-bulk-tab', bulkTab);
+    shell.classList.toggle('af-skills-shell--hide-skill-checks', !bulkTab);
+    shell.classList.toggle('af-skills-shell--bulk-published', skillStatusFilter === 'published');
+  }
+  const batchBar = document.getElementById('skill-batch-action-bar');
+  if (batchBar) {
+    batchBar.hidden = !bulkTab;
+    if (!bulkTab) batchBar.classList.remove('af-batch-bar--visible');
+  }
+
+  const installHdr = document.getElementById('skill-list-install-header');
+  if (installHdr) installHdr.textContent = bulkTab ? '操作' : '安装';
 
   // Status counts
-  const counts = { all: SKILLS.length, published: 0, reviewing: 0, draft: 0, suspended: 0 };
+  const counts = { all: SKILLS.length, published: 0, reviewing: 0, rejected: 0, review_failed: 0 };
   SKILLS.forEach(s => { if (counts[s.status] !== undefined) counts[s.status]++; });
 
   // Tabs
@@ -3649,13 +3993,31 @@ function renderSkillsPage() {
     }
   });
 
-  // Table body
-  const tbody = document.getElementById('skill-table-body');
-  if (!tbody) return;
-  tbody.innerHTML = pageItems.map(s => `
-    <tr data-skill-id="${s.id}">
-      <td><div class="af-checkbox" data-skill-check="${s.id}"></div></td>
-      <td>
+  const listEl = document.getElementById('skill-list-body');
+  if (!listEl) return;
+  listEl.innerHTML = pageItems.map(s => {
+    const rowChecked = selectedSkillHubIds.has(s.id);
+    const checkCls = rowChecked ? ' af-checkbox--checked' : '';
+    const showRowActions = bulkTab && s.status === skillStatusFilter;
+    let installCell = '';
+    if (showRowActions && s.status === 'published') {
+      installCell = `<div class="af-skill-row-actions">
+        <button type="button" class="af-btn af-btn--primary af-btn--sm" data-skill-install="${escapeHtmlCfg(s.id)}">安装</button>
+        <button type="button" class="af-btn af-btn--default af-btn--sm" data-skill-reaudit="${escapeHtmlCfg(s.id)}">重新审核</button>
+        <button type="button" class="af-btn af-btn--ghost af-btn--sm" data-skill-delete="${escapeHtmlCfg(s.id)}">删除</button>
+      </div>`;
+    } else if (s.status === 'published') {
+      installCell = `<button type="button" class="af-btn af-btn--primary af-btn--sm" data-skill-install="${escapeHtmlCfg(s.id)}">安装</button>`;
+    } else if (showRowActions) {
+      installCell = `<div class="af-skill-row-actions">
+        <button type="button" class="af-btn af-btn--default af-btn--sm" data-skill-reaudit="${escapeHtmlCfg(s.id)}">重新审核</button>
+        <button type="button" class="af-btn af-btn--ghost af-btn--sm" data-skill-delete="${escapeHtmlCfg(s.id)}">删除</button>
+      </div>`;
+    }
+    return `
+    <div class="af-skill-list-row" data-skill-id="${s.id}" role="listitem">
+      <div class="af-skill-list-row__cell af-skill-list-row__cell--check"><div class="af-checkbox${checkCls}" data-skill-check="${escapeHtmlCfg(s.id)}"></div></div>
+      <div class="af-skill-list-row__cell">
         <div class="af-skill-name-cell">
           <div class="af-skill-name-cell__icon">⚡</div>
           <div class="af-skill-name-cell__text">
@@ -3663,85 +4025,565 @@ function renderSkillsPage() {
             <span class="af-skill-name-cell__id">${s.id}</span>
           </div>
         </div>
-      </td>
-      <td><span class="af-badge af-badge--default">${(SKILL_CATEGORIES.find(c => c.id === s.category) || {}).name || s.category}</span></td>
-      <td>${getTypeBadge(s.type)}</td>
-      <td>${getAuthorBadge(s.authorType, s.author)}</td>
-      <td><span style="font-family:var(--font-family-code);font-size:12px;color:#6B7280;">v${s.version}</span></td>
-      <td>${getStatusBadge(s.status)}</td>
-      <td style="font-family:var(--font-family-code);font-size:12px;">${s.installs > 0 ? s.installs.toLocaleString() : '--'}</td>
-      <td>
-        <button class="af-btn af-btn--ghost af-btn--sm" data-skill-view="${s.id}">查看</button>
-      </td>
-    </tr>
-  `).join('');
+      </div>
+      <div class="af-skill-list-row__cell"><span class="af-badge af-badge--default">${(SKILL_CATEGORIES.find(c => c.id === s.category) || {}).name || s.category}</span></div>
+      <div class="af-skill-list-row__cell">${getOfficialPublisherCell()}</div>
+      <div class="af-skill-list-row__cell"><span style="font-family:var(--font-family-code);font-size:12px;color:#6B7280;">v${s.version}</span></div>
+      <div class="af-skill-list-row__cell">${getStatusBadge(s.status)}</div>
+      <div class="af-skill-list-row__cell" style="font-family:var(--font-family-code);font-size:12px;">${s.installs > 0 ? s.installs.toLocaleString() : '--'}</div>
+      <div class="af-skill-list-row__cell af-skill-list-row__cell--install">${installCell}</div>
+    </div>
+  `;
+  }).join('');
+
+  const selectAll = document.querySelector('[data-page-panel="skills"] [data-select-all="skills"]');
+  if (selectAll && bulkTab) {
+    const ids = pageItems.map((s) => s.id);
+    const allOn = ids.length > 0 && ids.every((id) => selectedSkillHubIds.has(id));
+    selectAll.classList.toggle('af-checkbox--checked', allOn);
+  } else if (selectAll) {
+    selectAll.classList.remove('af-checkbox--checked');
+  }
 
   // Toolbar info
   const info = document.getElementById('skill-toolbar-info');
   if (info) {
-    info.textContent = total > 0 ? `Showing ${start + 1} - ${Math.min(start + SKILL_PAGE_SIZE, total)} of ${total} results` : 'No results';
+    info.textContent = total > 0 ? `共 ${total} 条` : '无匹配结果';
   }
 
-  // Pagination
-  const pag = document.getElementById('skill-pagination');
-  if (pag) {
-    pag.innerHTML = `
-      <span>${total > 0 ? `Page ${skillPage} of ${maxPage}` : ''}</span>
-      <div class="af-pagination__pages">
-        <button class="af-pagination__btn" ${skillPage <= 1 ? 'disabled' : ''} data-skill-page="${skillPage - 1}">Previous</button>
-        <button class="af-pagination__btn" ${skillPage >= maxPage ? 'disabled' : ''} data-skill-page="${skillPage + 1}">Next</button>
-      </div>
-    `;
+  updateSkillHubBatchBar();
+  syncSkillTagFilterTriggerLabel();
+  syncSkillCategoryFilterTriggerLabel();
+}
+
+function closeSkillCategoryFilterPanel() {
+  const panel = document.getElementById('skill-category-filter-panel');
+  const trig = document.getElementById('skill-category-filter-trigger');
+  if (panel) panel.hidden = true;
+  if (trig) trig.setAttribute('aria-expanded', 'false');
+}
+
+function mountSkillCategoryFilterPanelOptions() {
+  const panel = document.getElementById('skill-category-filter-panel');
+  if (!panel) return;
+  const opts = [
+    `<button type="button" role="option" class="af-skill-tag-filter__opt" data-category-value="">全部分类</button>`,
+    ...SKILL_CATEGORIES.map(
+      (c) =>
+        `<button type="button" role="option" class="af-skill-tag-filter__opt" data-category-value="${escapeHtmlCfg(c.id)}">${c.name}</button>`
+    ),
+  ].join('');
+  panel.innerHTML = opts;
+}
+
+function syncSkillCategoryFilterTriggerLabel() {
+  const label = document.getElementById('skill-category-filter-label');
+  if (!label) return;
+  if (!skillCategoryFilter) {
+    label.textContent = '全部分类';
+    return;
+  }
+  const meta = SKILL_CATEGORIES.find((x) => x.id === skillCategoryFilter);
+  label.textContent = meta ? meta.name : skillCategoryFilter;
+}
+
+function toggleSkillCategoryFilterPanel() {
+  const panel = document.getElementById('skill-category-filter-panel');
+  const trig = document.getElementById('skill-category-filter-trigger');
+  if (!panel || !trig) return;
+  const open = panel.hidden;
+  if (open) {
+    closeSkillTagFilterPanel();
+    mountSkillCategoryFilterPanelOptions();
+    panel.hidden = false;
+    trig.setAttribute('aria-expanded', 'true');
+  } else {
+    closeSkillCategoryFilterPanel();
   }
 }
 
-// --- Skill Detail ---
-function openSkillDetail(skillId) {
+function closeSkillTagFilterPanel() {
+  const panel = document.getElementById('skill-tag-filter-panel');
+  const trig = document.getElementById('skill-tag-filter-trigger');
+  if (panel) panel.hidden = true;
+  if (trig) trig.setAttribute('aria-expanded', 'false');
+}
+
+function mountSkillTagFilterPanelOptions() {
+  const panel = document.getElementById('skill-tag-filter-panel');
+  if (!panel) return;
+  const opts = [
+    `<button type="button" role="option" class="af-skill-tag-filter__opt" data-tag-value="">全部标签</button>`,
+    ...SKILL_TAGS.map(
+      (t) =>
+        `<button type="button" role="option" class="af-skill-tag-filter__opt" data-tag-value="${escapeHtmlCfg(t.name)}"><span class="af-skill-tag af-skill-tag--${t.color}">${t.name}</span></button>`
+    ),
+  ].join('');
+  panel.innerHTML = opts;
+}
+
+function syncSkillTagFilterTriggerLabel() {
+  const label = document.getElementById('skill-tag-filter-label');
+  if (!label) return;
+  if (!skillTagFilter) {
+    label.textContent = '全部标签';
+    return;
+  }
+  const meta = SKILL_TAGS.find((x) => x.name === skillTagFilter);
+  label.textContent = meta ? meta.name : skillTagFilter;
+}
+
+function toggleSkillTagFilterPanel() {
+  const panel = document.getElementById('skill-tag-filter-panel');
+  const trig = document.getElementById('skill-tag-filter-trigger');
+  if (!panel || !trig) return;
+  const open = panel.hidden;
+  if (open) {
+    closeSkillCategoryFilterPanel();
+    mountSkillTagFilterPanelOptions();
+    panel.hidden = false;
+    trig.setAttribute('aria-expanded', 'true');
+  } else {
+    closeSkillTagFilterPanel();
+  }
+}
+
+/** 安全条第一列：与 SkillHub 三态对应（审核中 / 安全 / 危险）。 */
+function securityTierFromSkillStatus(status) {
+  const map = {
+    reviewing: '审核中',
+    published: '安全',
+    rejected: '危险',
+    review_failed: '未知',
+    draft: '审核中',
+    suspended: '危险',
+  };
+  return map[status] || '待定';
+}
+
+/** 技能详情安全条：审核平台列展示的固定名称（原型）。 */
+const SKILLHUB_PLATFORM_DISPLAY = '审核平台';
+
+/** 安全条左侧强调色 / 档位胶囊 data-tier。 */
+function securityTierKeyFromStatus(status) {
+  const m = {
+    published: 'safe',
+    rejected: 'danger',
+    review_failed: 'unknown',
+    reviewing: 'pending',
+    draft: 'pending',
+    suspended: 'danger',
+  };
+  return m[status] || 'muted';
+}
+
+function openSkillSecurityReportModal(skill) {
+  const overlay = document.getElementById('modal-root');
+  const container = document.getElementById('modal-container');
+  const title = document.getElementById('modal-title');
+  const body = document.getElementById('modal-body');
+  if (!overlay || !title || !body || !container) return;
+  createSkillModalAbortController?.abort();
+  createSkillModalAbortController = null;
+  removeCreateSkillTagFloatPanel();
+  modalConfirmAction = null;
+  container.classList.remove('af-modal--create-skill');
+  title.textContent = '审核报告';
+  const sid = escapeHtmlCfg(skill.id);
+  const sname = escapeHtmlCfg(skill.name);
+  body.innerHTML = `<p style="margin:0;font-size:14px;color:#374151;line-height:1.55;">技能 <strong>${sname}</strong>（<code style="font-size:12px;">${sid}</code>）的审核报告尚未接入后端，此为占位说明。</p>`;
+  overlay.classList.add('af-modal-overlay--visible');
+}
+
+function fillSkillDetailSecurity(skill) {
+  const set = (id, text) => {
+    const n = document.getElementById(id);
+    if (n) n.textContent = text;
+  };
+  const tierKey = securityTierKeyFromStatus(skill.status);
+  const bar = document.getElementById('skill-detail-security-bar');
+  if (bar) bar.dataset.tier = tierKey;
+  const tierEl = document.getElementById('skill-security-trust-level');
+  if (tierEl) {
+    tierEl.textContent = securityTierFromSkillStatus(skill.status);
+    tierEl.dataset.tier = tierKey;
+  }
+  set('skill-security-platform', SKILLHUB_PLATFORM_DISPLAY);
+  const reportBtn = document.getElementById('skill-security-report-btn');
+  if (reportBtn) {
+    const showReport = skill.status === 'published' || skill.status === 'rejected';
+    reportBtn.hidden = !showReport;
+  }
+}
+
+/** 版本号 patch +1（如 2.1.0 → 2.1.1），用于「更新版本」默认值。 */
+function bumpPatchSemver(versionStr) {
+  let s = String(versionStr || '0.0.0').trim().replace(/^v/i, '');
+  const parts = s.split('.').map((x) => parseInt(x, 10));
+  while (parts.length < 3) parts.push(0);
+  const major = Number.isFinite(parts[0]) ? parts[0] : 0;
+  const minor = Number.isFinite(parts[1]) ? parts[1] : 0;
+  let patch = Number.isFinite(parts[2]) ? parts[2] : 0;
+  patch += 1;
+  return `${major}.${minor}.${patch}`;
+}
+
+/** 与创建技能一致的 GitHub https 仓库页校验。 */
+function validateSkillGithubPageUrl(urlRaw) {
+  const raw = String(urlRaw || '').trim();
+  if (!raw) return { ok: false, message: '请填写 GitHub 仓库地址。' };
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:') {
+      return { ok: false, message: '仓库地址必须使用 https://（不接受 http）。' };
+    }
+    if (!/^github\.com$/i.test(u.hostname)) {
+      return { ok: false, message: '仓库地址须指向 github.com，且以 https://github.com/ 开头。' };
+    }
+    if (u.pathname.length <= 1) {
+      return { ok: false, message: '请在 https://github.com/ 后填写组织/仓库等路径，不能只填域名。' };
+    }
+    return { ok: true, sourceSummary: raw };
+  } catch {
+    return { ok: false, message: '仓库地址格式无效，请粘贴完整的 https://github.com/… 链接。' };
+  }
+}
+
+function openRenameSkillModal() {
+  const skill = SKILLS.find((s) => s.id === selectedSkillId);
+  if (!skill) return;
+  renameSkillModalOldId = skill.id;
+  const overlay = document.getElementById('modal-root');
+  const container = document.getElementById('modal-container');
+  const title = document.getElementById('modal-title');
+  const body = document.getElementById('modal-body');
+  if (!overlay || !title || !body || !container) return;
+  createSkillModalAbortController?.abort();
+  createSkillModalAbortController = null;
+  removeCreateSkillTagFloatPanel();
+  modalConfirmAction = null;
+  container.classList.remove('af-modal--create-skill');
+  title.textContent = '修改技能 ID 与名称';
+  body.innerHTML = `
+    <p class="af-create-skill-form__intro" style="margin-top:0;">保存后 SkillHub 列表与当前详情将同步更新；技能 ID 在全局须唯一。</p>
+    <div class="af-create-skill-form">
+      <div class="af-create-skill-form__row">
+        <label for="rename-skill-id">技能 ID <span class="af-create-skill-form__req">*</span></label>
+        <input class="af-input" id="rename-skill-id" type="text" autocomplete="off" value="${escapeHtmlCfg(skill.id)}">
+        <div class="af-create-skill-form__hint">小写字母、数字与连字符，不能以连字符开头。</div>
+      </div>
+      <div class="af-create-skill-form__row">
+        <label for="rename-skill-name">显示名称 <span class="af-create-skill-form__req">*</span></label>
+        <input class="af-input" id="rename-skill-name" type="text" autocomplete="off" value="${escapeHtmlCfg(skill.name)}">
+      </div>
+    </div>
+    <div class="af-create-skill-form__error" id="rename-skill-form-error" role="alert" aria-live="polite" aria-hidden="true"></div>
+  `;
+  modalConfirmAction = submitRenameSkillFromModal;
+  overlay.classList.add('af-modal-overlay--visible');
+}
+
+function submitRenameSkillFromModal() {
+  const errEl = document.getElementById('rename-skill-form-error');
+  const setErr = (msg) => {
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.classList.add('af-create-skill-form__error--visible');
+      errEl.setAttribute('aria-hidden', 'false');
+    }
+  };
+  const clearErr = () => {
+    if (errEl) {
+      errEl.textContent = '';
+      errEl.classList.remove('af-create-skill-form__error--visible');
+      errEl.setAttribute('aria-hidden', 'true');
+    }
+  };
+  clearErr();
+  const oldId = renameSkillModalOldId;
+  if (!oldId) {
+    setErr('会话已失效，请关闭弹窗后重试。');
+    return false;
+  }
+  const newIdRaw = document.getElementById('rename-skill-id')?.value.trim().toLowerCase() || '';
+  const newName = document.getElementById('rename-skill-name')?.value.trim() || '';
+  if (!newIdRaw) {
+    setErr('请填写技能 ID。');
+    return false;
+  }
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(newIdRaw)) {
+    setErr('技能 ID 只能使用小写字母、数字和连字符，且不能以连字符开头。');
+    return false;
+  }
+  if (!newName) {
+    setErr('请填写显示名称。');
+    return false;
+  }
+  if (newIdRaw !== oldId && SKILLS.some((s) => s.id === newIdRaw)) {
+    setErr('该技能 ID 已存在，请换一个。');
+    return false;
+  }
+  const skill = SKILLS.find((s) => s.id === oldId);
+  if (!skill) {
+    setErr('找不到该技能。');
+    return false;
+  }
+  skill.id = newIdRaw;
+  skill.name = newName;
+  selectedSkillId = newIdRaw;
+  renameSkillModalOldId = null;
+  const ret = skillDetailReturnContext ? { ...skillDetailReturnContext } : null;
+  openSkillDetail(selectedSkillId, ret);
+  renderSkillsPage();
+  if (catTagDetailContext) renderCatTagDetailPage();
+  return true;
+}
+
+function openUpdateSkillVersionModal() {
+  const skill = SKILLS.find((s) => s.id === selectedSkillId);
+  if (!skill) return;
+  const overlay = document.getElementById('modal-root');
+  const container = document.getElementById('modal-container');
+  const title = document.getElementById('modal-title');
+  const body = document.getElementById('modal-body');
+  if (!overlay || !title || !body || !container) return;
+  createSkillModalAbortController?.abort();
+  createSkillModalAbortController = null;
+  removeCreateSkillTagFloatPanel();
+  modalConfirmAction = null;
+  container.classList.remove('af-modal--create-skill');
+  title.textContent = '更新版本';
+  const defaultUrl = skill.sourceKind === 'github' && skill.sourceSummary ? String(skill.sourceSummary).trim() : '';
+  const nextVer = bumpPatchSemver(skill.version);
+  body.innerHTML = `
+    <p class="af-create-skill-form__intro" style="margin-top:0;">保存后将更新显示名称、版本、GitHub 来源与版本历史，并将状态置为审核中；技能 ID 请使用「修改名称」调整。</p>
+    <div class="af-create-skill-form">
+      <div class="af-create-skill-form__row">
+        <label for="update-skill-id-ro">技能 ID</label>
+        <input class="af-input" id="update-skill-id-ro" type="text" readonly tabindex="-1" value="${escapeHtmlCfg(skill.id)}">
+      </div>
+      <div class="af-create-skill-form__row">
+        <label for="update-skill-display-name">显示名称 <span class="af-create-skill-form__req">*</span></label>
+        <input class="af-input" id="update-skill-display-name" type="text" autocomplete="off" value="${escapeHtmlCfg(skill.name)}">
+      </div>
+      <div class="af-create-skill-form__row">
+        <label for="update-skill-github">GitHub 仓库地址 <span class="af-create-skill-form__req">*</span></label>
+        <input class="af-input" id="update-skill-github" type="url" autocomplete="off" placeholder="https://github.com/org/repo/..." value="${escapeHtmlCfg(defaultUrl)}">
+        <div class="af-create-skill-form__hint">用于 SKILL.md 远程预览，须为 https://github.com/… 完整链接。</div>
+      </div>
+      <div class="af-create-skill-form__row">
+        <label for="update-skill-version">新版本号 <span class="af-create-skill-form__req">*</span></label>
+        <input class="af-input" id="update-skill-version" type="text" autocomplete="off" value="${escapeHtmlCfg(nextVer)}">
+        <div class="af-create-skill-form__hint">默认在当前版本基础上 patch +0.0.1，可按需修改（形如 1.2.3）。</div>
+      </div>
+      <div class="af-create-skill-form__row">
+        <label for="update-skill-changelog">版本更新说明 <span class="af-create-skill-form__req">*</span></label>
+        <textarea class="af-input af-create-skill-form__textarea" id="update-skill-changelog" rows="4" maxlength="2000" placeholder="简要说明本版本变更点"></textarea>
+      </div>
+    </div>
+    <div class="af-create-skill-form__error" id="update-skill-version-form-error" role="alert" aria-live="polite" aria-hidden="true"></div>
+  `;
+  modalConfirmAction = submitUpdateSkillVersionFromModal;
+  overlay.classList.add('af-modal-overlay--visible');
+}
+
+function submitUpdateSkillVersionFromModal() {
+  const errEl = document.getElementById('update-skill-version-form-error');
+  const setErr = (msg) => {
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.classList.add('af-create-skill-form__error--visible');
+      errEl.setAttribute('aria-hidden', 'false');
+    }
+  };
+  const clearErr = () => {
+    if (errEl) {
+      errEl.textContent = '';
+      errEl.classList.remove('af-create-skill-form__error--visible');
+      errEl.setAttribute('aria-hidden', 'true');
+    }
+  };
+  clearErr();
+  const skill = SKILLS.find((s) => s.id === selectedSkillId);
+  if (!skill) {
+    setErr('找不到该技能。');
+    return false;
+  }
+  const newName = document.getElementById('update-skill-display-name')?.value.trim() || '';
+  if (!newName) {
+    setErr('请填写显示名称。');
+    return false;
+  }
+  const urlRaw = document.getElementById('update-skill-github')?.value.trim() || '';
+  const urlCheck = validateSkillGithubPageUrl(urlRaw);
+  if (!urlCheck.ok) {
+    setErr(urlCheck.message);
+    return false;
+  }
+  const newVerRaw = document.getElementById('update-skill-version')?.value.trim() || '';
+  const verNorm = newVerRaw.replace(/^v/i, '');
+  if (!/^\d+\.\d+\.\d+$/.test(verNorm)) {
+    setErr('版本号请使用三段数字，形如 1.2.3。');
+    return false;
+  }
+  if (verNorm === String(skill.version).trim().replace(/^v/i, '')) {
+    setErr('新版本号须与当前版本号不同。');
+    return false;
+  }
+  const note = document.getElementById('update-skill-changelog')?.value.trim() || '';
+  if (!note) {
+    setErr('请填写版本更新说明。');
+    return false;
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  const oldVer = String(skill.version).trim().replace(/^v/i, '');
+  if (!Array.isArray(skill.versionHistory) || skill.versionHistory.length === 0) {
+    skill.versionHistory = [
+      {
+        ver: oldVer,
+        date: skill.updated || skill.created,
+        changelog: '此条目为更新版本前的当前线（自动归档）。',
+      },
+    ];
+  }
+  skill.versionHistory.unshift({ ver: verNorm, date: today, changelog: note });
+  skill.name = newName;
+  skill.version = verNorm;
+  skill.updated = today;
+  skill.status = 'reviewing';
+  skill.sourceKind = 'github';
+  skill.sourceSummary = urlCheck.sourceSummary;
+  const ret = skillDetailReturnContext ? { ...skillDetailReturnContext } : null;
+  openSkillDetail(selectedSkillId, ret, { activeTab: 'skill-versions' });
+  renderSkillsPage();
+  if (catTagDetailContext) renderCatTagDetailPage();
+  return true;
+}
+
+function openSkillDetail(skillId, returnFromCatTagContext = null, openOptions = null) {
   selectedSkillId = skillId;
-  skillActiveTab = 'skill-info';
+  const tabAllow = new Set(['skill-info', 'skill-config', 'skill-versions', 'skill-usage']);
+  skillActiveTab =
+    openOptions && openOptions.activeTab && tabAllow.has(openOptions.activeTab)
+      ? openOptions.activeTab
+      : 'skill-info';
+  skillDetailReturnContext =
+    returnFromCatTagContext &&
+    returnFromCatTagContext.kind &&
+    (returnFromCatTagContext.kind === 'category' || returnFromCatTagContext.kind === 'tag') &&
+    returnFromCatTagContext.id
+      ? { kind: returnFromCatTagContext.kind, id: String(returnFromCatTagContext.id) }
+      : null;
+
   setPage('skill-detail');
 
-  // Update sidebar to keep skills highlighted
+  const backLabel = document.getElementById('skill-detail-back-label');
+  if (backLabel) {
+    backLabel.textContent = skillDetailReturnContext ? '返回绑定列表' : '返回列表';
+  }
+
+  const sidebarActive = skillDetailReturnContext ? 'categories' : 'skills';
   document.querySelectorAll('.af-sidebar__menu-item').forEach(item => {
-    item.classList.toggle('af-sidebar__menu-item--active', item.dataset.page === 'skills');
+    item.classList.toggle('af-sidebar__menu-item--active', item.dataset.page === sidebarActive);
   });
 
   const skill = SKILLS.find(s => s.id === skillId);
   if (!skill) return;
 
+  seedSkillVersionHistoryIfEmpty(skill);
+
   document.getElementById('detail-skill-name').textContent = skill.name;
   document.getElementById('detail-skill-status').innerHTML = getStatusBadge(skill.status);
-  document.getElementById('detail-skill-meta').textContent = `${skill.id} · v${skill.version} · ${skill.authorType === 'official' ? '官方' : skill.author}`;
+  document.getElementById('detail-skill-meta').textContent = `${skill.id} · v${skill.version} · 官方`;
+
+  const updateVerBtn = document.getElementById('skill-update-version-btn');
+  if (updateVerBtn) {
+    const showUpdateVersion = skill.status === 'published';
+    updateVerBtn.hidden = !showUpdateVersion;
+  }
+
+  fillSkillDetailSecurity(skill);
 
   // Reset tabs
   document.querySelectorAll('[data-page-panel="skill-detail"] .af-tabs__item').forEach(t => {
-    t.classList.toggle('af-tabs__item--active', t.dataset.tab === 'skill-info');
+    t.classList.toggle('af-tabs__item--active', t.dataset.tab === skillActiveTab);
   });
 
   renderSkillTabContent(skill);
+}
+
+/** 无版本历史时写入持久基线，避免时间线首行绑定可变 skill.version 造成「更新像替换」。 */
+function seedSkillVersionHistoryIfEmpty(skill) {
+  if (!skill) return;
+  if (Array.isArray(skill.versionHistory) && skill.versionHistory.length > 0) return;
+  const cur = String(skill.version != null ? skill.version : '')
+    .replace(/^v/i, '')
+    .trim();
+  if (!cur) return;
+  skill.versionHistory = [
+    {
+      ver: cur,
+      date: skill.updated || skill.created,
+      changelog: '此前线上版本（历史起点）。之后每次「更新版本」或创建技能（同 ID）会在上方追加新记录。',
+    },
+  ];
 }
 
 function renderSkillTabContent(skill) {
   const container = document.getElementById('skill-tab-content');
   if (!container) return;
 
+  removeSkillDetailCatTagFloatPanels();
+  skillDetailCatTagDraft = null;
+
   if (skillActiveTab === 'skill-info') {
     const catName = (SKILL_CATEGORIES.find(c => c.id === skill.category) || {}).name || skill.category;
+    const sourceKindLabels = { folder: '上传文件夹', zip: '上传压缩包', github: 'GitHub 仓库' };
+    const sourceKv = skill.sourceKind
+      ? `<div class="af-basic-kv__row"><div class="af-basic-kv__label">技能来源</div><div class="af-basic-kv__value">${sourceKindLabels[skill.sourceKind] || skill.sourceKind}<div style="font-size:12px;color:#6B7280;margin-top:4px;word-break:break-all;">${escapeHtmlCfg(skill.sourceSummary || '—')}</div></div></div>`
+      : '';
     container.innerHTML = `
       <div class="af-skill-info-card">
         <div class="af-skill-info-card__header">
           <div class="af-skill-info-card__icon">⚡</div>
-          <div>
-            <h3 class="af-skill-info-card__title">${skill.name}</h3>
-            <p class="af-skill-info-card__desc">${skill.desc}</p>
+          <div class="af-skill-info-card__body">
+            <div class="af-skill-info-card__title-row">
+              <div class="af-skill-info-card__text-block">
+                <h3 class="af-skill-info-card__title">${skill.name}</h3>
+                <p class="af-skill-info-card__desc">${skill.desc}</p>
+              </div>
+              <button type="button" class="af-btn af-btn--ghost af-btn--sm" data-action="skill-edit-cat-tags-toggle">修改分类/标签</button>
+            </div>
             <div class="af-skill-info-card__tags">
               <span class="af-badge af-badge--default">${catName}</span>
-              ${getTypeBadge(skill.type)}
               ${skill.tags.map(t => {
                 const tag = SKILL_TAGS.find(tt => tt.name === t);
                 const color = tag ? tag.color : 'muted';
                 return `<span class="af-skill-tag af-skill-tag--${color}">${t}</span>`;
               }).join('')}
+            </div>
+            <div id="skill-info-cat-tag-edit" class="af-skill-info-cat-tag-edit" hidden>
+              <div class="af-skill-info-cat-tag-edit__grid">
+                <div class="af-create-skill-form__cell">
+                  <label id="skill-detail-cat-field-label">分类</label>
+                  <input type="hidden" id="skill-detail-category-value" value="${escapeHtmlCfg(skill.category)}">
+                  <button type="button" class="af-tag-multiselect-trigger" id="skill-detail-category-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="skill-detail-cat-field-label">
+                    <span id="skill-detail-category-label">${escapeHtmlCfg(catName)}</span>
+                    <span class="af-tag-multiselect-trigger__chevron" aria-hidden="true">▼</span>
+                  </button>
+                </div>
+                <div class="af-create-skill-form__cell">
+                  <label id="skill-detail-tag-field-label">标签（多选）</label>
+                  <button type="button" class="af-tag-multiselect-trigger" id="skill-detail-tag-trigger" aria-expanded="false" aria-labelledby="skill-detail-tag-field-label">
+                    <span id="skill-detail-tag-summary">请选择标签（可多选）</span>
+                    <span class="af-tag-multiselect-trigger__chevron" aria-hidden="true">▼</span>
+                  </button>
+                </div>
+              </div>
+              <div class="af-skill-info-cat-tag-edit__actions">
+                <button type="button" class="af-btn af-btn--primary af-btn--sm" data-action="skill-detail-save-cat-tags">保存</button>
+                <button type="button" class="af-btn af-btn--ghost af-btn--sm" data-action="skill-detail-cancel-cat-tags">取消</button>
+              </div>
             </div>
           </div>
         </div>
@@ -3757,37 +4599,65 @@ function renderSkillTabContent(skill) {
         <div class="af-basic-kv">
           <div class="af-basic-kv__row"><div class="af-basic-kv__label">技能 ID</div><div class="af-basic-kv__value" style="font-family:var(--font-family-code);">${skill.id}</div></div>
           <div class="af-basic-kv__row"><div class="af-basic-kv__label">版本</div><div class="af-basic-kv__value">v${skill.version}</div></div>
-          <div class="af-basic-kv__row"><div class="af-basic-kv__label">作者</div><div class="af-basic-kv__value">${getAuthorBadge(skill.authorType, skill.author)}</div></div>
+          <div class="af-basic-kv__row"><div class="af-basic-kv__label">发布方</div><div class="af-basic-kv__value">${getOfficialPublisherCell()}</div></div>
           <div class="af-basic-kv__row"><div class="af-basic-kv__label">分类</div><div class="af-basic-kv__value">${catName}</div></div>
+          ${sourceKv}
           <div class="af-basic-kv__row"><div class="af-basic-kv__label">创建时间</div><div class="af-basic-kv__value">${skill.created}</div></div>
           <div class="af-basic-kv__row"><div class="af-basic-kv__label">最后更新</div><div class="af-basic-kv__value">${skill.updated}</div></div>
         </div>
       </div>
     `;
   } else if (skillActiveTab === 'skill-config') {
-    const promptExample = skill.type === 'prompt'
-      ? `你是一个专业的${skill.name}，请根据用户的输入提供准确、专业的回答。\n\n## 核心能力\n- 理解用户意图\n- 提供结构化输出\n- 支持多轮对话\n\n## 输出格式\n请使用 Markdown 格式输出。`
-      : `{\n  "name": "${skill.id}",\n  "version": "${skill.version}",\n  "tools": [\n    {\n      "name": "${skill.id}_execute",\n      "description": "${skill.desc}",\n      "parameters": {\n        "type": "object",\n        "properties": {\n          "input": { "type": "string", "description": "用户输入" }\n        }\n      }\n    }\n  ]\n}`;
+    const pageUrl =
+      skill.sourceKind === 'github' && skill.sourceSummary ? String(skill.sourceSummary).trim() : '';
+    const rawPreview = pageUrl ? githubPageUrlToSkillMdRawUrl(pageUrl) : '';
+    const linkRow = pageUrl
+      ? `<p class="af-skill-md-preview__source">来源：<a href="${escapeHtmlCfg(pageUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtmlCfg(pageUrl)}</a></p>`
+      : '';
+    const rawRow = rawPreview
+      ? `<p class="af-skill-md-preview__raw" title="实际请求地址">raw：<code>${escapeHtmlCfg(rawPreview)}</code></p>`
+      : '';
     container.innerHTML = `
       <div class="af-section">
-        <div class="af-section__title">技能类型</div>
-        <div style="margin-bottom:16px;">${getTypeBadge(skill.type)}</div>
-      </div>
-      <div class="af-section">
-        <div class="af-section__title">${skill.type === 'prompt' ? '系统提示词' : '工具定义'}</div>
-        <div class="af-code-preview">
+        <div class="af-section__title">SKILL.md 预览</div>
+        ${linkRow}
+        ${rawRow}
+        <div class="af-code-preview af-skill-md-preview">
           <div class="af-code-preview__header">
-            <span class="af-code-preview__lang">${skill.type === 'prompt' ? 'SYSTEM PROMPT' : 'JSON'}</span>
+            <span class="af-code-preview__lang">SKILL.md</span>
           </div>
-          <code>${promptExample}</code>
+          <div class="af-skill-md-preview__scroll">
+            <pre class="af-skill-md-preview__pre" id="skill-md-preview-pre"></pre>
+          </div>
         </div>
       </div>
     `;
+    const pre = document.getElementById('skill-md-preview-pre');
+    mountSkillMdPreview(pre, skill);
   } else if (skillActiveTab === 'skill-versions') {
-    const versions = [
-      { ver: skill.version, date: skill.updated, status: '当前版本', changelog: '优化性能，修复已知问题', reviewer: 'Admin', current: true },
-      { ver: '1.0.0', date: skill.created, status: '历史版本', changelog: '初始发布版本', reviewer: 'Admin', current: false },
-    ];
+    seedSkillVersionHistoryIfEmpty(skill);
+    let versions;
+    if (Array.isArray(skill.versionHistory) && skill.versionHistory.length > 0) {
+      versions = skill.versionHistory.map((entry, i) => ({
+        ver: String(entry.ver != null ? entry.ver : '').replace(/^v/i, ''),
+        date: String(entry.date != null ? entry.date : ''),
+        status: i === 0 ? '当前版本' : '历史版本',
+        changelog: String(entry.changelog != null ? entry.changelog : ''),
+        current: i === 0,
+      }));
+    } else {
+      const curVer = String(skill.version != null ? skill.version : '').replace(/^v/i, '');
+      versions = [
+        {
+          ver: curVer,
+          date: skill.updated,
+          status: '当前版本',
+          changelog: '暂无版本说明，可通过「更新版本」或创建技能（同 ID）记录变更。',
+          current: true,
+        },
+        { ver: '1.0.0', date: skill.created, status: '历史版本', changelog: '初始发布版本', current: false },
+      ];
+    }
     container.innerHTML = `
       <div class="af-version-timeline">
         ${versions.map((v, i) => `
@@ -3797,11 +4667,10 @@ function renderSkillTabContent(skill) {
               ${i < versions.length - 1 ? '<div class="af-version-timeline__line"></div>' : ''}
             </div>
             <div class="af-version-timeline__content">
-              <span class="af-version-timeline__ver">v${v.ver}</span>
-              <span class="af-version-timeline__date">${v.date}</span>
+              <span class="af-version-timeline__ver">v${escapeHtmlCfg(v.ver)}</span>
+              <span class="af-version-timeline__date">${escapeHtmlCfg(v.date)}</span>
               <span class="af-badge af-badge--${v.current ? 'success' : 'default'}" style="margin-left:8px;">${v.status}</span>
-              <div class="af-version-timeline__changelog">${v.changelog}</div>
-              <div class="af-version-timeline__reviewer">审核人: ${v.reviewer}</div>
+              <div class="af-version-timeline__changelog">${escapeHtmlCfg(v.changelog)}</div>
             </div>
           </div>
         `).join('')}
@@ -3835,74 +4704,192 @@ function renderSkillTabContent(skill) {
         </div>
       </div>
     `;
-  } else if (skillActiveTab === 'skill-audit') {
-    const auditItems = [
-      { action: '审核通过', version: skill.version, reviewer: 'Admin', comment: '符合发布标准，予以通过', time: skill.updated, color: '#52C41A' },
-      { action: '提交审核', version: skill.version, reviewer: skill.author, comment: '提交新版本审核', time: skill.updated, color: '#1677FF' },
-      { action: '审核通过', version: '1.0.0', reviewer: 'Admin', comment: '初始版本审核通过', time: skill.created, color: '#52C41A' },
-      { action: '提交审核', version: '1.0.0', reviewer: skill.author, comment: '首次提交审核', time: skill.created, color: '#1677FF' },
-    ];
-    container.innerHTML = `
-      <div class="af-timeline">
-        ${auditItems.map(a => `
-          <div class="af-timeline__item">
-            <div class="af-timeline__dot" style="background:${a.color};"></div>
-            <div class="af-timeline__content">
-              <div style="font-weight:500;">${a.action} <span style="font-family:var(--font-family-code);font-size:12px;color:#6B7280;">v${a.version}</span></div>
-              <div style="color:#6B7280;font-size:12px;margin-top:4px;">审核人: ${a.reviewer}</div>
-              <div style="font-size:13px;margin-top:4px;">${a.comment}</div>
-              <div class="af-timeline__time">${a.time}</div>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-    `;
   }
 }
 
-// --- Review Page ---
-function renderReviewPage() {
-  const reviewItems = SKILLS.filter(s => {
-    if (reviewStatusFilter === 'reviewing') return s.status === 'reviewing';
-    if (reviewStatusFilter === 'approved') return s.status === 'approved' || s.status === 'published';
-    if (reviewStatusFilter === 'rejected') return false; // no rejected in mock
-    return true;
-  });
-
-  // Tab counts
-  const pendingCount = SKILLS.filter(s => s.status === 'reviewing').length;
-  const tabs = document.querySelectorAll('.af-review-tabs__item');
-  tabs.forEach(t => {
-    t.classList.toggle('af-review-tabs__item--active', (t.dataset.reviewStatus || '') === reviewStatusFilter);
-  });
-
-  const tbody = document.getElementById('review-table-body');
-  if (!tbody) return;
-  tbody.innerHTML = reviewItems.map(s => `
-    <tr>
-      <td>
-        <div class="af-skill-name-cell">
-          <div class="af-skill-name-cell__icon" style="background:${s.status === 'reviewing' ? '#FFFBE6' : '#F6FFED'};">
-            ${s.status === 'reviewing' ? '🟡' : '✅'}
-          </div>
-          <div class="af-skill-name-cell__text">
-            <span class="af-skill-name-cell__name">${s.name}</span>
-            <span class="af-skill-name-cell__id">${s.id}</span>
-          </div>
-        </div>
-      </td>
-      <td><span style="font-family:var(--font-family-code);font-size:12px;">v${s.version}</span></td>
-      <td><span class="af-badge af-badge--${s.version === '1.0.0' ? 'info' : 'default'}">${s.version === '1.0.0' ? '新技能' : '版本更新'}</span></td>
-      <td>${s.author}</td>
-      <td style="font-size:12px;color:#6B7280;">${s.updated}</td>
-      <td>
-        ${s.status === 'reviewing' ? `<button class="af-btn af-btn--primary af-btn--sm" data-review-skill="${s.id}">审核</button>` : `<button class="af-btn af-btn--ghost af-btn--sm" data-skill-view="${s.id}">查看</button>`}
-      </td>
-    </tr>
-  `).join('');
+// --- Categories Page ---
+function syncCategoriesPrimaryButton() {
+  const label = document.getElementById('create-category-btn-label');
+  if (label) label.textContent = catSubTab === 'tags' ? '新建标签' : '新建分类';
 }
 
-// --- Categories Page ---
+function openCreateCategoryModal() {
+  const overlay = document.getElementById('modal-root');
+  const container = document.getElementById('modal-container');
+  const title = document.getElementById('modal-title');
+  const body = document.getElementById('modal-body');
+  if (!overlay || !title || !body || !container) return;
+  createSkillModalAbortController?.abort();
+  createSkillModalAbortController = null;
+  removeCreateSkillTagFloatPanel();
+  modalConfirmAction = null;
+  container.classList.remove('af-modal--create-skill');
+  title.textContent = '新建分类';
+  const nextSort =
+    SKILL_CATEGORIES.reduce((m, c) => Math.max(m, Number(c.sort) || 0), 0) + 1;
+  body.innerHTML = `
+    <p class="af-create-skill-form__intro" style="margin-top:0;">填写后添加到分类列表（原型数据，仅当前会话有效）。</p>
+    <div class="af-create-skill-form">
+      <div class="af-create-skill-form__row">
+        <label for="create-cat-name">分类名称 <span class="af-create-skill-form__req">*</span></label>
+        <input class="af-input" id="create-cat-name" type="text" placeholder="例如 客户成功" autocomplete="off">
+      </div>
+      <div class="af-create-skill-form__row">
+        <label for="create-cat-slug">slug <span class="af-create-skill-form__req">*</span></label>
+        <input class="af-input" id="create-cat-slug" type="text" placeholder="例如 customer-success（小写字母、数字、连字符）" autocomplete="off">
+        <div class="af-create-skill-form__hint">将同时作为分类 id，需唯一。</div>
+      </div>
+      <div class="af-create-skill-form__row">
+        <label for="create-cat-desc">简介</label>
+        <textarea class="af-input af-create-skill-form__textarea" id="create-cat-desc" rows="3" maxlength="500" placeholder="在分类详情页顶部展示，可选。"></textarea>
+      </div>
+      <div class="af-create-skill-form__grid af-create-skill-form__grid--2">
+        <div class="af-create-skill-form__cell">
+          <label for="create-cat-sort">排序</label>
+          <input class="af-input" id="create-cat-sort" type="number" min="1" value="${nextSort}">
+        </div>
+        <div class="af-create-skill-form__cell">
+          <label for="create-cat-visible">前台可见</label>
+          <select class="af-input af-select" id="create-cat-visible">
+            <option value="true" selected>可见</option>
+            <option value="false">隐藏</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="af-create-skill-form__error" id="create-cat-form-error" role="alert" aria-live="polite" aria-hidden="true"></div>
+  `;
+  modalConfirmAction = submitCreateCategoryFromModal;
+  overlay.classList.add('af-modal-overlay--visible');
+}
+
+function submitCreateCategoryFromModal() {
+  const errEl = document.getElementById('create-cat-form-error');
+  const setErr = (msg) => {
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.classList.add('af-create-skill-form__error--visible');
+      errEl.setAttribute('aria-hidden', 'false');
+    }
+  };
+  const clearErr = () => {
+    if (errEl) {
+      errEl.textContent = '';
+      errEl.classList.remove('af-create-skill-form__error--visible');
+      errEl.setAttribute('aria-hidden', 'true');
+    }
+  };
+  clearErr();
+  const name = document.getElementById('create-cat-name')?.value.trim() || '';
+  const slugRaw = document.getElementById('create-cat-slug')?.value.trim().toLowerCase() || '';
+  const desc = document.getElementById('create-cat-desc')?.value.trim() || '';
+  const sortVal = parseInt(document.getElementById('create-cat-sort')?.value, 10);
+  const visible = document.getElementById('create-cat-visible')?.value !== 'false';
+  if (!name) {
+    setErr('请填写分类名称。');
+    return false;
+  }
+  if (!slugRaw || !/^[a-z0-9][a-z0-9-]*$/.test(slugRaw)) {
+    setErr('slug 须为小写字母、数字与连字符，且不能以连字符开头。');
+    return false;
+  }
+  if (SKILL_CATEGORIES.some((c) => c.id === slugRaw || c.slug === slugRaw)) {
+    setErr('该 slug 已存在，请换一个。');
+    return false;
+  }
+  const sort = Number.isFinite(sortVal) && sortVal > 0 ? sortVal : SKILL_CATEGORIES.length + 1;
+  SKILL_CATEGORIES.push({
+    id: slugRaw,
+    name,
+    slug: slugRaw,
+    count: 0,
+    sort,
+    visible,
+    desc,
+  });
+  renderCategoriesPage();
+  return true;
+}
+
+const CREATE_TAG_COLOR_OPTIONS = [
+  { value: 'blue', label: '蓝' },
+  { value: 'red', label: '红' },
+  { value: 'purple', label: '紫' },
+  { value: 'cyan', label: '青' },
+  { value: 'orange', label: '橙' },
+  { value: 'muted', label: '灰' },
+];
+
+function openCreateTagModal() {
+  const overlay = document.getElementById('modal-root');
+  const container = document.getElementById('modal-container');
+  const title = document.getElementById('modal-title');
+  const body = document.getElementById('modal-body');
+  if (!overlay || !title || !body || !container) return;
+  createSkillModalAbortController?.abort();
+  createSkillModalAbortController = null;
+  removeCreateSkillTagFloatPanel();
+  modalConfirmAction = null;
+  container.classList.remove('af-modal--create-skill');
+  title.textContent = '新建标签';
+  const colorOpts = CREATE_TAG_COLOR_OPTIONS.map(
+    (o) => `<option value="${o.value}">${o.label}（${o.value}）</option>`,
+  ).join('');
+  body.innerHTML = `
+    <p class="af-create-skill-form__intro" style="margin-top:0;">填写后添加到标签池，创建技能多选标签时将出现此项（原型数据）。</p>
+    <div class="af-create-skill-form">
+      <div class="af-create-skill-form__row">
+        <label for="create-tag-name">标签名 <span class="af-create-skill-form__req">*</span></label>
+        <input class="af-input" id="create-tag-name" type="text" placeholder="例如 my-tag（小写、连字符）" autocomplete="off">
+      </div>
+      <div class="af-create-skill-form__row">
+        <label for="create-tag-color">颜色</label>
+        <select class="af-input af-select" id="create-tag-color">${colorOpts}</select>
+      </div>
+      <div class="af-create-skill-form__row">
+        <label for="create-tag-desc">简介</label>
+        <textarea class="af-input af-create-skill-form__textarea" id="create-tag-desc" rows="3" maxlength="500" placeholder="在标签详情页顶部展示，可选。"></textarea>
+      </div>
+    </div>
+    <div class="af-create-skill-form__error" id="create-tag-form-error" role="alert" aria-live="polite" aria-hidden="true"></div>
+  `;
+  modalConfirmAction = submitCreateTagFromModal;
+  overlay.classList.add('af-modal-overlay--visible');
+}
+
+function submitCreateTagFromModal() {
+  const errEl = document.getElementById('create-tag-form-error');
+  const setErr = (msg) => {
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.classList.add('af-create-skill-form__error--visible');
+      errEl.setAttribute('aria-hidden', 'false');
+    }
+  };
+  const clearErr = () => {
+    if (errEl) {
+      errEl.textContent = '';
+      errEl.classList.remove('af-create-skill-form__error--visible');
+      errEl.setAttribute('aria-hidden', 'true');
+    }
+  };
+  clearErr();
+  const name = document.getElementById('create-tag-name')?.value.trim().toLowerCase() || '';
+  const color = document.getElementById('create-tag-color')?.value || 'blue';
+  const desc = document.getElementById('create-tag-desc')?.value.trim() || '';
+  if (!name || !/^[a-z0-9][a-z0-9-]*$/.test(name)) {
+    setErr('标签名须为小写字母、数字与连字符，且不能以连字符开头。');
+    return false;
+  }
+  if (SKILL_TAGS.some((t) => t.name === name)) {
+    setErr('该标签名已存在。');
+    return false;
+  }
+  SKILL_TAGS.push({ name, color, count: 0, desc });
+  renderCategoriesPage();
+  return true;
+}
+
 function renderCategoriesPage() {
   const container = document.getElementById('categories-content');
   if (!container) return;
@@ -3911,6 +4898,8 @@ function renderCategoriesPage() {
   document.querySelectorAll('.af-cat-tabs__item').forEach(t => {
     t.classList.toggle('af-cat-tabs__item--active', (t.dataset.catTab || 'categories') === catSubTab);
   });
+
+  syncCategoriesPrimaryButton();
 
   if (catSubTab === 'categories') {
     container.innerHTML = `
@@ -3929,14 +4918,14 @@ function renderCategoriesPage() {
           </thead>
           <tbody>
             ${SKILL_CATEGORIES.map(c => `
-              <tr>
+              <tr class="af-cat-table-row--clickable" data-cat-detail-id="${escapeHtmlCfg(c.id)}">
                 <td><span class="af-drag-handle">≡</span></td>
                 <td style="font-weight:500;color:#111827;">${c.name}</td>
                 <td><span style="font-family:var(--font-family-code);font-size:12px;color:#6B7280;">${c.slug}</span></td>
-                <td>${c.count}</td>
+                <td>${countSkillsInCategory(c.id)}</td>
                 <td>${c.sort}</td>
                 <td>${c.visible ? '<span class="af-badge af-badge--success">可见</span>' : '<span class="af-badge af-badge--default">隐藏</span>'}</td>
-                <td><button class="af-btn af-btn--ghost af-btn--sm">编辑</button></td>
+                <td><button type="button" class="af-btn af-btn--ghost af-btn--sm">编辑</button></td>
               </tr>
             `).join('')}
           </tbody>
@@ -3957,11 +4946,11 @@ function renderCategoriesPage() {
           </thead>
           <tbody>
             ${SKILL_TAGS.map(t => `
-              <tr>
+              <tr class="af-cat-table-row--clickable" data-tag-detail-name="${escapeHtmlCfg(t.name)}">
                 <td style="font-weight:500;color:#111827;">${t.name}</td>
                 <td><span class="af-skill-tag af-skill-tag--${t.color}">${t.color}</span></td>
-                <td>${t.count}</td>
-                <td><button class="af-btn af-btn--ghost af-btn--sm">编辑</button></td>
+                <td>${countSkillsWithTag(t.name)}</td>
+                <td><button type="button" class="af-btn af-btn--ghost af-btn--sm">编辑</button></td>
               </tr>
             `).join('')}
           </tbody>
@@ -3971,36 +4960,97 @@ function renderCategoriesPage() {
   }
 }
 
-// --- Developers Page ---
-function renderDevelopersPage() {
-  const filtered = devTypeFilter ? DEVELOPERS.filter(d => d.type === devTypeFilter) : DEVELOPERS;
-
-  // Update tabs
-  document.querySelectorAll('.af-dev-tabs__item').forEach(t => {
-    t.classList.toggle('af-dev-tabs__item--active', (t.dataset.devType || '') === devTypeFilter);
+function openCatTagDetail(kind, id) {
+  if (!id) return;
+  catTagDetailContext = { kind, id: String(id) };
+  setPage('cat-tag-detail');
+  document.querySelectorAll('.af-sidebar__menu-item').forEach(item => {
+    item.classList.toggle('af-sidebar__menu-item--active', item.dataset.page === 'categories');
   });
+}
 
-  const tbody = document.getElementById('developer-table-body');
-  if (!tbody) return;
-  tbody.innerHTML = filtered.map(d => {
-    const typeMap = { official: '官方', community: '社区', enterprise: '企业' };
-    return `
-      <tr>
-        <td>
-          <div class="af-dev-cell">
-            <div class="af-dev-cell__avatar">${d.avatar}</div>
-            <span class="af-dev-cell__name">${d.name}</span>
-          </div>
-        </td>
-        <td><span class="af-author-badge__type af-author-badge__type--${d.type}">${typeMap[d.type]}</span></td>
-        <td>${d.skills}</td>
-        <td>${d.published}</td>
-        <td><span class="af-badge af-badge--success">活跃</span></td>
-        <td style="font-size:12px;color:#6B7280;">${d.joined}</td>
-        <td><button class="af-btn af-btn--ghost af-btn--sm">查看</button></td>
-      </tr>
-    `;
-  }).join('');
+function renderCatTagDetailPage() {
+  const titleEl = document.getElementById('cat-tag-detail-title');
+  const metaEl = document.getElementById('cat-tag-detail-meta');
+  const descBlock = document.getElementById('cat-tag-detail-desc-block');
+  const descEl = document.getElementById('cat-tag-detail-desc');
+  const contentEl = document.getElementById('cat-tag-detail-content');
+  if (!titleEl || !metaEl || !contentEl) return;
+
+  if (!catTagDetailContext) {
+    titleEl.textContent = '—';
+    metaEl.textContent = '—';
+    if (descEl) descEl.textContent = '';
+    if (descBlock) descBlock.hidden = true;
+    contentEl.innerHTML = '';
+    return;
+  }
+
+  const { kind, id } = catTagDetailContext;
+  let skills;
+  let titleText;
+  let metaText;
+  let introText = '';
+
+  if (kind === 'category') {
+    const cat = SKILL_CATEGORIES.find((c) => c.id === id);
+    skills = SKILLS.filter((s) => s.category === id);
+    titleText = cat ? cat.name : id;
+    const slugPart = cat ? `slug ${cat.slug}` : '';
+    metaText = ['分类', slugPart, `${skills.length} 个技能`].filter(Boolean).join(' · ');
+    introText = cat && cat.desc ? String(cat.desc).trim() : '';
+  } else {
+    const tag = SKILL_TAGS.find((t) => t.name === id);
+    skills = SKILLS.filter((s) => Array.isArray(s.tags) && s.tags.includes(id));
+    titleText = tag ? `标签：${tag.name}` : `标签：${id}`;
+    const colorPart = tag ? `颜色 ${tag.color}` : '';
+    metaText = ['标签', colorPart, `${skills.length} 个技能`].filter(Boolean).join(' · ');
+    introText = tag && tag.desc ? String(tag.desc).trim() : '';
+  }
+
+  titleEl.textContent = titleText;
+  metaEl.textContent = metaText;
+  if (descEl) descEl.textContent = introText;
+  if (descBlock) descBlock.hidden = !introText;
+
+  if (skills.length === 0) {
+    contentEl.innerHTML = '<div class="af-cat-tag-detail-empty">当前数据集中没有技能绑定此项。</div>';
+    return;
+  }
+
+  const rows = skills
+    .map((s) => {
+      const catName = (SKILL_CATEGORIES.find((c) => c.id === s.category) || {}).name || s.category;
+      const tagStr = Array.isArray(s.tags) && s.tags.length ? s.tags.join('、') : '—';
+      return `
+      <tr class="af-cat-tag-skill-row" data-skill-id="${escapeHtmlCfg(s.id)}" role="button" tabindex="0">
+        <td style="font-weight:500;color:#111827;">${s.name}</td>
+        <td><span style="font-family:var(--font-family-code);font-size:12px;color:#6B7280;">${s.id}</span></td>
+        <td><span class="af-badge af-badge--default">${catName}</span></td>
+        <td style="font-size:12px;color:#4B5563;max-width:200px;" title="${escapeHtmlCfg(tagStr)}">${tagStr}</td>
+        <td><span style="font-family:var(--font-family-code);font-size:12px;color:#6B7280;">v${s.version}</span></td>
+        <td>${getStatusBadge(s.status)}</td>
+      </tr>`;
+    })
+    .join('');
+
+  contentEl.innerHTML = `
+    <div class="af-table__wrapper">
+      <table class="af-table af-table--plain">
+        <thead>
+          <tr>
+            <th>技能名称</th>
+            <th>技能 ID</th>
+            <th>分类</th>
+            <th>标签</th>
+            <th>版本</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
 }
 
 // --- Analytics Page ---
@@ -4053,15 +5103,18 @@ function renderAnalyticsPage() {
         return `<div style="flex:1;background:#3B82F6;border-radius:2px 2px 0 0;height:${h}%;opacity:${0.4 + i/50};"></div>`;
       }).join('')}</div>`;
     } else if (title && title.textContent === '分类分布') {
-      const topCats = [...SKILL_CATEGORIES].sort((a, b) => b.count - a.count).slice(0, 6);
-      const maxCount = topCats[0].count;
-      chartDiv.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;padding-top:8px;">${topCats.map(c => `
+      const topCats = [...SKILL_CATEGORIES]
+        .map((c) => ({ c, n: countSkillsInCategory(c.id) }))
+        .sort((a, b) => b.n - a.n)
+        .slice(0, 6);
+      const maxCount = topCats.length ? Math.max(...topCats.map((x) => x.n), 1) : 1;
+      chartDiv.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;padding-top:8px;">${topCats.map(({ c, n }) => `
         <div style="display:flex;align-items:center;gap:10px;">
           <span style="width:100px;font-size:12px;color:#6B7280;text-align:right;">${c.name}</span>
           <div style="flex:1;height:20px;background:#F3F4F6;border-radius:4px;overflow:hidden;">
-            <div style="height:100%;width:${Math.round(c.count/maxCount*100)}%;background:#3B82F6;border-radius:4px;"></div>
+            <div style="height:100%;width:${Math.round((n / maxCount) * 100)}%;background:#3B82F6;border-radius:4px;"></div>
           </div>
-          <span style="font-size:12px;font-weight:600;color:#111827;width:30px;">${c.count}</span>
+          <span style="font-size:12px;font-weight:600;color:#111827;width:30px;">${n}</span>
         </div>
       `).join('')}</div>`;
     } else if (title && title.textContent.includes('热门')) {
@@ -4102,35 +5155,114 @@ function renderAnalyticsPage() {
 
 // Skills page: status tabs
 document.querySelector('[data-page-panel="skills"]')?.addEventListener('click', (e) => {
-  // Status tab
-  const tab = e.target.closest('.af-skill-tabs__item');
-  if (tab) {
-    skillStatusFilter = tab.dataset.skillStatus || '';
-    skillPage = 1;
+  const checkbox = e.target.closest('.af-checkbox');
+  if (checkbox && isSkillHubBulkActionsTab()) {
+    if (checkbox.dataset.selectAll === 'skills') {
+      e.preventDefault();
+      e.stopPropagation();
+      const ids = filterSkills().map((s) => s.id);
+      const allChecked = ids.length > 0 && ids.every((id) => selectedSkillHubIds.has(id));
+      if (allChecked) ids.forEach((id) => selectedSkillHubIds.delete(id));
+      else ids.forEach((id) => selectedSkillHubIds.add(id));
+      renderSkillsPage();
+      return;
+    }
+    if (checkbox.dataset.skillCheck) {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = checkbox.dataset.skillCheck;
+      selectedSkillHubIds.has(id) ? selectedSkillHubIds.delete(id) : selectedSkillHubIds.add(id);
+      renderSkillsPage();
+      return;
+    }
+  }
+
+  if (e.target.closest('#skill-batch-cancel-btn')) {
+    e.preventDefault();
+    selectedSkillHubIds.clear();
     renderSkillsPage();
     return;
   }
 
-  // View skill
-  const viewBtn = e.target.closest('[data-skill-view]');
-  if (viewBtn) {
-    openSkillDetail(viewBtn.dataset.skillView);
+  const batchBtn = e.target.closest('[data-skill-batch]');
+  if (batchBtn && isSkillHubBulkActionsTab()) {
+    e.preventDefault();
+    const action = batchBtn.dataset.skillBatch;
+    const ids = [...selectedSkillHubIds].filter((id) => {
+      const s = SKILLS.find((x) => x.id === id);
+      return s && s.status === skillStatusFilter;
+    });
+    if (!ids.length) return;
+    if (action === 'reaudit') {
+      resubmitSkillsForReview(ids);
+      ids.forEach((id) => selectedSkillHubIds.delete(id));
+      refreshOpenSkillDetailIfNeeded();
+    } else if (action === 'delete') {
+      if (!confirm(`确定删除已选的 ${ids.length} 个技能？此操作不可撤销。`)) return;
+      removeSkillsFromHubByIds(ids);
+    }
+    renderSkillsPage();
+    if (currentPage === 'analytics') renderAnalyticsPage();
+    if (currentPage === 'categories') renderCategoriesPage();
+    if (catTagDetailContext) renderCatTagDetailPage();
     return;
   }
 
-  // Pagination
-  const pageBtn = e.target.closest('[data-skill-page]');
-  if (pageBtn) {
-    const p = parseInt(pageBtn.dataset.skillPage);
-    if (p >= 1) {
-      skillPage = p;
+  const reauditOne = e.target.closest('[data-skill-reaudit]');
+  if (reauditOne) {
+    e.preventDefault();
+    e.stopPropagation();
+    const id = reauditOne.getAttribute('data-skill-reaudit');
+    const sk = SKILLS.find((s) => s.id === id);
+    if (!sk || sk.status !== skillStatusFilter) return;
+    resubmitSkillsForReview([id]);
+    selectedSkillHubIds.delete(id);
+    renderSkillsPage();
+    refreshOpenSkillDetailIfNeeded();
+    if (currentPage === 'analytics') renderAnalyticsPage();
+    if (currentPage === 'categories') renderCategoriesPage();
+    if (catTagDetailContext) renderCatTagDetailPage();
+    return;
+  }
+
+  const delOne = e.target.closest('[data-skill-delete]');
+  if (delOne) {
+    e.preventDefault();
+    e.stopPropagation();
+    const id = delOne.getAttribute('data-skill-delete');
+    const sk = SKILLS.find((s) => s.id === id);
+    if (!sk || sk.status !== skillStatusFilter) return;
+    if (!confirm(`确定删除技能「${sk.name}」（${id}）？此操作不可撤销。`)) return;
+    removeSkillsFromHubByIds([id]);
+    renderSkillsPage();
+    if (currentPage === 'analytics') renderAnalyticsPage();
+    if (currentPage === 'categories') renderCategoriesPage();
+    if (catTagDetailContext) renderCatTagDetailPage();
+    return;
+  }
+
+  const installBtn = e.target.closest('[data-skill-install]');
+  if (installBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+    const sid = installBtn.getAttribute('data-skill-install');
+    const sk = SKILLS.find((s) => s.id === sid);
+    if (sk && sk.status === 'published') {
+      sk.installs = (Number(sk.installs) || 0) + 1;
       renderSkillsPage();
     }
     return;
   }
 
-  // Table row click
-  const row = e.target.closest('tr[data-skill-id]');
+  // Status tab
+  const tab = e.target.closest('.af-skill-tabs__item');
+  if (tab) {
+    skillStatusFilter = tab.dataset.skillStatus || '';
+    renderSkillsPage();
+    return;
+  }
+
+  const row = e.target.closest('.af-skill-list-row[data-skill-id]');
   if (row && !e.target.closest('button') && !e.target.closest('.af-checkbox')) {
     openSkillDetail(row.dataset.skillId);
     return;
@@ -4145,43 +5277,225 @@ document.getElementById('create-skill-btn')?.addEventListener('click', () => {
 // Skills page: search
 document.getElementById('skill-search')?.addEventListener('input', (e) => {
   skillSearch = e.target.value;
-  skillPage = 1;
   renderSkillsPage();
 });
 
 // Skills page: filters
-document.getElementById('skill-category-filter')?.addEventListener('change', (e) => {
-  skillCategoryFilter = e.target.value;
-  skillPage = 1;
-  renderSkillsPage();
-});
-
-document.getElementById('skill-type-filter')?.addEventListener('change', (e) => {
-  skillTypeFilter = e.target.value;
-  skillPage = 1;
-  renderSkillsPage();
-});
-
 document.getElementById('skill-reset-filters')?.addEventListener('click', () => {
   skillSearch = '';
   skillStatusFilter = '';
   skillCategoryFilter = '';
-  skillTypeFilter = '';
-  skillPage = 1;
+  skillTagFilter = '';
   document.getElementById('skill-search').value = '';
-  document.getElementById('skill-category-filter').value = '';
-  document.getElementById('skill-type-filter').value = '';
+  closeSkillCategoryFilterPanel();
+  closeSkillTagFilterPanel();
+  renderSkillsPage();
+});
+
+document.addEventListener(
+  'click',
+  (e) => {
+    const tagWrap = document.getElementById('skill-tag-filter-wrap');
+    const tagPanel = document.getElementById('skill-tag-filter-panel');
+    if (tagWrap && tagPanel && !tagPanel.hidden && !tagWrap.contains(e.target)) {
+      closeSkillTagFilterPanel();
+    }
+    const catWrap = document.getElementById('skill-category-filter-wrap');
+    const catPanel = document.getElementById('skill-category-filter-panel');
+    if (catWrap && catPanel && !catPanel.hidden && !catWrap.contains(e.target)) {
+      closeSkillCategoryFilterPanel();
+    }
+  },
+  true
+);
+
+document.getElementById('skill-category-filter-trigger')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  toggleSkillCategoryFilterPanel();
+});
+
+document.getElementById('skill-category-filter-panel')?.addEventListener('click', (e) => {
+  const opt = e.target.closest('.af-skill-tag-filter__opt');
+  if (!opt || !opt.closest('#skill-category-filter-panel')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  skillCategoryFilter = opt.dataset.categoryValue || '';
+  closeSkillCategoryFilterPanel();
+  closeSkillTagFilterPanel();
+  renderSkillsPage();
+});
+
+document.getElementById('skill-tag-filter-trigger')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  toggleSkillTagFilterPanel();
+});
+
+document.getElementById('skill-tag-filter-panel')?.addEventListener('click', (e) => {
+  const opt = e.target.closest('.af-skill-tag-filter__opt');
+  if (!opt || !opt.closest('#skill-tag-filter-panel')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  skillTagFilter = opt.dataset.tagValue || '';
+  closeSkillTagFilterPanel();
   renderSkillsPage();
 });
 
 // Skill detail: back button
 document.querySelector('[data-back-skills]')?.addEventListener('click', () => {
   selectedSkillId = null;
+  if (skillDetailReturnContext) {
+    const { kind, id } = skillDetailReturnContext;
+    skillDetailReturnContext = null;
+    const backLabel = document.getElementById('skill-detail-back-label');
+    if (backLabel) backLabel.textContent = '返回列表';
+    openCatTagDetail(kind, id);
+    return;
+  }
   setPage('skills');
 });
 
-// Skill detail: tabs
+// Skill detail: tabs + 安全条审核报告（占位）
 document.querySelector('[data-page-panel="skill-detail"]')?.addEventListener('click', (e) => {
+  if (e.target.closest('[data-action="rename-skill"]')) {
+    e.preventDefault();
+    openRenameSkillModal();
+    return;
+  }
+  if (e.target.closest('[data-action="update-skill-version"]')) {
+    e.preventDefault();
+    openUpdateSkillVersionModal();
+    return;
+  }
+  if (e.target.closest('#skill-security-report-btn')) {
+    e.preventDefault();
+    const skill = SKILLS.find(s => s.id === selectedSkillId);
+    if (skill) openSkillSecurityReportModal(skill);
+    return;
+  }
+  if (e.target.closest('[data-action="skill-edit-cat-tags-toggle"]')) {
+    e.preventDefault();
+    const panel = document.getElementById('skill-info-cat-tag-edit');
+    const skill = SKILLS.find((s) => s.id === selectedSkillId);
+    if (!panel || !skill) return;
+    if (panel.hidden) {
+      skillDetailCatTagDraft = { category: skill.category, tags: [...(skill.tags || [])] };
+      const hid = document.getElementById('skill-detail-category-value');
+      const lab = document.getElementById('skill-detail-category-label');
+      const cn = (SKILL_CATEGORIES.find((c) => c.id === skill.category) || {}).name || skill.category;
+      if (hid) hid.value = skill.category;
+      if (lab) lab.textContent = cn;
+      updateSkillDetailTagSummaryFromDraft();
+      skillDetailSyncTagFloatCheckboxes();
+      panel.hidden = false;
+    } else {
+      closeSkillDetailCatTagEdit();
+    }
+    return;
+  }
+  if (e.target.closest('[data-action="skill-detail-save-cat-tags"]')) {
+    e.preventDefault();
+    const skill = SKILLS.find((s) => s.id === selectedSkillId);
+    if (!skill || !skillDetailCatTagDraft) return;
+    const hid = document.getElementById('skill-detail-category-value');
+    const newCategory = (hid && hid.value) || skill.category;
+    if (!SKILL_CATEGORIES.some((c) => c.id === newCategory)) return;
+    const known = new Set(SKILL_TAGS.map((t) => t.name));
+    const newTags = (skillDetailCatTagDraft.tags || []).filter((t) => known.has(t));
+    const oldCategory = skill.category;
+    const oldTags = [...(skill.tags || [])];
+    applySkillCategoryTagCountDelta(oldCategory, newCategory, oldTags, newTags);
+    skill.category = newCategory;
+    skill.tags = newTags;
+    skill.updated = new Date().toISOString().slice(0, 10);
+    closeSkillDetailCatTagEdit();
+    renderSkillTabContent(skill);
+    if (currentPage === 'skills') renderSkillsPage();
+    if (currentPage === 'categories') renderCategoriesPage();
+    if (catTagDetailContext) renderCatTagDetailPage();
+    return;
+  }
+  if (e.target.closest('[data-action="skill-detail-cancel-cat-tags"]')) {
+    e.preventDefault();
+    closeSkillDetailCatTagEdit();
+    return;
+  }
+  if (e.target.closest('#skill-detail-category-trigger')) {
+    e.preventDefault();
+    e.stopPropagation();
+    const categoryTrigger = document.getElementById('skill-detail-category-trigger');
+    const categoryLabel = document.getElementById('skill-detail-category-label');
+    let catFloat = document.getElementById('skill-detail-category-float-root');
+    if (catFloat && catFloat.style.display === 'block') {
+      catFloat.style.display = 'none';
+      categoryTrigger?.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    if (!catFloat) {
+      catFloat = document.createElement('div');
+      catFloat.id = 'skill-detail-category-float-root';
+      catFloat.className = 'af-tag-multiselect__float af-create-skill-category-float';
+      catFloat.setAttribute('role', 'listbox');
+      catFloat.innerHTML = SKILL_CATEGORIES.map(
+        (c) =>
+          `<button type="button" class="af-create-skill-category-float__item" data-cat-id="${escapeHtmlCfg(c.id)}" role="option">${escapeHtmlCfg(c.name)}</button>`,
+      ).join('');
+      document.body.appendChild(catFloat);
+      catFloat.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('.af-create-skill-category-float__item');
+        if (!btn) return;
+        const id = btn.dataset.catId;
+        const hidden = document.getElementById('skill-detail-category-value');
+        if (hidden) hidden.value = id;
+        if (categoryLabel) categoryLabel.textContent = btn.textContent.trim();
+        if (skillDetailCatTagDraft) skillDetailCatTagDraft.category = id;
+        catFloat.style.display = 'none';
+        categoryTrigger?.setAttribute('aria-expanded', 'false');
+      });
+    }
+    catFloat.style.display = 'block';
+    positionCreateSkillTagFloat(categoryTrigger, catFloat);
+    categoryTrigger?.setAttribute('aria-expanded', 'true');
+    return;
+  }
+  if (e.target.closest('#skill-detail-tag-trigger')) {
+    e.preventDefault();
+    e.stopPropagation();
+    const tagTrigger = document.getElementById('skill-detail-tag-trigger');
+    let floatRoot = document.getElementById('skill-detail-tag-float-root');
+    if (floatRoot && floatRoot.style.display === 'block') {
+      floatRoot.style.display = 'none';
+      updateSkillDetailTagSummaryFromDraft();
+      return;
+    }
+    if (!floatRoot) {
+      floatRoot = document.createElement('div');
+      floatRoot.id = 'skill-detail-tag-float-root';
+      floatRoot.className = 'af-tag-multiselect__float';
+      floatRoot.setAttribute('role', 'listbox');
+      floatRoot.setAttribute('aria-multiselectable', 'true');
+      floatRoot.innerHTML = SKILL_TAGS.map((t) => {
+        const name = escapeHtmlCfg(t.name);
+        return `<label class="af-tag-multiselect__option"><input type="checkbox" name="skill-detail-edit-tag" value="${name}"> <span class="af-skill-tag af-skill-tag--${t.color}">${name}</span></label>`;
+      }).join('');
+      document.body.appendChild(floatRoot);
+      floatRoot.querySelectorAll('input[name="skill-detail-edit-tag"]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          if (!skillDetailCatTagDraft) return;
+          skillDetailCatTagDraft.tags = Array.from(
+            floatRoot.querySelectorAll('input[name="skill-detail-edit-tag"]:checked'),
+          ).map((x) => x.value);
+          updateSkillDetailTagSummaryFromDraft();
+        });
+      });
+    }
+    skillDetailSyncTagFloatCheckboxes();
+    floatRoot.style.display = 'block';
+    positionCreateSkillTagFloat(tagTrigger, floatRoot);
+    updateSkillDetailTagSummaryFromDraft();
+    return;
+  }
   const tab = e.target.closest('.af-tabs__item');
   if (tab && tab.dataset.tab) {
     skillActiveTab = tab.dataset.tab;
@@ -4193,46 +5507,73 @@ document.querySelector('[data-page-panel="skill-detail"]')?.addEventListener('cl
   }
 });
 
-// Review page: tabs
-document.querySelector('[data-page-panel="review"]')?.addEventListener('click', (e) => {
-  const tab = e.target.closest('.af-review-tabs__item');
-  if (tab) {
-    reviewStatusFilter = tab.dataset.reviewStatus || '';
-    renderReviewPage();
-    return;
-  }
+document.addEventListener(
+  'mousedown',
+  (e) => {
+    if (currentPage !== 'skill-detail') return;
+    const panel = document.getElementById('skill-info-cat-tag-edit');
+    if (!panel || panel.hidden) return;
+    const floatRoot = document.getElementById('skill-detail-tag-float-root');
+    const trig = document.getElementById('skill-detail-tag-trigger');
+    if (floatRoot && floatRoot.style.display === 'block') {
+      const t = e.target;
+      if (!floatRoot.contains(t) && !trig?.contains(t)) {
+        floatRoot.style.display = 'none';
+        updateSkillDetailTagSummaryFromDraft();
+      }
+    }
+    const catFloat = document.getElementById('skill-detail-category-float-root');
+    const catTrig = document.getElementById('skill-detail-category-trigger');
+    if (catFloat && catFloat.style.display === 'block') {
+      const t = e.target;
+      if (!catFloat.contains(t) && !catTrig?.contains(t)) {
+        catFloat.style.display = 'none';
+        catTrig?.setAttribute('aria-expanded', 'false');
+      }
+    }
+  },
+  true,
+);
 
-  const viewBtn = e.target.closest('[data-skill-view]');
-  if (viewBtn) {
-    openSkillDetail(viewBtn.dataset.skillView);
-    return;
-  }
-
-  const reviewBtn = e.target.closest('[data-review-skill]');
-  if (reviewBtn) {
-    openSkillDetail(reviewBtn.dataset.reviewSkill);
-    return;
-  }
+// Categories page: 新建分类 / 新建标签
+document.getElementById('create-category-btn')?.addEventListener('click', () => {
+  if (currentPage !== 'categories') return;
+  if (catSubTab === 'tags') openCreateTagModal();
+  else openCreateCategoryModal();
 });
 
-// Categories page: sub-tabs
+// Categories page: sub-tabs + row → 绑定技能详情
 document.querySelector('[data-page-panel="categories"]')?.addEventListener('click', (e) => {
   const tab = e.target.closest('.af-cat-tabs__item');
   if (tab) {
     catSubTab = tab.dataset.catTab || 'categories';
     renderCategoriesPage();
+    return;
+  }
+  if (e.target.closest('button') || e.target.closest('.af-drag-handle')) return;
+  const catRow = e.target.closest('tr[data-cat-detail-id]');
+  if (catRow && catRow.dataset.catDetailId) {
+    openCatTagDetail('category', catRow.dataset.catDetailId);
+    return;
+  }
+  const tagRow = e.target.closest('tr[data-tag-detail-name]');
+  if (tagRow && tagRow.dataset.tagDetailName) {
+    openCatTagDetail('tag', tagRow.dataset.tagDetailName);
   }
 });
 
-// Developers page: type tabs
-document.querySelector('[data-page-panel="developers"]')?.addEventListener('click', (e) => {
-  const tab = e.target.closest('.af-dev-tabs__item');
-  if (tab) {
-    devTypeFilter = tab.dataset.devType || '';
-    renderDevelopersPage();
-  }
+document.querySelector('[data-back-categories]')?.addEventListener('click', () => {
+  catTagDetailContext = null;
+  setPage('categories');
 });
 
+document.querySelector('[data-page-panel="cat-tag-detail"]')?.addEventListener('click', (e) => {
+  const row = e.target.closest('.af-cat-tag-skill-row[data-skill-id]');
+  if (row && !e.target.closest('button')) {
+    const ctx = catTagDetailContext ? { ...catTagDetailContext } : null;
+    openSkillDetail(row.dataset.skillId, ctx);
+  }
+});
 
 // ============================================================
 // 11. Initialization
