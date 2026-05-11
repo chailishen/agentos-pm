@@ -1,0 +1,10 @@
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="16" height="16" rx="4" fill="url(#chat2-ding-bg)"/>
+  <defs>
+    <linearGradient id="chat2-ding-bg" x1="2" y1="2" x2="14" y2="14" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#18B6FF"/>
+      <stop offset="1" stop-color="#0089FF"/>
+    </linearGradient>
+  </defs>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M5.1 4.35h5.8c.55 0 1 .45 1 1v3.9c0 .55-.45 1-1 1H9.15L7.85 12.7 6.6 10.25H5.1c-.55 0-1-.45-1-1V5.35c0-.55.45-1 1-1zm1.15 2.1c0-.28.22-.5.5-.5h3.1c.28 0 .5.22.5.5s-.22.5-.5.5h-3.1c-.28 0-.5-.22-.5-.5zm0 1.7c0-.28.22-.5.5-.5h2.2c.28 0 .5.22.5.5s-.22.5-.5.5h-2.2c-.28 0-.5-.22-.5-.5z" fill="white"/>
+</svg>

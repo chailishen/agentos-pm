@@ -9,36 +9,47 @@
   <body>
     <div class="app-shell chat2-mode">
       <aside class="rail" aria-label="主导航">
-        <button class="avatar" aria-label="个人头像"><span>👩‍💻</span></button>
+        <div class="rail-logo" aria-hidden="true">
+          <img
+            class="rail-logo__mark"
+            src="./assets/enterprise-logo.svg"
+            width="42"
+            height="42"
+            alt=""
+          />
+        </div>
         <nav class="rail-nav">
-          <button class="rail-item" hidden data-mode="chat" aria-label="聊天1" title="聊天1">
-            <i data-icon="message-circle"></i><span>聊天1</span>
+          <button class="rail-item" hidden data-mode="chat" aria-label="聊天1" title="聊天1" data-rail-icon="rail-chat">
+            <span class="rail-icon" aria-hidden="true"></span><span>聊天1</span>
           </button>
-          <button class="rail-item active" aria-label="聊天" title="聊天" data-mode="chat2">
-            <i data-icon="message-circle"></i><span>聊天</span>
+          <button class="rail-item active" aria-label="聊天" title="聊天" data-mode="chat2" data-rail-icon="rail-chat">
+            <span class="rail-icon" aria-hidden="true"></span><span>聊天</span>
           </button>
-          <button class="rail-item" aria-label="智能体" title="智能体" data-mode="experts">
-            <i data-icon="bot"></i><span>智能体</span>
+          <button class="rail-item" aria-label="智能体" title="智能体" data-mode="experts" data-rail-icon="rail-bot">
+            <span class="rail-icon" aria-hidden="true"></span><span>智能体</span>
           </button>
-          <button class="rail-item" aria-label="集成" title="集成" data-mode="connect">
-            <i data-icon="plug"></i><span>集成</span>
+          <button class="rail-item" aria-label="集成" title="集成" data-mode="connect" data-rail-icon="rail-plug">
+            <span class="rail-icon" aria-hidden="true"></span><span>集成</span>
           </button>
-          <button class="rail-item" aria-label="IM频道" title="IM频道" data-mode="channel">
-            <i data-icon="blocks"></i><span>IM频道</span>
+          <button class="rail-item" aria-label="频道" title="频道" data-mode="channel" data-rail-icon="rail-channel">
+            <span class="rail-icon" aria-hidden="true"></span><span>频道</span>
           </button>
-          <button class="rail-item" aria-label="任务" title="任务" data-mode="schedule">
-            <i data-icon="clock"></i><span>任务</span>
+          <button class="rail-item" aria-label="任务" title="任务" data-mode="schedule" data-rail-icon="rail-task">
+            <span class="rail-icon" aria-hidden="true"></span><span>任务</span>
           </button>
-          <button class="rail-item" aria-label="技能" title="技能" data-mode="skills">
-            <i data-icon="puzzle"></i><span>技能</span>
+          <button class="rail-item" aria-label="技能" title="技能" data-mode="skills" data-rail-icon="rail-skill">
+            <span class="rail-icon" aria-hidden="true"></span><span>技能</span>
           </button>
-          <button class="rail-item" aria-label="文件" title="文件" data-mode="files">
-            <i data-icon="folder"></i><span>文件</span>
+          <button class="rail-item" aria-label="文件" title="文件" data-mode="files" data-rail-icon="rail-folder">
+            <span class="rail-icon" aria-hidden="true"></span><span>文件</span>
           </button>
         </nav>
-        <div class="rail-bottom">
-          <button class="rail-mini theme-toggle" aria-label="夜间模式" title="夜间模式" data-quick-theme><i data-icon="moon"></i></button>
-          <button class="rail-mini" aria-label="设置" title="设置" data-open-settings><i data-icon="settings"></i></button>
+        <div class="rail-footer">
+          <div class="rail-bottom">
+            <button class="rail-mini theme-toggle" aria-label="夜间模式" title="夜间模式" data-quick-theme><i data-icon="moon"></i></button>
+            <button class="rail-mini" aria-label="设置" title="设置" data-open-settings><i data-icon="rail-open-settings"></i></button>
+          </div>
+          <button class="avatar rail-user" type="button" aria-label="个人头像"><span>👩‍💻</span></button>
         </div>
       </aside>
 
@@ -123,74 +134,25 @@
 
         <div class="side-view active" data-side="chat2">
           <label class="search-box">
-            <i data-icon="search"></i>
+            <img class="search-box__icon" src="./assets/chat2-search.svg" alt="" aria-hidden="true" />
             <input type="search" placeholder="搜索会话" />
           </label>
-          <button class="new-chat" data-view="empty2"><i data-icon="plus"></i>新建聊天</button>
+          <button class="new-chat" data-view="empty2"><img class="new-chat__icon" src="./assets/新建.svg" alt="" aria-hidden="true" />新建聊天</button>
           <div class="chat2-session-panels" data-chat2-session-panels>
-            <div class="chat-list chat-list--sessions-only" data-chat2-agent-id="organizer" hidden>
+            <div class="chat-list chat-list--sessions-only" data-chat2-agent-id="presentation" hidden>
               <div class="chat2-session-wrap">
-                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="app">
+                <button
+                  type="button"
+                  class="chat-row chat-row--chat2"
+                  data-view="chat2"
+                  data-current-session
+                  data-chat2-source="app"
+                  data-chat2-time="2026-05-09T11:18:00+08:00"
+                >
                   <span class="chat-row__source chat-row__source--app" aria-hidden="true"><i data-icon="session-bubble"></i></span>
                   <span class="chat-row__main">
-                    <span class="chat-row__title">介绍一下「资料整理大师」</span>
-                  </span>
-                </button>
-                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
-                  <i data-icon="ellipsis"></i>
-                </button>
-                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
-                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
-                    <i data-icon="pencil"></i><span>编辑名称</span>
-                  </button>
-                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
-                    <i data-icon="trash"></i><span>删除</span>
-                  </button>
-                </div>
-              </div>
-              <div class="chat2-session-wrap">
-                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="app">
-                  <span class="chat-row__source chat-row__source--app" aria-hidden="true"><i data-icon="session-bubble"></i></span>
-                  <span class="chat-row__main">
-                    <span class="chat-row__title">Markdown 批量重命名与归档</span>
-                  </span>
-                </button>
-                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
-                  <i data-icon="ellipsis"></i>
-                </button>
-                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
-                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
-                    <i data-icon="pencil"></i><span>编辑名称</span>
-                  </button>
-                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
-                    <i data-icon="trash"></i><span>删除</span>
-                  </button>
-                </div>
-              </div>
-              <div class="chat2-session-wrap">
-                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="feishu">
-                  <span class="chat-row__source chat-row__source--feishu" aria-hidden="true"><span class="chat-row__source-mark">飞</span></span>
-                  <span class="chat-row__main">
-                    <span class="chat-row__title">飞书多维表导出为 CSV</span>
-                  </span>
-                </button>
-                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
-                  <i data-icon="ellipsis"></i>
-                </button>
-                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
-                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
-                    <i data-icon="pencil"></i><span>编辑名称</span>
-                  </button>
-                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
-                    <i data-icon="trash"></i><span>删除</span>
-                  </button>
-                </div>
-              </div>
-              <div class="chat2-session-wrap">
-                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="dingtalk">
-                  <span class="chat-row__source chat-row__source--dingtalk" aria-hidden="true"><span class="chat-row__source-mark">钉</span></span>
-                  <span class="chat-row__main">
-                    <span class="chat-row__title">钉钉审批模板字段对齐</span>
+                    <span class="chat-row__title">季度汇报文稿结构与配图建议</span>
+                    <time class="chat-row__time"></time>
                   </span>
                 </button>
                 <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
@@ -206,12 +168,20 @@
                 </div>
               </div>
             </div>
-            <div class="chat-list chat-list--sessions-only" data-chat2-agent-id="pm" hidden>
+            <div class="chat-list chat-list--sessions-only" data-chat2-agent-id="e2e" hidden>
               <div class="chat2-session-wrap">
-                <button type="button" class="chat-row chat-row--chat2 selected" data-view="chat2" data-current-session data-chat2-source="app">
+                <button
+                  type="button"
+                  class="chat-row chat-row--chat2"
+                  data-view="chat2"
+                  data-current-session
+                  data-chat2-source="app"
+                  data-chat2-time="2026-05-09T10:22:00+08:00"
+                >
                   <span class="chat-row__source chat-row__source--app" aria-hidden="true"><i data-icon="session-bubble"></i></span>
                   <span class="chat-row__main">
-                    <span class="chat-row__title">AI技能清单概览</span>
+                    <span class="chat-row__title">登录流程冒烟用例梳理</span>
+                    <time class="chat-row__time"></time>
                   </span>
                 </button>
                 <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
@@ -226,11 +196,21 @@
                   </button>
                 </div>
               </div>
+            </div>
+            <div class="chat-list chat-list--sessions-only" data-chat2-agent-id="image_prompt" hidden>
               <div class="chat2-session-wrap">
-                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="app">
+                <button
+                  type="button"
+                  class="chat-row chat-row--chat2"
+                  data-view="chat2"
+                  data-current-session
+                  data-chat2-source="app"
+                  data-chat2-time="2026-05-08T18:36:00+08:00"
+                >
                   <span class="chat-row__source chat-row__source--app" aria-hidden="true"><i data-icon="session-bubble"></i></span>
                   <span class="chat-row__main">
-                    <span class="chat-row__title">PRD 模板骨架与用户故事拆分</span>
+                    <span class="chat-row__title">产品截图风格化提示词模板</span>
+                    <time class="chat-row__time"></time>
                   </span>
                 </button>
                 <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
@@ -245,49 +225,21 @@
                   </button>
                 </div>
               </div>
+            </div>
+            <div class="chat-list chat-list--sessions-only" data-chat2-agent-id="skill_orchestration" hidden>
               <div class="chat2-session-wrap">
-                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="feishu">
-                  <span class="chat-row__source chat-row__source--feishu" aria-hidden="true"><span class="chat-row__source-mark">飞</span></span>
+                <button
+                  type="button"
+                  class="chat-row chat-row--chat2"
+                  data-view="chat2"
+                  data-current-session
+                  data-chat2-source="app"
+                  data-chat2-time="2026-05-07T14:05:00+08:00"
+                >
+                  <span class="chat-row__source chat-row__source--app" aria-hidden="true"><i data-icon="session-bubble"></i></span>
                   <span class="chat-row__main">
-                    <span class="chat-row__title">竞品对比表要点提炼</span>
-                  </span>
-                </button>
-                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
-                  <i data-icon="ellipsis"></i>
-                </button>
-                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
-                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
-                    <i data-icon="pencil"></i><span>编辑名称</span>
-                  </button>
-                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
-                    <i data-icon="trash"></i><span>删除</span>
-                  </button>
-                </div>
-              </div>
-              <div class="chat2-session-wrap">
-                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="dingtalk">
-                  <span class="chat-row__source chat-row__source--dingtalk" aria-hidden="true"><span class="chat-row__source-mark">钉</span></span>
-                  <span class="chat-row__main">
-                    <span class="chat-row__title">项目周报：里程碑与风险</span>
-                  </span>
-                </button>
-                <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
-                  <i data-icon="ellipsis"></i>
-                </button>
-                <div class="chat2-session-dropdown" data-chat2-session-dropdown hidden>
-                  <button type="button" class="chat2-session-dropdown__item" data-chat2-session-action="rename">
-                    <i data-icon="pencil"></i><span>编辑名称</span>
-                  </button>
-                  <button type="button" class="chat2-session-dropdown__item chat2-session-dropdown__item--danger" data-chat2-session-action="delete">
-                    <i data-icon="trash"></i><span>删除</span>
-                  </button>
-                </div>
-              </div>
-              <div class="chat2-session-wrap">
-                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="wecom">
-                  <span class="chat-row__source chat-row__source--wecom" aria-hidden="true"><span class="chat-row__source-mark">企</span></span>
-                  <span class="chat-row__main">
-                    <span class="chat-row__title">内部群需求澄清纪要</span>
+                    <span class="chat-row__title">多技能串联执行顺序草案</span>
+                    <time class="chat-row__time"></time>
                   </span>
                 </button>
                 <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
@@ -305,10 +257,18 @@
             </div>
             <div class="chat-list chat-list--sessions-only" data-chat2-agent-id="lobster">
               <div class="chat2-session-wrap">
-                <button type="button" class="chat-row chat-row--chat2 selected" data-view="chat2" data-current-session data-chat2-source="feishu">
+                <button
+                  type="button"
+                  class="chat-row chat-row--chat2"
+                  data-view="chat2"
+                  data-current-session
+                  data-chat2-source="feishu"
+                  data-chat2-time="2026-05-09T12:30:00+08:00"
+                >
                   <span class="chat-row__source chat-row__source--feishu" aria-hidden="true"><span class="chat-row__source-mark">飞</span></span>
                   <span class="chat-row__main">
                     <span class="chat-row__title">请帮我查看飞书日程，并整理一份日程表</span>
+                    <time class="chat-row__time"></time>
                   </span>
                 </button>
                 <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
@@ -324,10 +284,17 @@
                 </div>
               </div>
               <div class="chat2-session-wrap">
-                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="app">
+                <button
+                  type="button"
+                  class="chat-row chat-row--chat2"
+                  data-view="empty2"
+                  data-chat2-source="app"
+                  data-chat2-time="2026-04-28T09:50:00+08:00"
+                >
                   <span class="chat-row__source chat-row__source--app" aria-hidden="true"><i data-icon="session-bubble"></i></span>
                   <span class="chat-row__main">
                     <span class="chat-row__title">目前可以切换的大模型</span>
+                    <time class="chat-row__time"></time>
                   </span>
                 </button>
                 <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
@@ -343,10 +310,17 @@
                 </div>
               </div>
               <div class="chat2-session-wrap">
-                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="dingtalk">
+                <button
+                  type="button"
+                  class="chat-row chat-row--chat2"
+                  data-view="empty2"
+                  data-chat2-source="dingtalk"
+                  data-chat2-time="2026-04-26T08:40:00+08:00"
+                >
                   <span class="chat-row__source chat-row__source--dingtalk" aria-hidden="true"><span class="chat-row__source-mark">钉</span></span>
                   <span class="chat-row__main">
                     <span class="chat-row__title">每日晨报摘要与待办同步</span>
+                    <time class="chat-row__time"></time>
                   </span>
                 </button>
                 <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
@@ -362,10 +336,17 @@
                 </div>
               </div>
               <div class="chat2-session-wrap">
-                <button type="button" class="chat-row chat-row--chat2" data-view="empty2" data-chat2-source="app">
-                  <span class="chat-row__source chat-row__source--app" aria-hidden="true"><i data-icon="session-bubble"></i></span>
+                <button
+                  type="button"
+                  class="chat-row chat-row--chat2"
+                  data-view="empty2"
+                  data-chat2-source="app"
+                  data-chat2-time="2026-04-22T16:35:00+08:00"
+                >
+                  <span class="chat-row__source chat-row__source--app" aria-hidden="true"><i data-icon="session-task"></i></span>
                   <span class="chat-row__main">
                     <span class="chat-row__title">会议室预定冲突检查</span>
+                    <time class="chat-row__time"></time>
                   </span>
                 </button>
                 <button type="button" class="chat2-session-menu-trigger" aria-label="会话操作" data-chat2-session-menu>
@@ -391,7 +372,7 @@
           </div>
           <div class="channel-mini-tabs">
             <button>任务</button>
-            <button class="active">IM频道</button>
+            <button class="active">频道</button>
           </div>
           <p class="channel-side-empty">还没有产生任何频道任务或对话，连接 IM 频道后即可开始。</p>
           <div class="channel-side-list">
@@ -403,18 +384,113 @@
       </aside>
 
       <div class="chat2-agent-strip" data-chat2-agent-strip aria-label="智能体">
-        <div class="chat2-agent-strip__track">
-          <button type="button" class="chat2-agent-chip" data-chat2-select-agent="organizer" aria-label="资料整理大师" title="资料整理大师">
-            <span class="chat2-agent-chip__avatar" aria-hidden="true">📁</span>
-            <span class="chat2-agent-chip__name">资料整理大师</span>
+        <div class="chat2-agent-strip__fixed">
+          <button
+            type="button"
+            class="chat2-agent-chip chat2-agent-chip--default active"
+            data-chat2-select-agent="lobster"
+            aria-label="主龙虾，默认智能体"
+            title="主龙虾"
+          >
+            <span class="chat2-agent-chip__avatar" aria-hidden="true"
+              ><img src="./assets/chat2-agents/main-lobster.svg" alt=""
+            /></span>
+            <span class="chat2-agent-chip__main">
+              <span class="chat2-agent-chip__name">主龙虾</span>
+              <span class="chat2-agent-chip__badge">默认</span>
+            </span>
           </button>
-          <button type="button" class="chat2-agent-chip" data-chat2-select-agent="pm" aria-label="产品经理" title="产品经理">
-            <span class="chat2-agent-chip__avatar" aria-hidden="true">👩‍💼</span>
-            <span class="chat2-agent-chip__name">产品经理</span>
+        </div>
+        <div class="chat2-agent-carousel" data-chat2-agent-carousel>
+          <button
+            type="button"
+            class="chat2-agent-carousel__nav chat2-agent-carousel__nav--prev"
+            data-chat2-agent-carousel-prev
+            aria-label="向左查看更多智能体"
+            disabled
+          >
+            <img src="./assets/left-arrow.svg" alt="" aria-hidden="true" />
           </button>
-          <button type="button" class="chat2-agent-chip active" data-chat2-select-agent="lobster" aria-label="龙虾管家" title="龙虾管家">
-            <span class="chat2-agent-chip__avatar" aria-hidden="true">🦞</span>
-            <span class="chat2-agent-chip__name">龙虾管家</span>
+          <div class="chat2-agent-carousel__viewport-shell">
+            <div class="chat2-agent-carousel__viewport" data-chat2-agent-carousel-viewport tabindex="-1">
+              <div class="chat2-agent-carousel__track" data-chat2-agent-carousel-track>
+              <button type="button" class="chat2-agent-chip" data-chat2-select-agent="presentation" aria-label="演示文稿设计师" title="演示文稿设计师">
+                <span class="chat2-agent-chip__avatar" aria-hidden="true"
+                  ><img src="./assets/chat2-agents/presentation.svg" alt=""
+                /></span>
+                <span class="chat2-agent-chip__name">演示文稿设计师</span>
+              </button>
+              <button type="button" class="chat2-agent-chip" data-chat2-select-agent="e2e" aria-label="端到端测试工程师" title="端到端测试工程师">
+                <span class="chat2-agent-chip__avatar" aria-hidden="true"
+                  ><img src="./assets/chat2-agents/e2e.svg" alt=""
+                /></span>
+                <span class="chat2-agent-chip__name">端到端测试工程师</span>
+              </button>
+              <button type="button" class="chat2-agent-chip" data-chat2-select-agent="image_prompt" aria-label="图像提示词工程师" title="图像提示词工程师">
+                <span class="chat2-agent-chip__avatar" aria-hidden="true"
+                  ><img src="./assets/chat2-agents/image-prompt.svg" alt=""
+                /></span>
+                <span class="chat2-agent-chip__name">图像提示词工程师</span>
+              </button>
+              <button type="button" class="chat2-agent-chip" data-chat2-select-agent="skill_orchestration" aria-label="技能编排专家" title="技能编排专家">
+                <span class="chat2-agent-chip__avatar" aria-hidden="true"
+                  ><img src="./assets/chat2-agents/skill-orchestration.svg" alt=""
+                /></span>
+                <span class="chat2-agent-chip__name">技能编排专家</span>
+              </button>
+              <button type="button" class="chat2-agent-chip" data-chat2-select-agent="presentation" aria-label="演示文稿设计师" title="演示文稿设计师">
+                <span class="chat2-agent-chip__avatar" aria-hidden="true"
+                  ><img src="./assets/chat2-agents/presentation.svg" alt=""
+                /></span>
+                <span class="chat2-agent-chip__name">演示文稿设计师</span>
+              </button>
+              <button type="button" class="chat2-agent-chip" data-chat2-select-agent="e2e" aria-label="端到端测试工程师" title="端到端测试工程师">
+                <span class="chat2-agent-chip__avatar" aria-hidden="true"
+                  ><img src="./assets/chat2-agents/e2e.svg" alt=""
+                /></span>
+                <span class="chat2-agent-chip__name">端到端测试工程师</span>
+              </button>
+              <button type="button" class="chat2-agent-chip" data-chat2-select-agent="image_prompt" aria-label="图像提示词工程师" title="图像提示词工程师">
+                <span class="chat2-agent-chip__avatar" aria-hidden="true"
+                  ><img src="./assets/chat2-agents/image-prompt.svg" alt=""
+                /></span>
+                <span class="chat2-agent-chip__name">图像提示词工程师</span>
+              </button>
+              <button type="button" class="chat2-agent-chip" data-chat2-select-agent="skill_orchestration" aria-label="技能编排专家" title="技能编排专家">
+                <span class="chat2-agent-chip__avatar" aria-hidden="true"
+                  ><img src="./assets/chat2-agents/skill-orchestration.svg" alt=""
+                /></span>
+                <span class="chat2-agent-chip__name">技能编排专家</span>
+              </button>
+              <button type="button" class="chat2-agent-chip" data-chat2-select-agent="presentation" aria-label="演示文稿设计师" title="演示文稿设计师">
+                <span class="chat2-agent-chip__avatar" aria-hidden="true"
+                  ><img src="./assets/chat2-agents/presentation.svg" alt=""
+                /></span>
+                <span class="chat2-agent-chip__name">演示文稿设计师</span>
+              </button>
+              <button type="button" class="chat2-agent-chip" data-chat2-select-agent="e2e" aria-label="端到端测试工程师" title="端到端测试工程师">
+                <span class="chat2-agent-chip__avatar" aria-hidden="true"
+                  ><img src="./assets/chat2-agents/e2e.svg" alt=""
+                /></span>
+                <span class="chat2-agent-chip__name">端到端测试工程师</span>
+              </button>
+              <button type="button" class="chat2-agent-chip" data-chat2-select-agent="image_prompt" aria-label="图像提示词工程师" title="图像提示词工程师">
+                <span class="chat2-agent-chip__avatar" aria-hidden="true"
+                  ><img src="./assets/chat2-agents/image-prompt.svg" alt=""
+                /></span>
+                <span class="chat2-agent-chip__name">图像提示词工程师</span>
+              </button>
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="chat2-agent-carousel__nav chat2-agent-carousel__nav--next"
+            data-chat2-agent-carousel-next
+            aria-label="向右查看更多智能体"
+            disabled
+          >
+            <img src="./assets/right-arrow.svg" alt="" aria-hidden="true" />
           </button>
         </div>
         <button
@@ -426,7 +502,7 @@
           aria-controls="chat2-agent-settings-drawer"
           title="智能体设置"
         >
-          <i data-icon="settings"></i>
+          <img src="./assets/chat2-agent-settings-icon.svg" width="16" height="16" alt="" aria-hidden="true" />
         </button>
       </div>
 
@@ -434,8 +510,7 @@
         <header class="topbar">
           <div class="brandline">
             <div class="mark small" aria-hidden="true">
-              <span class="star star-a"></span>
-              <span class="star star-b"></span>
+              <img src="./assets/enterprise-logo.svg" width="23" height="24" alt="" />
             </div>
             <strong class="brand">Agent<span>Forge</span></strong>
             <p class="thread-title">请帮我查看飞书日程，并整理一份日程表</p>
@@ -448,9 +523,9 @@
               aria-expanded="false"
               aria-controls="session-files-drawer"
               data-file-toggle
-              title="本会话产出文件"
+              data-tooltip="文件"
             >
-              <i data-icon="folder"></i>
+              <span class="file-toggle__icon" aria-hidden="true"></span>
             </button>
           </div>
         </header>
@@ -459,17 +534,16 @@
           <div class="hero">
             <div class="hero-logo">
               <div class="mark large" aria-hidden="true">
-                <span class="star star-a"></span>
-                <span class="star star-b"></span>
+                <img src="./assets/enterprise-logo.svg" width="82" height="84" alt="" />
               </div>
               <div class="hero-brand">Agent<span>Forge</span></div>
             </div>
             <h1>你的专属数字助手</h1>
             <p>代理聊天 · 实时工具 · 记忆 · 全面可观测性</p>
             <div class="quick-actions">
-              <button><i data-icon="bar-chart"></i>分析工作区</button>
-              <button><i data-icon="sliders"></i>保存偏好设置</button>
-              <button><i data-icon="folder-plus"></i>创建文件</button>
+              <button><img src="./assets/quick-action-analyze-workspace.svg" width="16" height="16" alt="" aria-hidden="true" />分析工作区</button>
+              <button><img src="./assets/quick-action-save-preference.svg" width="16" height="16" alt="" aria-hidden="true" />保存偏好设置</button>
+              <button><img src="./assets/quick-action-create-file.svg" width="16" height="16" alt="" aria-hidden="true" />创建文件</button>
             </div>
           </div>
         </section>
@@ -495,17 +569,16 @@
           <div class="hero">
             <div class="hero-logo">
               <div class="mark large" aria-hidden="true">
-                <span class="star star-a"></span>
-                <span class="star star-b"></span>
+                <img src="./assets/enterprise-logo.svg" width="82" height="84" alt="" />
               </div>
               <div class="hero-brand">Agent<span>Forge</span></div>
             </div>
             <h1>你的专属数字助手</h1>
             <p>代理聊天 · 实时工具 · 记忆 · 全面可观测性</p>
             <div class="quick-actions">
-              <button><i data-icon="bar-chart"></i>分析工作区</button>
-              <button><i data-icon="sliders"></i>保存偏好设置</button>
-              <button><i data-icon="folder-plus"></i>创建文件</button>
+              <button><img src="./assets/quick-action-analyze-workspace.svg" width="16" height="16" alt="" aria-hidden="true" />分析工作区</button>
+              <button><img src="./assets/quick-action-save-preference.svg" width="16" height="16" alt="" aria-hidden="true" />保存偏好设置</button>
+              <button><img src="./assets/quick-action-create-file.svg" width="16" height="16" alt="" aria-hidden="true" />创建文件</button>
             </div>
           </div>
         </section>
@@ -514,10 +587,12 @@
           <div class="messages">
             <div class="message user">
               <div class="bubble user-bubble">请帮我查看飞书日程，并整理一份日程表</div>
-              <div class="mini-avatar">👩‍💻</div>
+              <div class="mini-avatar" data-chat2-user-avatar aria-hidden="true"><span>👩‍💻</span></div>
             </div>
             <div class="message assistant">
-              <div class="bot-badge"><i data-icon="bot"></i></div>
+              <div class="bot-badge chat2-message-assistant-badge" aria-hidden="true">
+                <img src="./assets/chat2-agents/main-lobster.svg" alt="" />
+              </div>
               <div class="bubble assistant-bubble">
                 <p>没有找到已有的“每日任务”文档。你是想让我：</p>
                 <p><b>A.</b> 查看飞书上的某个“每日任务”文档 → 请提供文档链接或名称</p>
@@ -540,16 +615,11 @@
               <p class="channel-subtitle">配置钉钉、飞书、微信、企业微信等入口，让用户在熟悉的 IM 内直接唤起 Agent、接收任务结果与审批提醒。</p>
             </div>
 
-            <div class="channel-toolbar">
-              <div>
-                <h2>通道配置</h2>
-                <p data-channel-summary>共 5 个通道，2 个已有智能体接入，累计 3 条智能体连接</p>
-              </div>
-            </div>
-
             <div class="channel-grid">
               <article class="channel-card connected" data-card="wechat">
-                <div class="channel-logo wechat-logo">微</div>
+                <div class="channel-logo wechat-logo" role="img" aria-label="微信">
+                  <img src="./assets/channel-wechat.png" width="56" height="56" alt="" />
+                </div>
                 <div class="channel-card-main">
                   <div class="channel-card-title">
                     <h3>微信</h3>
@@ -565,7 +635,9 @@
               </article>
 
               <article class="channel-card" data-card="dingtalk">
-                <div class="channel-logo ding-logo">钉</div>
+                <div class="channel-logo ding-logo" role="img" aria-label="钉钉">
+                  <img src="./assets/channel-dingtalk.png" width="56" height="56" alt="" />
+                </div>
                 <div class="channel-card-main">
                   <div class="channel-card-title">
                     <h3>钉钉</h3>
@@ -583,7 +655,9 @@
               </article>
 
               <article class="channel-card connected" data-card="feishu">
-                <div class="channel-logo feishu-logo">飞</div>
+                <div class="channel-logo feishu-logo" role="img" aria-label="飞书">
+                  <img src="./assets/channel-feishu.png" width="56" height="56" alt="" />
+                </div>
                 <div class="channel-card-main">
                   <div class="channel-card-title">
                     <h3>飞书</h3>
@@ -599,7 +673,9 @@
               </article>
 
               <article class="channel-card" data-card="wecom">
-                <div class="channel-logo wecom-logo">企</div>
+                <div class="channel-logo wecom-logo" role="img" aria-label="企业微信">
+                  <img src="./assets/channel-wecom.png" width="56" height="56" alt="" />
+                </div>
                 <div class="channel-card-main">
                   <div class="channel-card-title">
                     <h3>企业微信</h3>
@@ -617,7 +693,9 @@
               </article>
 
               <article class="channel-card" data-card="qq">
-                <div class="channel-logo qq-logo">Q</div>
+                <div class="channel-logo qq-logo" role="img" aria-label="QQ Bot">
+                  <img src="./assets/channel-qq.png" width="56" height="56" alt="" />
+                </div>
                 <div class="channel-card-main">
                   <div class="channel-card-title">
                     <h3>QQ Bot</h3>
@@ -647,13 +725,15 @@
 
             <div class="connect-apps-grid" data-connect-grid>
               <article class="connect-app-card" data-connect-card data-integration-app="tencentdoc">
-                <div class="connect-app-icon connect-app-icon--tencentdoc" aria-hidden="true">腾</div>
+                <div class="connect-app-icon connect-app-icon--tencentdoc" aria-hidden="true">
+                  <img class="connect-app-icon__img" src="assets/connect-icon-tencent-docs.png" alt="" width="56" height="56" decoding="async" />
+                </div>
                 <div class="connect-app-main">
                   <div class="connect-app-title">
                     <h3>腾讯文档</h3>
                     <span class="badge" data-integration-status-badge><i></i>未启用</span>
                   </div>
-                  <p>创建、编辑与检索在线文档与表格，便于 Agent 汇总材料与协作修订。</p>
+                  <p>创建、编辑与检索在线文档与表格，便于 Agent 汇总材料与协作修订</p>
                   <div class="channel-meta channel-meta--pending" data-integration-meta-row>
                     <span class="channel-meta-pill">尚未绑定到智能体</span>
                   </div>
@@ -665,13 +745,15 @@
               </article>
 
               <article class="connect-app-card" data-connect-card data-integration-app="email">
-                <div class="connect-app-icon connect-app-icon--email" aria-hidden="true">邮</div>
+                <div class="connect-app-icon connect-app-icon--email" aria-hidden="true">
+                  <img class="connect-app-icon__img" src="assets/connect-icon-email.png" alt="" width="56" height="56" decoding="async" />
+                </div>
                 <div class="connect-app-main">
                   <div class="connect-app-title">
                     <h3>个人邮箱</h3>
                     <span class="badge" data-integration-status-badge><i></i>未启用</span>
                   </div>
-                  <p>代收待发邮件、起草回复与提取日程相关信息，适合日常通信自动化。</p>
+                  <p>代收待发邮件、起草回复与提取日程相关信息，适合日常通信自动化</p>
                   <div class="channel-meta channel-meta--pending" data-integration-meta-row>
                     <span class="channel-meta-pill">尚未绑定到智能体</span>
                   </div>
@@ -683,13 +765,15 @@
               </article>
 
               <article class="connect-app-card" data-connect-card data-integration-app="wps">
-                <div class="connect-app-icon connect-app-icon--wps" aria-hidden="true">金</div>
+                <div class="connect-app-icon connect-app-icon--wps" aria-hidden="true">
+                  <img class="connect-app-icon__img" src="assets/connect-icon-wps.png" alt="" width="56" height="56" decoding="async" />
+                </div>
                 <div class="connect-app-main">
                   <div class="connect-app-title">
                     <h3>金山文档</h3>
                     <span class="badge" data-integration-status-badge><i></i>未启用</span>
                   </div>
-                  <p>协作表格、文字与演示，支持多人编辑与版本回溯，方便 Agent 对齐口径。</p>
+                  <p>协作表格、文字与演示，支持多人编辑与版本回溯，方便 Agent 对齐口径</p>
                   <div class="channel-meta channel-meta--pending" data-integration-meta-row>
                     <span class="channel-meta-pill">尚未绑定到智能体</span>
                   </div>
@@ -707,7 +791,7 @@
                     <h3>腾讯问卷</h3>
                     <span class="badge" data-integration-status-badge><i></i>未启用</span>
                   </div>
-                  <p>收集表单反馈并自动汇总统计，适用于调研与客户满意度回收。</p>
+                  <p>收集表单反馈并自动汇总统计，适用于调研与客户满意度回收</p>
                   <div class="channel-meta channel-meta--pending" data-integration-meta-row>
                     <span class="channel-meta-pill">尚未绑定到智能体</span>
                   </div>
@@ -725,7 +809,7 @@
                     <h3>百度网盘</h3>
                     <span class="badge" data-integration-status-badge><i></i>未启用</span>
                   </div>
-                  <p>按路径检索与归档云端文件，支持摘要与批量整理任务产出。</p>
+                  <p>按路径检索与归档云端文件，支持摘要与批量整理任务产出</p>
                   <div class="channel-meta channel-meta--pending" data-integration-meta-row>
                     <span class="channel-meta-pill">尚未绑定到智能体</span>
                   </div>
@@ -743,7 +827,7 @@
                     <h3>腾讯新闻</h3>
                     <span class="badge" data-integration-status-badge><i></i>未启用</span>
                   </div>
-                  <p>订阅热点与垂直资讯源，辅助简报、趋势摘要与行业监控。</p>
+                  <p>订阅热点与垂直资讯源，辅助简报、趋势摘要与行业监控</p>
                   <div class="channel-meta channel-meta--pending" data-integration-meta-row>
                     <span class="channel-meta-pill">尚未绑定到智能体</span>
                   </div>
@@ -755,13 +839,15 @@
               </article>
 
               <article class="connect-app-card" data-connect-card data-integration-app="ima">
-                <div class="connect-app-icon connect-app-icon--ima" aria-hidden="true">i</div>
+                <div class="connect-app-icon connect-app-icon--ima" aria-hidden="true">
+                  <img class="connect-app-icon__img" src="assets/connect-icon-ima.png" alt="" width="56" height="56" decoding="async" />
+                </div>
                 <div class="connect-app-main">
                   <div class="connect-app-title">
                     <h3>ima</h3>
                     <span class="badge" data-integration-status-badge><i></i>未启用</span>
                   </div>
-                  <p>连接知识库与问答素材，便于 Agent 检索结构化内容与引用来源。</p>
+                  <p>连接知识库与问答素材，便于 Agent 检索结构化内容与引用来源</p>
                   <div class="channel-meta channel-meta--pending" data-integration-meta-row>
                     <span class="channel-meta-pill">尚未绑定到智能体</span>
                   </div>
@@ -779,7 +865,7 @@
                     <h3>QClaw 邮件推送</h3>
                     <span class="badge" data-integration-status-badge><i></i>未启用</span>
                   </div>
-                  <p>将任务结果、摘要与提醒推送到指定邮箱，适合离线查阅与归档。</p>
+                  <p>将任务结果、摘要与提醒推送到指定邮箱，适合离线查阅与归档</p>
                   <div class="channel-meta channel-meta--pending" data-integration-meta-row>
                     <span class="channel-meta-pill">尚未绑定到智能体</span>
                   </div>
@@ -791,13 +877,15 @@
               </article>
 
               <article class="connect-app-card" data-connect-card data-integration-app="meeting">
-                <div class="connect-app-icon connect-app-icon--meeting" aria-hidden="true">会</div>
+                <div class="connect-app-icon connect-app-icon--meeting" aria-hidden="true">
+                  <img class="connect-app-icon__img" src="assets/connect-icon-meeting.png" alt="" width="56" height="56" decoding="async" />
+                </div>
                 <div class="connect-app-main">
                   <div class="connect-app-title">
                     <h3>腾讯会议</h3>
                     <span class="badge" data-integration-status-badge><i></i>未启用</span>
                   </div>
-                  <p>读取会议预约与纪要摘要（示意），联动日程与待办跟进。</p>
+                  <p>读取会议预约与纪要摘要（示意），联动日程与待办跟进</p>
                   <div class="channel-meta channel-meta--pending" data-integration-meta-row>
                     <span class="channel-meta-pill">尚未绑定到智能体</span>
                   </div>
@@ -815,7 +903,7 @@
                     <h3>Notion</h3>
                     <span class="badge" data-integration-status-badge><i></i>未启用</span>
                   </div>
-                  <p>同步页面与数据库，跨空间检索笔记、任务与项目看板。</p>
+                  <p>同步页面与数据库，跨空间检索笔记、任务与项目看板</p>
                   <div class="channel-meta channel-meta--pending" data-integration-meta-row>
                     <span class="channel-meta-pill">尚未绑定到智能体</span>
                   </div>
@@ -833,7 +921,7 @@
                     <h3>腾讯微云</h3>
                     <span class="badge" data-integration-status-badge><i></i>未启用</span>
                   </div>
-                  <p>个人云盘同步与备份，支持常见办公格式的检索与下载。</p>
+                  <p>个人云盘同步与备份，支持常见办公格式的检索与下载</p>
                   <div class="channel-meta channel-meta--pending" data-integration-meta-row>
                     <span class="channel-meta-pill">尚未绑定到智能体</span>
                   </div>
@@ -851,7 +939,7 @@
                     <h3>有道云笔记</h3>
                     <span class="badge" data-integration-status-badge><i></i>未启用</span>
                   </div>
-                  <p>笔记检索、标签整理与摘要导出，适合知识沉淀与复习。</p>
+                  <p>笔记检索、标签整理与摘要导出，适合知识沉淀与复习</p>
                   <div class="channel-meta channel-meta--pending" data-integration-meta-row>
                     <span class="channel-meta-pill">尚未绑定到智能体</span>
                   </div>
@@ -978,58 +1066,87 @@
 
         <section class="canvas schedule-view" data-panel="schedule">
           <div class="schedule-page">
-            <header class="schedule-header">
+            <header class="schedule-header schedule-page-header">
               <div>
-                <h1>任务</h1>
-                <p>按计划自动执行任务，也可随时手动触发。运行记录会保存在本地，方便回看与复用。</p>
+                <h1 class="schedule-page-title">任务</h1>
+                <p class="schedule-main-subtitle">按计划自动执行任务，也可随时手动触发。运行记录会保存在本地，方便回看与复用。</p>
               </div>
             </header>
 
-            <div class="schedule-toolbar">
-              <div class="schedule-tabs" role="tablist" aria-label="任务视图">
-                <button type="button" class="active" data-schedule-tab="jobs">我的任务</button>
-                <button type="button" data-schedule-tab="history">执行记录</button>
-              </div>
-              <div class="schedule-toolbar-slot schedule-toolbar-slot--jobs active">
-                <label class="schedule-search">
-                  <i data-icon="search"></i>
-                  <input type="search" placeholder="搜索任务" data-schedule-search />
-                </label>
-                <div class="schedule-toolbar-btns">
-                  <button type="button" class="schedule-primary-btn" data-open-job-modal><i data-icon="plus"></i>新建任务</button>
+            <div class="schedule-main-tabs-wrap">
+              <div class="schedule-main-tabs-row">
+                <div class="schedule-main-tabs" role="tablist" aria-label="任务视图">
+                  <button type="button" class="active" role="tab" aria-selected="true" data-schedule-tab="jobs">我的任务</button>
+                  <button type="button" role="tab" aria-selected="false" data-schedule-tab="history">执行记录</button>
                 </div>
-              </div>
-              <div class="schedule-toolbar-slot schedule-toolbar-slot--history">
-                <div class="history-range-tabs" role="tablist" aria-label="记录时间范围">
-                  <button type="button" class="active" data-history-range="day">按天</button>
-                  <button type="button" data-history-range="week">按周</button>
-                  <button type="button" data-history-range="month">按月</button>
-                </div>
-                <div class="schedule-dropdown" data-schedule-dropdown>
-                  <button type="button" class="schedule-dropdown-trigger" aria-expanded="false" aria-haspopup="listbox">
-                    <span class="schedule-dropdown-value" data-history-job-label>全部任务</span>
-                    <i data-icon="chevron-down"></i>
-                  </button>
-                  <ul class="schedule-dropdown-menu" role="listbox" hidden>
-                    <li role="option" class="active" data-history-job="all"><span>全部任务</span><i data-icon="check" aria-hidden="true"></i></li>
-                    <li role="option" data-history-job="每日设计资讯推送"><span>每日设计资讯推送</span><i data-icon="check" aria-hidden="true"></i></li>
-                    <li role="option" data-history-job="1"><span>1</span><i data-icon="check" aria-hidden="true"></i></li>
-                    <li role="option" data-history-job="122"><span>122</span><i data-icon="check" aria-hidden="true"></i></li>
-                    <li role="option" data-history-job="资讯推荐"><span>资讯推荐</span><i data-icon="check" aria-hidden="true"></i></li>
-                    <li role="option" data-history-job="周报"><span>周报</span><i data-icon="check" aria-hidden="true"></i></li>
-                  </ul>
-                </div>
-                <div class="schedule-dropdown" data-schedule-dropdown>
-                  <button type="button" class="schedule-dropdown-trigger" aria-expanded="false" aria-haspopup="listbox">
-                    <span class="schedule-dropdown-value" data-history-status-label>全部状态</span>
-                    <i data-icon="chevron-down"></i>
-                  </button>
-                  <ul class="schedule-dropdown-menu" role="listbox" hidden>
-                    <li role="option" class="active" data-history-status="all"><span>全部状态</span><i data-icon="check" aria-hidden="true"></i></li>
-                    <li role="option" data-history-status="running"><span>执行中</span><i data-icon="check" aria-hidden="true"></i></li>
-                    <li role="option" data-history-status="success"><span>成功</span><i data-icon="check" aria-hidden="true"></i></li>
-                    <li role="option" data-history-status="failure"><span>失败</span><i data-icon="check" aria-hidden="true"></i></li>
-                  </ul>
+                <div class="schedule-main-tabs-actions">
+                  <div class="schedule-toolbar-slot schedule-toolbar-slot--jobs active">
+                    <label class="schedule-search">
+                      <i data-icon="search"></i>
+                      <input type="search" placeholder="搜索任务" data-schedule-search />
+                    </label>
+                    <div class="schedule-toolbar-btns">
+                      <button type="button" class="schedule-primary-btn" data-open-job-modal><img class="schedule-primary-btn__icon" src="./assets/新建.svg" alt="" aria-hidden="true" />新建任务</button>
+                    </div>
+                  </div>
+                  <div class="schedule-toolbar-slot schedule-toolbar-slot--history">
+                    <div class="schedule-dropdown" data-schedule-dropdown>
+                      <button type="button" class="schedule-dropdown-trigger" aria-expanded="false" aria-haspopup="listbox">
+                        <span class="schedule-dropdown-value" data-history-job-label>全部任务</span>
+                        <i data-icon="chevron-down"></i>
+                      </button>
+                      <ul class="schedule-dropdown-menu" role="listbox" hidden>
+                        <li role="option" class="active" data-history-job="all"><span>全部任务</span><i data-icon="check" aria-hidden="true"></i></li>
+                        <li role="option" data-history-job="每日设计资讯推送"><span>每日设计资讯推送</span><i data-icon="check" aria-hidden="true"></i></li>
+                        <li role="option" data-history-job="1"><span>1</span><i data-icon="check" aria-hidden="true"></i></li>
+                        <li role="option" data-history-job="122"><span>122</span><i data-icon="check" aria-hidden="true"></i></li>
+                        <li role="option" data-history-job="资讯推荐"><span>资讯推荐</span><i data-icon="check" aria-hidden="true"></i></li>
+                        <li role="option" data-history-job="API 健康检查"><span>API 健康检查</span><i data-icon="check" aria-hidden="true"></i></li>
+                        <li role="option" data-history-job="周报"><span>周报</span><i data-icon="check" aria-hidden="true"></i></li>
+                      </ul>
+                    </div>
+                    <div class="schedule-dropdown" data-schedule-dropdown>
+                      <button type="button" class="schedule-dropdown-trigger" aria-expanded="false" aria-haspopup="listbox">
+                        <span class="schedule-dropdown-value" data-history-status-label>全部状态</span>
+                        <i data-icon="chevron-down"></i>
+                      </button>
+                      <ul class="schedule-dropdown-menu" role="listbox" hidden>
+                        <li role="option" class="active" data-history-status="all"><span>全部状态</span><i data-icon="check" aria-hidden="true"></i></li>
+                        <li role="option" data-history-status="running"><span>执行中</span><i data-icon="check" aria-hidden="true"></i></li>
+                        <li role="option" data-history-status="success"><span>成功</span><i data-icon="check" aria-hidden="true"></i></li>
+                        <li role="option" data-history-status="failure"><span>失败</span><i data-icon="check" aria-hidden="true"></i></li>
+                      </ul>
+                    </div>
+                    <div class="schedule-dropdown" data-schedule-dropdown data-history-date-picker data-history-date-value="all">
+                      <button type="button" class="schedule-dropdown-trigger schedule-dropdown-trigger--history-date" aria-expanded="false" aria-haspopup="dialog" aria-label="按日期筛选执行记录">
+                        <span class="schedule-dropdown-value" data-history-date-label>全部日期</span>
+                        <span class="schedule-dropdown-trailing-icon" aria-hidden="true">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+                        </span>
+                      </button>
+                      <div class="schedule-dropdown-menu schedule-dropdown-menu--calendar" role="dialog" aria-label="选择日期" hidden>
+                        <div class="schedule-history-cal">
+                          <div class="schedule-history-cal__header">
+                            <div class="schedule-history-cal__nav-cluster schedule-history-cal__nav-cluster--left">
+                              <button type="button" class="schedule-history-cal__nav-btn" data-cal-nav="prev-year" aria-label="上一年">«</button>
+                              <button type="button" class="schedule-history-cal__nav-btn" data-cal-nav="prev-month" aria-label="上个月">‹</button>
+                            </div>
+                            <div class="schedule-history-cal__title" data-history-cal-title>May 2026</div>
+                            <div class="schedule-history-cal__nav-cluster schedule-history-cal__nav-cluster--right">
+                              <button type="button" class="schedule-history-cal__nav-btn" data-cal-nav="next-month" aria-label="下个月">›</button>
+                              <button type="button" class="schedule-history-cal__nav-btn" data-cal-nav="next-year" aria-label="下一年">»</button>
+                            </div>
+                          </div>
+                          <div class="schedule-history-cal__divider" aria-hidden="true"></div>
+                          <div class="schedule-history-cal__weekdays" aria-hidden="true">
+                            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                          </div>
+                          <div class="schedule-history-cal__grid" data-history-cal-grid></div>
+                          <button type="button" class="schedule-history-cal__all-dates" data-history-cal-clear>全部日期</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1043,18 +1160,26 @@
                   </div>
                   <p class="job-card-desc" title="搜索整理最近 1-2 天的 UI/UX、设计工具、设计系统和 AI 设计动态，输出中文设计早报。">搜索整理最近 1-2 天的 UI/UX、设计工具、设计系统和 AI 设计动态，输出中文设计早报。</p>
                   <div class="job-meta">
-                    <span><i data-icon="clock"></i>09:00 · 每天</span>
-                    <span>下次：明天 09:00</span>
+                    <span class="job-meta-pill"><i data-icon="clock"></i><span>每日 09:00</span></span>
+                    <span class="job-meta-text job-meta-next">下次执行：24小时后</span>
+                    <span class="job-meta-divider" aria-hidden="true"></span>
+                    <span class="job-meta-text job-meta-last">上次执行：2026/04/30 08:00</span>
+                    <span class="job-meta-status job-meta-status--failure">失败</span>
                   </div>
-                  <span class="job-card-agent">设计资讯助手</span>
+                  <div class="job-card-footer">
+                    <div class="job-card-divider" aria-hidden="true"></div>
+                    <div class="job-card-footer-bar">
+                    <span class="job-card-agent"><span class="job-card-agent__avatar" aria-hidden="true"><img src="./assets/chat2-agents/image-prompt.svg" alt="" /></span><span class="job-card-agent__name">设计资讯助手</span></span>
                   <div class="job-card-more-wrap">
-                    <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
+                    <button type="button" class="job-card-more icon-button" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><img class="job-card-more-icon" src="./assets/更多(1).svg" alt="" aria-hidden="true" /></button>
                     <div class="job-card-menu" role="menu">
                       <button type="button" class="job-card-menu-item" role="menuitem" data-run-job><i data-icon="play" aria-hidden="true"></i><span class="job-card-menu-label">立即运行</span></button>
                       <button type="button" class="job-card-menu-item" role="menuitem" data-edit-job><i data-icon="pencil" aria-hidden="true"></i><span class="job-card-menu-label">编辑任务</span></button>
                       <div class="job-card-menu-sep" role="separator"></div>
                       <button type="button" class="job-card-menu-item danger" role="menuitem" data-remove-job><i data-icon="trash" aria-hidden="true"></i><span class="job-card-menu-label">移除</span></button>
                     </div>
+                  </div>
+                  </div>
                   </div>
                 </article>
 
@@ -1065,18 +1190,26 @@
                   </div>
                   <p class="job-card-desc" title="测试任务，保留原始提示词与每日 9 点计划，用于验证暂停和恢复流程。">测试任务，保留原始提示词与每日 9 点计划，用于验证暂停和恢复流程。</p>
                   <div class="job-meta">
-                    <span><i data-icon="clock"></i>09:00 · 每天</span>
-                    <span>上次：2026/4/30 13:53</span>
+                    <span class="job-meta-pill"><i data-icon="clock"></i><span>每日 09:00</span></span>
+                    <span class="job-meta-text job-meta-next">下次执行：已暂停</span>
+                    <span class="job-meta-divider" aria-hidden="true"></span>
+                    <span class="job-meta-text job-meta-last">上次执行：2026/04/30 13:53</span>
+                    <span class="job-meta-status job-meta-status--success">成功</span>
                   </div>
-                  <span class="job-card-agent">默认智能体</span>
+                  <div class="job-card-footer">
+                    <div class="job-card-divider" aria-hidden="true"></div>
+                    <div class="job-card-footer-bar">
+                    <span class="job-card-agent"><span class="job-card-agent__avatar" aria-hidden="true"><img src="./assets/chat2-agents/main-lobster.svg" alt="" /></span><span class="job-card-agent__name">默认智能体</span></span>
                   <div class="job-card-more-wrap">
-                    <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
+                    <button type="button" class="job-card-more icon-button" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><img class="job-card-more-icon" src="./assets/更多(1).svg" alt="" aria-hidden="true" /></button>
                     <div class="job-card-menu" role="menu">
                       <button type="button" class="job-card-menu-item" role="menuitem" data-run-job><i data-icon="play" aria-hidden="true"></i><span class="job-card-menu-label">立即运行</span></button>
                       <button type="button" class="job-card-menu-item" role="menuitem" data-edit-job><i data-icon="pencil" aria-hidden="true"></i><span class="job-card-menu-label">编辑任务</span></button>
                       <div class="job-card-menu-sep" role="separator"></div>
                       <button type="button" class="job-card-menu-item danger" role="menuitem" data-remove-job><i data-icon="trash" aria-hidden="true"></i><span class="job-card-menu-label">移除</span></button>
                     </div>
+                  </div>
+                  </div>
                   </div>
                 </article>
 
@@ -1087,18 +1220,26 @@
                   </div>
                   <p class="job-card-desc" title="每 30 分钟执行一次的测试任务，当前已暂停，保留最近运行时间用于排查。">每 30 分钟执行一次的测试任务，当前已暂停，保留最近运行时间用于排查。</p>
                   <div class="job-meta">
-                    <span><i data-icon="clock"></i>每 30 分钟</span>
-                    <span>上次：2026/5/1 08:35</span>
+                    <span class="job-meta-pill"><i data-icon="clock"></i><span>每 30 分钟</span></span>
+                    <span class="job-meta-text job-meta-next">下次执行：已暂停</span>
+                    <span class="job-meta-divider" aria-hidden="true"></span>
+                    <span class="job-meta-text job-meta-last">上次执行：2026/05/01 08:35</span>
+                    <span class="job-meta-status job-meta-status--failure">失败</span>
                   </div>
-                  <span class="job-card-agent">默认智能体</span>
+                  <div class="job-card-footer">
+                    <div class="job-card-divider" aria-hidden="true"></div>
+                    <div class="job-card-footer-bar">
+                    <span class="job-card-agent"><span class="job-card-agent__avatar" aria-hidden="true"><img src="./assets/chat2-agents/main-lobster.svg" alt="" /></span><span class="job-card-agent__name">默认智能体</span></span>
                   <div class="job-card-more-wrap">
-                    <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
+                    <button type="button" class="job-card-more icon-button" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><img class="job-card-more-icon" src="./assets/更多(1).svg" alt="" aria-hidden="true" /></button>
                     <div class="job-card-menu" role="menu">
                       <button type="button" class="job-card-menu-item" role="menuitem" data-run-job><i data-icon="play" aria-hidden="true"></i><span class="job-card-menu-label">立即运行</span></button>
                       <button type="button" class="job-card-menu-item" role="menuitem" data-edit-job><i data-icon="pencil" aria-hidden="true"></i><span class="job-card-menu-label">编辑任务</span></button>
                       <div class="job-card-menu-sep" role="separator"></div>
                       <button type="button" class="job-card-menu-item danger" role="menuitem" data-remove-job><i data-icon="trash" aria-hidden="true"></i><span class="job-card-menu-label">移除</span></button>
                     </div>
+                  </div>
+                  </div>
                   </div>
                 </article>
 
@@ -1109,18 +1250,26 @@
                   </div>
                   <p class="job-card-desc" title="持续推荐资讯内容，适合高频信息流监控与本地提醒，当前每 15 分钟运行一次。">持续推荐资讯内容，适合高频信息流监控与本地提醒，当前每 15 分钟运行一次。</p>
                   <div class="job-meta">
-                    <span><i data-icon="clock"></i>每 15 分钟</span>
-                    <span>下次：15 分钟后</span>
+                    <span class="job-meta-pill"><i data-icon="clock"></i><span>每 15 分钟</span></span>
+                    <span class="job-meta-text job-meta-next">下次执行：15 分钟后</span>
+                    <span class="job-meta-divider" aria-hidden="true"></span>
+                    <span class="job-meta-text job-meta-last">上次执行：今天 08:12</span>
+                    <span class="job-meta-status job-meta-status--success">成功</span>
                   </div>
-                  <span class="job-card-agent">新闻摘要助手</span>
+                  <div class="job-card-footer">
+                    <div class="job-card-divider" aria-hidden="true"></div>
+                    <div class="job-card-footer-bar">
+                    <span class="job-card-agent"><span class="job-card-agent__avatar" aria-hidden="true"><img src="./assets/chat2-agents/presentation.svg" alt="" /></span><span class="job-card-agent__name">新闻摘要助手</span></span>
                   <div class="job-card-more-wrap">
-                    <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
+                    <button type="button" class="job-card-more icon-button" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><img class="job-card-more-icon" src="./assets/更多(1).svg" alt="" aria-hidden="true" /></button>
                     <div class="job-card-menu" role="menu">
                       <button type="button" class="job-card-menu-item" role="menuitem" data-run-job><i data-icon="play" aria-hidden="true"></i><span class="job-card-menu-label">立即运行</span></button>
                       <button type="button" class="job-card-menu-item" role="menuitem" data-edit-job><i data-icon="pencil" aria-hidden="true"></i><span class="job-card-menu-label">编辑任务</span></button>
                       <div class="job-card-menu-sep" role="separator"></div>
                       <button type="button" class="job-card-menu-item danger" role="menuitem" data-remove-job><i data-icon="trash" aria-hidden="true"></i><span class="job-card-menu-label">移除</span></button>
                     </div>
+                  </div>
+                  </div>
                   </div>
                 </article>
 
@@ -1131,18 +1280,26 @@
                   </div>
                   <p class="job-card-desc" title="每周根据桌面的工作相关文件整理完整工作周报，覆盖项目进展、关键变更和待关注事项。">每周根据桌面的工作相关文件整理完整工作周报，覆盖项目进展、关键变更和待关注事项。</p>
                   <div class="job-meta">
-                    <span><i data-icon="clock"></i>09:00 · 每周一</span>
-                    <span>1 个技能：synthesis</span>
+                    <span class="job-meta-pill"><i data-icon="clock"></i><span>每周一 09:00</span></span>
+                    <span class="job-meta-text job-meta-next">下次执行：2026/05/12 09:00</span>
+                    <span class="job-meta-divider" aria-hidden="true"></span>
+                    <span class="job-meta-text job-meta-last">上次执行：2026/05/05 09:00</span>
+                    <span class="job-meta-status job-meta-status--success">成功</span>
                   </div>
-                  <span class="job-card-agent">synthesis</span>
+                  <div class="job-card-footer">
+                    <div class="job-card-divider" aria-hidden="true"></div>
+                    <div class="job-card-footer-bar">
+                    <span class="job-card-agent"><span class="job-card-agent__avatar" aria-hidden="true"><img src="./assets/chat2-agents/skill-orchestration.svg" alt="" /></span><span class="job-card-agent__name">synthesis</span></span>
                   <div class="job-card-more-wrap">
-                    <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
+                    <button type="button" class="job-card-more icon-button" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><img class="job-card-more-icon" src="./assets/更多(1).svg" alt="" aria-hidden="true" /></button>
                     <div class="job-card-menu" role="menu">
                       <button type="button" class="job-card-menu-item" role="menuitem" data-run-job><i data-icon="play" aria-hidden="true"></i><span class="job-card-menu-label">立即运行</span></button>
                       <button type="button" class="job-card-menu-item" role="menuitem" data-edit-job><i data-icon="pencil" aria-hidden="true"></i><span class="job-card-menu-label">编辑任务</span></button>
                       <div class="job-card-menu-sep" role="separator"></div>
                       <button type="button" class="job-card-menu-item danger" role="menuitem" data-remove-job><i data-icon="trash" aria-hidden="true"></i><span class="job-card-menu-label">移除</span></button>
                     </div>
+                  </div>
+                  </div>
                   </div>
                 </article>
 
@@ -1153,12 +1310,17 @@
                   </div>
                   <p class="job-card-desc" title="每天推荐 5 条 AI 资讯，适合作为每日早间信息摘要任务模板。">每天推荐 5 条 AI 资讯，适合作为每日早间信息摘要任务模板。</p>
                   <div class="job-meta">
-                    <span><i data-icon="clock"></i>09:00 · 每天</span>
-                    <span>上次：从未运行</span>
+                    <span class="job-meta-pill"><i data-icon="clock"></i><span>每日 09:00</span></span>
+                    <span class="job-meta-text job-meta-next">下次执行：明天 09:00</span>
+                    <span class="job-meta-divider" aria-hidden="true"></span>
+                    <span class="job-meta-text job-meta-last">上次执行：从未运行</span>
                   </div>
-                  <span class="job-card-agent">AI 早读助手</span>
+                  <div class="job-card-footer">
+                    <div class="job-card-divider" aria-hidden="true"></div>
+                    <div class="job-card-footer-bar">
+                    <span class="job-card-agent"><span class="job-card-agent__avatar" aria-hidden="true"><img src="./assets/chat2-agents/presentation.svg" alt="" /></span><span class="job-card-agent__name">AI 早读助手</span></span>
                   <div class="job-card-more-wrap">
-                    <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
+                    <button type="button" class="job-card-more icon-button" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><img class="job-card-more-icon" src="./assets/更多(1).svg" alt="" aria-hidden="true" /></button>
                     <div class="job-card-menu" role="menu">
                       <button type="button" class="job-card-menu-item" role="menuitem" data-run-job><i data-icon="play" aria-hidden="true"></i><span class="job-card-menu-label">立即运行</span></button>
                       <button type="button" class="job-card-menu-item" role="menuitem" data-edit-job><i data-icon="pencil" aria-hidden="true"></i><span class="job-card-menu-label">编辑任务</span></button>
@@ -1166,75 +1328,153 @@
                       <button type="button" class="job-card-menu-item danger" role="menuitem" data-remove-job><i data-icon="trash" aria-hidden="true"></i><span class="job-card-menu-label">移除</span></button>
                     </div>
                   </div>
+                  </div>
+                  </div>
                 </article>
               </div>
             </section>
 
             <section class="schedule-panel" data-schedule-panel="history">
-              <div class="history-record-list" role="table" aria-label="任务执行记录">
-                <div class="history-record-head" role="row">
-                  <span role="columnheader">执行ID</span>
-                  <span role="columnheader">定时任务名称</span>
-                  <span role="columnheader">执行时间</span>
-                  <span role="columnheader">状态</span>
-                  <span role="columnheader">智能体</span>
-                </div>
+              <div class="history-timeline" aria-label="任务执行记录">
+                <section class="history-day-group" data-history-day-group="2026-05-01">
+                  <h3 class="history-day-label">2026/05/01</h3>
+                  <div class="history-day-stack">
+                    <article
+                      class="history-record-card"
+                      data-history-record
+                      data-history-job-name="每日设计资讯推送"
+                      data-history-status-value="failure"
+                    >
+                      <span class="history-record-icon history-record-icon--failure" aria-hidden="true"><img src="assets/定时-失败.svg" width="22" height="22" alt="" /></span>
+                      <div class="history-record-card__main">
+                        <div class="history-record-card__title-row">
+                          <h4 class="history-record-card__name">每日设计资讯推送</h4>
+                          <span class="history-status history-status--failure">失败</span>
+                        </div>
+                        <p class="history-record-card__exec-id">执行ID: af929a5f-5645-4d77-a33d-64667e654f6d</p>
+                      </div>
+                      <div class="history-record-card__aside">
+                        <div class="history-record-card__meta-row">
+                          <div class="history-record-agent">
+                            <span class="history-agent-avatar" aria-hidden="true"
+                              ><img src="./assets/chat2-agents/image-prompt.svg" alt=""
+                            /></span>
+                            <span class="history-record-agent__name">设计资讯助手</span>
+                          </div>
+                          <time class="history-record-card__time" datetime="2026-05-01T09:00:00">2026/05/01 09:00</time>
+                        </div>
+                        <button type="button" class="history-record-detail-link">查看详情</button>
+                      </div>
+                    </article>
 
-                <article class="history-record-row" role="row" data-history-record data-history-job-name="每日设计资讯推送" data-history-status-value="failure">
-                  <div class="history-record-id-cell" role="cell">
-                    <span class="history-record-icon history-record-icon--failure" aria-hidden="true"><i data-icon="message-circle"></i></span>
-                    <strong>af929a5f-5645-4d77-a33d-64667e654f6d</strong>
-                  </div>
-                  <span class="history-record-task" role="cell">每日设计资讯推送</span>
-                  <time class="history-record-time" role="cell" datetime="2026-05-01T09:00:00">05/01 09:00:00</time>
-                  <span class="history-status history-status--failure" role="cell">失败</span>
-                  <span class="history-record-agent" role="cell">
-                    <span class="history-agent-avatar history-agent-avatar--primary" aria-hidden="true">龙</span>
-                    <span>QClaw</span>
-                  </span>
-                </article>
+                    <article
+                      class="history-record-card"
+                      data-history-record
+                      data-history-job-name="API 健康检查"
+                      data-history-status-value="running"
+                    >
+                      <span class="history-record-icon history-record-icon--running" aria-hidden="true"><img src="assets/定时-执行中.svg" width="22" height="22" alt="" /></span>
+                      <div class="history-record-card__main">
+                        <div class="history-record-card__title-row">
+                          <h4 class="history-record-card__name">API 健康检查</h4>
+                          <span class="history-status history-status--running">执行中</span>
+                        </div>
+                        <p class="history-record-card__exec-id">执行ID: run-20260501-090015-health</p>
+                      </div>
+                      <div class="history-record-card__aside">
+                        <div class="history-record-card__meta-row">
+                          <div class="history-record-agent">
+                            <span class="history-agent-avatar" aria-hidden="true"
+                              ><img src="./assets/chat2-agents/e2e.svg" alt=""
+                            /></span>
+                            <span class="history-record-agent__name">运维巡检助手</span>
+                          </div>
+                          <time class="history-record-card__time" datetime="2026-05-01T09:00:15">2026/05/01 09:00</time>
+                        </div>
+                        <button type="button" class="history-record-detail-link">查看详情</button>
+                      </div>
+                    </article>
 
-                <article class="history-record-row" role="row" data-history-record data-history-job-name="资讯推荐" data-history-status-value="success">
-                  <div class="history-record-id-cell" role="cell">
-                    <span class="history-record-icon history-record-icon--success" aria-hidden="true"><i data-icon="check"></i></span>
-                    <strong>9c8471a4-b44e-4f0b-9f42-1f31f2d7a920</strong>
-                  </div>
-                  <span class="history-record-task" role="cell">资讯推荐</span>
-                  <time class="history-record-time" role="cell" datetime="2026-05-01T08:45:10">05/01 08:45:10</time>
-                  <span class="history-status history-status--success" role="cell">成功</span>
-                  <span class="history-record-agent" role="cell">
-                    <span class="history-agent-avatar history-agent-avatar--blue" aria-hidden="true">新</span>
-                    <span>新闻摘要助手</span>
-                  </span>
-                </article>
+                    <article
+                      class="history-record-card"
+                      data-history-record
+                      data-history-job-name="资讯推荐"
+                      data-history-status-value="success"
+                    >
+                      <span class="history-record-icon history-record-icon--success" aria-hidden="true"><img src="assets/定时-成功.svg" width="22" height="22" alt="" /></span>
+                      <div class="history-record-card__main">
+                        <div class="history-record-card__title-row">
+                          <h4 class="history-record-card__name">资讯推荐</h4>
+                          <span class="history-status history-status--success">成功</span>
+                        </div>
+                        <p class="history-record-card__exec-id">执行ID: 9c8471a4-b44e-4f0b-9f42-1f31f2d7a920</p>
+                      </div>
+                      <div class="history-record-card__aside">
+                        <div class="history-record-card__meta-row">
+                          <div class="history-record-agent">
+                            <span class="history-agent-avatar" aria-hidden="true"
+                              ><img src="./assets/chat2-agents/presentation.svg" alt=""
+                            /></span>
+                            <span class="history-record-agent__name">新闻摘要助手</span>
+                          </div>
+                          <time class="history-record-card__time" datetime="2026/05-01T08:45:10">2026/05/01 08:45</time>
+                        </div>
+                        <button type="button" class="history-record-detail-link">查看详情</button>
+                      </div>
+                    </article>
 
-                <article class="history-record-row" role="row" data-history-record data-history-job-name="122" data-history-status-value="success">
-                  <div class="history-record-id-cell" role="cell">
-                    <span class="history-record-icon history-record-icon--success" aria-hidden="true"><i data-icon="check"></i></span>
-                    <strong>run-20260501-083500-122</strong>
+                    <article class="history-record-card" data-history-record data-history-job-name="122" data-history-status-value="success">
+                      <span class="history-record-icon history-record-icon--success" aria-hidden="true"><img src="assets/定时-成功.svg" width="22" height="22" alt="" /></span>
+                      <div class="history-record-card__main">
+                        <div class="history-record-card__title-row">
+                          <h4 class="history-record-card__name">122</h4>
+                          <span class="history-status history-status--success">成功</span>
+                        </div>
+                        <p class="history-record-card__exec-id">执行ID: run-20260501-083500-122</p>
+                      </div>
+                      <div class="history-record-card__aside">
+                        <div class="history-record-card__meta-row">
+                          <div class="history-record-agent">
+                            <span class="history-agent-avatar" aria-hidden="true"
+                              ><img src="./assets/chat2-agents/main-lobster.svg" alt=""
+                            /></span>
+                            <span class="history-record-agent__name">默认智能体</span>
+                          </div>
+                          <time class="history-record-card__time" datetime="2026-05-01T08:35:00">2026/05/01 08:35</time>
+                        </div>
+                        <button type="button" class="history-record-detail-link">查看详情</button>
+                      </div>
+                    </article>
                   </div>
-                  <span class="history-record-task" role="cell">122</span>
-                  <time class="history-record-time" role="cell" datetime="2026-05-01T08:35:00">05/01 08:35:00</time>
-                  <span class="history-status history-status--success" role="cell">成功</span>
-                  <span class="history-record-agent" role="cell">
-                    <span class="history-agent-avatar history-agent-avatar--gray" aria-hidden="true">默</span>
-                    <span>默认智能体</span>
-                  </span>
-                </article>
+                </section>
 
-                <article class="history-record-row" role="row" data-history-record data-history-job-name="周报" data-history-status-value="failure">
-                  <div class="history-record-id-cell" role="cell">
-                    <span class="history-record-icon history-record-icon--failure" aria-hidden="true"><i data-icon="message-circle"></i></span>
-                    <strong>f7d3e809-39b6-4c94-a880-0ea5f30b2a91</strong>
+                <section class="history-day-group" data-history-day-group="2026-04-30">
+                  <h3 class="history-day-label">2026/04/30</h3>
+                  <div class="history-day-stack">
+                    <article class="history-record-card" data-history-record data-history-job-name="周报" data-history-status-value="failure">
+                      <span class="history-record-icon history-record-icon--failure" aria-hidden="true"><img src="assets/定时-失败.svg" width="22" height="22" alt="" /></span>
+                      <div class="history-record-card__main">
+                        <div class="history-record-card__title-row">
+                          <h4 class="history-record-card__name">周报</h4>
+                          <span class="history-status history-status--failure">失败</span>
+                        </div>
+                        <p class="history-record-card__exec-id">执行ID: f7d3e809-39b6-4c94-a880-0ea5f30b2a91</p>
+                      </div>
+                      <div class="history-record-card__aside">
+                        <div class="history-record-card__meta-row">
+                          <div class="history-record-agent">
+                            <span class="history-agent-avatar" aria-hidden="true"
+                              ><img src="./assets/chat2-agents/skill-orchestration.svg" alt=""
+                            /></span>
+                            <span class="history-record-agent__name">synthesis</span>
+                          </div>
+                          <time class="history-record-card__time" datetime="2026-04-30T18:30:22">2026/04/30 18:30</time>
+                        </div>
+                        <button type="button" class="history-record-detail-link">查看详情</button>
+                      </div>
+                    </article>
                   </div>
-                  <span class="history-record-task" role="cell">周报</span>
-                  <time class="history-record-time" role="cell" datetime="2026-04-30T18:30:22">04/30 18:30:22</time>
-                  <span class="history-status history-status--failure" role="cell">失败</span>
-                  <span class="history-record-agent" role="cell">
-                    <span class="history-agent-avatar history-agent-avatar--cyan" aria-hidden="true">合</span>
-                    <span>synthesis</span>
-                  </span>
-                </article>
+                </section>
               </div>
             </section>
           </div>
@@ -1251,6 +1491,10 @@
 
         <section class="canvas skills-view" data-panel="skills">
           <div class="skills-page" data-skills-page>
+            <header class="skills-page-header">
+              <h1 class="skills-page-title">技能</h1>
+              <p class="skills-page-subtitle">为您的智能体提供预封装且可复用的最佳实践与工具</p>
+            </header>
             <div class="skill-section skill-section--market" data-skill-section="market">
               <header class="skills-header">
                 <div class="skill-view-tabs" role="tablist" aria-label="技能视图">
@@ -1272,34 +1516,34 @@
                     data-skill-go-installed
                   >
                     技能管理
-                    <strong class="skill-view-tabs-count" data-skill-install-count>22</strong>
                   </button>
                 </div>
-                <p>为您的高能技能提供持续且可复用功能性实践与工具</p>
               </header>
 
-              <div class="skill-category-tabs" role="tablist" aria-label="技能分类">
-                <button type="button" class="active" data-skill-filter="all">全部</button>
-                <button type="button" data-skill-filter="web">网页与前端</button>
-                <button type="button" data-skill-filter="programming">编程代理</button>
-                <button type="button" data-skill-filter="git">Git与GitHub</button>
-                <button type="button" data-skill-filter="devops">开发运维与云计算</button>
-                <button type="button" data-skill-filter="browser">浏览器与自动化</button>
-                <button type="button" data-skill-filter="media">图像视频</button>
-                <button type="button" data-skill-filter="research">搜索研究</button>
-                <button type="button" data-skill-filter="ai">AI与大语言模型</button>
-                <button type="button" data-skill-filter="productivity">生产力</button>
-                <button type="button" data-skill-filter="marketing">市场营销与销售</button>
-                <button type="button" data-skill-filter="comms">通信</button>
-                <button type="button" data-skill-filter="data">数据分析</button>
-                <button type="button" data-skill-filter="finance">金融</button>
-              </div>
+              <div class="skill-market-filter-row">
+                <div class="skill-category-tabs" role="tablist" aria-label="技能分类">
+                  <button type="button" class="active" data-skill-filter="all">全部</button>
+                  <button type="button" data-skill-filter="web">网页与前端</button>
+                  <button type="button" data-skill-filter="programming">编程代理</button>
+                  <button type="button" data-skill-filter="git">Git与GitHub</button>
+                  <button type="button" data-skill-filter="devops">开发运维与云计算</button>
+                  <button type="button" data-skill-filter="browser">浏览器与自动化</button>
+                  <button type="button" data-skill-filter="media">图像视频</button>
+                  <button type="button" data-skill-filter="research">搜索研究</button>
+                  <button type="button" data-skill-filter="ai">AI与大语言模型</button>
+                  <button type="button" data-skill-filter="productivity">生产力</button>
+                  <button type="button" data-skill-filter="marketing">市场营销与销售</button>
+                  <button type="button" data-skill-filter="comms">通信</button>
+                  <button type="button" data-skill-filter="data">数据分析</button>
+                  <button type="button" data-skill-filter="finance">金融</button>
+                </div>
 
-              <div class="skill-market-toolbar">
-                <label class="skills-search">
-                  <i data-icon="search"></i>
-                  <input type="search" placeholder="搜索" data-skill-search autocomplete="off" />
-                </label>
+                <div class="skill-market-toolbar">
+                  <label class="skills-search">
+                    <img class="skills-search__icon" src="./assets/搜索(3).svg" alt="" aria-hidden="true" />
+                    <input type="search" placeholder="搜索" data-skill-search autocomplete="off" />
+                  </label>
+                </div>
               </div>
 
               <div class="skill-market-grid" data-skill-market-grid>
@@ -1316,9 +1560,14 @@
                 </div>
                 <p>创建与管理腾讯会议、日程同步与会议纪要模板，适合团队协作与远程演示。</p>
                 <div class="skill-card-tags">
-                  <span class="skill-tag skill-tag--orange">高管类</span>
+                  <span
+                    class="skill-tag skill-tag--orange"
+                    data-tooltip="该技能涉及外部服务或会议数据，使用前请确认合规范围与团队策略。"
+                    tabindex="0"
+                    role="note"
+                    >需留意</span>
                   <span class="skill-tag skill-tag--muted">Productivity</span>
-                  <span class="skill-tag skill-tag--blue">meeting</span>
+                  <span class="skill-tag skill-tag--muted">meeting</span>
                 </div>
                 <footer class="skill-card-footer">作者: Community</footer>
               </article>
@@ -1336,7 +1585,13 @@
                 </div>
                 <p>按「一主题、三要点、一行动」结构化输出，用于 PR 评审、方案对齐与复盘。</p>
                 <div class="skill-card-tags">
-                  <span class="skill-tag skill-tag--purple">Workflow</span>
+                  <span
+                    class="skill-tag skill-tag--orange"
+                    data-tooltip="用于评审与协作输出，请结合团队流程与代码规范使用。"
+                    tabindex="0"
+                    role="note"
+                    >需留意</span>
+                  <span class="skill-tag skill-tag--muted">Workflow</span>
                   <span class="skill-tag skill-tag--muted">review</span>
                 </div>
                 <footer class="skill-card-footer">作者: Community</footer>
@@ -1355,9 +1610,15 @@
                 </div>
                 <p>以对抗式视角穷举边界操作与异常路径，生成可执行的界面可用性检查清单。</p>
                 <div class="skill-card-tags">
-                  <span class="skill-tag skill-tag--red">security</span>
+                  <span
+                    class="skill-tag skill-tag--orange"
+                    data-tooltip="涉及安全与可用性测试思路，请在授权环境与合规范围内使用。"
+                    tabindex="0"
+                    role="note"
+                    >需留意</span>
+                  <span class="skill-tag skill-tag--muted">security</span>
                   <span class="skill-tag skill-tag--muted">frontend</span>
-                  <span class="skill-tag skill-tag--cyan">ux</span>
+                  <span class="skill-tag skill-tag--muted">ux</span>
                 </div>
                 <footer class="skill-card-footer">作者: Community</footer>
               </article>
@@ -1375,7 +1636,13 @@
                 </div>
                 <p>在受控浏览器会话中完成导航、填表与截图，适用于回归验证与数据采集原型。</p>
                 <div class="skill-card-tags">
-                  <span class="skill-tag skill-tag--blue">Automation</span>
+                  <span
+                    class="skill-tag skill-tag--orange"
+                    data-tooltip="浏览器自动化可能影响页面与会话，请仅在测试或沙箱环境使用。"
+                    tabindex="0"
+                    role="note"
+                    >需留意</span>
+                  <span class="skill-tag skill-tag--muted">Automation</span>
                   <span class="skill-tag skill-tag--muted">playwright</span>
                 </div>
                 <footer class="skill-card-footer">作者: Community</footer>
@@ -1394,7 +1661,13 @@
                 </div>
                 <p>根据改动摘要生成符合约定式提交规范的说明，并附带 PR 描述草稿。</p>
                 <div class="skill-card-tags">
-                  <span class="skill-tag skill-tag--orange">Git</span>
+                  <span
+                    class="skill-tag skill-tag--orange"
+                    data-tooltip="将基于仓库改动生成提交说明，请确认分支策略与敏感信息不外泄。"
+                    tabindex="0"
+                    role="note"
+                    >需留意</span>
+                  <span class="skill-tag skill-tag--muted">Git</span>
                   <span class="skill-tag skill-tag--muted">conventional</span>
                 </div>
                 <footer class="skill-card-footer">作者: Community</footer>
@@ -1413,7 +1686,13 @@
                 </div>
                 <p>把模糊需求蒸馏成带约束与示例的可执行提示词，减少多轮澄清成本。</p>
                 <div class="skill-card-tags">
-                  <span class="skill-tag skill-tag--purple">LLM</span>
+                  <span
+                    class="skill-tag skill-tag--orange"
+                    data-tooltip="将处理业务需求与提示词内容，请注意脱敏与对外分享范围。"
+                    tabindex="0"
+                    role="note"
+                    >需留意</span>
+                  <span class="skill-tag skill-tag--muted">LLM</span>
                   <span class="skill-tag skill-tag--muted">prompt</span>
                 </div>
                 <footer class="skill-card-footer">作者: Community</footer>
@@ -1432,7 +1711,13 @@
                 </div>
                 <p>解读查询计划、标注潜在性能陷阱，并用业务语言解释结果集含义。</p>
                 <div class="skill-card-tags">
-                  <span class="skill-tag skill-tag--cyan">Data</span>
+                  <span
+                    class="skill-tag skill-tag--orange"
+                    data-tooltip="将解读查询与数据含义，请避免提交敏感表结构或业务数据。"
+                    tabindex="0"
+                    role="note"
+                    >需留意</span>
+                  <span class="skill-tag skill-tag--muted">Data</span>
                   <span class="skill-tag skill-tag--muted">SQL</span>
                 </div>
                 <footer class="skill-card-footer">作者: Community</footer>
@@ -1443,7 +1728,7 @@
                 data-skill-market-card
                 data-skill-detail-id="deploy-checklist"
                 data-category="devops"
-                data-keywords="docker k8s ci cd"
+                data-keywords="docker k8s ci cd 灰度 secrets"
               >
                 <div class="skill-card-head">
                   <h2>deploy-checklist</h2>
@@ -1451,9 +1736,18 @@
                 </div>
                 <p>针对容器化与灰度发布场景生成发布前检查项，覆盖配置、监控与回滚。</p>
                 <div class="skill-card-tags">
-                  <span class="skill-tag skill-tag--blue">DevOps</span>
+                  <span
+                    class="skill-tag skill-tag--orange"
+                    data-tooltip="涉及发布、配置与密钥相关检查项，请结合审批流程与环境策略执行。"
+                    tabindex="0"
+                    role="note"
+                    >需留意</span>
+                  <span class="skill-tag skill-tag--muted">DevOps</span>
                   <span class="skill-tag skill-tag--muted">kubernetes</span>
-                  <span class="skill-tag skill-tag--red">secrets</span>
+                  <span class="skill-tag skill-tag--muted">docker</span>
+                  <span class="skill-tag skill-tag--muted">ci</span>
+                  <span class="skill-tag skill-tag--muted">灰度</span>
+                  <span class="skill-tag skill-tag--muted">secrets</span>
                 </div>
                 <footer class="skill-card-footer">作者: Community</footer>
               </article>
@@ -1475,20 +1769,19 @@
                     data-skill-go-installed
                   >
                     技能管理
-                    <strong class="skill-view-tabs-count" data-skill-install-count>22</strong>
                   </button>
                 </div>
               </div>
 
               <div class="skill-installed-toolbar">
-                <label class="skills-search skills-search--wide">
-                  <i data-icon="search"></i>
+                <label class="skills-search">
+                  <img class="skills-search__icon" src="./assets/搜索(3).svg" alt="" aria-hidden="true" />
                   <input type="search" placeholder="按名称、标签或描述搜索" data-my-skill-search autocomplete="off" />
                 </label>
                 <div class="skill-installed-toolbar-filters" aria-label="筛选与排序">
                   <div class="schedule-dropdown skill-toolbar-dropdown" data-skill-dropdown data-my-skill-cat-root>
                     <button type="button" class="schedule-dropdown-trigger skill-dropdown-trigger" aria-expanded="false" aria-haspopup="listbox">
-                      <i data-icon="sliders" aria-hidden="true"></i>
+                      <span class="skill-toolbar-leading-icon skill-toolbar-leading-icon--filter" aria-hidden="true"></span>
                       <span class="schedule-dropdown-value" data-my-skill-cat-label>全部</span>
                       <i data-icon="chevron-down" aria-hidden="true"></i>
                     </button>
@@ -1506,7 +1799,7 @@
                   </div>
                   <div class="schedule-dropdown skill-toolbar-dropdown" data-skill-dropdown data-my-skill-sort-root>
                     <button type="button" class="schedule-dropdown-trigger skill-dropdown-trigger" aria-expanded="false" aria-haspopup="listbox">
-                      <i data-icon="arrow-up-down" aria-hidden="true"></i>
+                      <span class="skill-toolbar-leading-icon skill-toolbar-leading-icon--sort" aria-hidden="true"></span>
                       <span class="schedule-dropdown-value" data-my-skill-sort-label>名称 A-Z</span>
                       <i data-icon="chevron-down" aria-hidden="true"></i>
                     </button>
@@ -1528,11 +1821,11 @@
                   data-recent-order="1"
                   data-my-skill-agent-ids="pm,doc,lobster,cs,cr,cal,data,ops"
                 >
-                  <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
-                    <span class="job-enable-toggle-knob" aria-hidden="true"></span>
-                  </button>
                   <div class="skill-card-head skill-installed-card-head">
                     <h2>腾讯会议</h2>
+                    <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
+                      <span class="job-enable-toggle-knob" aria-hidden="true"></span>
+                    </button>
                   </div>
                   <p>创建与管理腾讯会议、日程同步与会议纪要模板，适合团队协作与远程演示。</p>
                   <div class="skill-card-tags skill-installed-agent-tags" aria-label="关联智能体">
@@ -1562,11 +1855,11 @@
                   data-recent-order="5"
                   data-my-skill-agent-ids="pm,doc"
                 >
-                  <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
-                    <span class="job-enable-toggle-knob" aria-hidden="true"></span>
-                  </button>
                   <div class="skill-card-head skill-installed-card-head">
                     <h2>one-three-one-rule</h2>
+                    <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
+                      <span class="job-enable-toggle-knob" aria-hidden="true"></span>
+                    </button>
                   </div>
                   <p>按「一主题、三要点、一行动」结构化输出，用于 PR 评审、方案对齐与复盘。</p>
                   <div class="skill-card-tags skill-installed-agent-tags" aria-label="关联智能体">
@@ -1590,11 +1883,11 @@
                   data-recent-order="3"
                   data-my-skill-agent-ids=""
                 >
-                  <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
-                    <span class="job-enable-toggle-knob" aria-hidden="true"></span>
-                  </button>
                   <div class="skill-card-head skill-installed-card-head">
                     <h2>adversarial-ux-test</h2>
+                    <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
+                      <span class="job-enable-toggle-knob" aria-hidden="true"></span>
+                    </button>
                   </div>
                   <p>以对抗式视角穷举边界操作与异常路径，生成可执行的界面可用性检查清单。</p>
                   <div class="skill-card-tags skill-installed-agent-tags" aria-label="关联智能体">
@@ -1617,11 +1910,11 @@
                   data-recent-order="8"
                   data-my-skill-agent-ids="lobster"
                 >
-                  <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="false" aria-label="启用技能" data-my-skill-enable>
-                    <span class="job-enable-toggle-knob" aria-hidden="true"></span>
-                  </button>
                   <div class="skill-card-head skill-installed-card-head">
                     <h2>browser-use-lite</h2>
+                    <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="false" aria-label="启用技能" data-my-skill-enable>
+                      <span class="job-enable-toggle-knob" aria-hidden="true"></span>
+                    </button>
                   </div>
                   <p>在受控浏览器会话中完成导航、填表与截图，适用于回归验证与数据采集原型。</p>
                   <div class="skill-card-tags skill-installed-agent-tags" aria-label="关联智能体">
@@ -1644,11 +1937,11 @@
                   data-recent-order="2"
                   data-my-skill-agent-ids=""
                 >
-                  <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
-                    <span class="job-enable-toggle-knob" aria-hidden="true"></span>
-                  </button>
                   <div class="skill-card-head skill-installed-card-head">
                     <h2>git-commit-helper</h2>
+                    <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
+                      <span class="job-enable-toggle-knob" aria-hidden="true"></span>
+                    </button>
                   </div>
                   <p>根据改动摘要生成符合约定式提交规范的说明，并附带 PR 描述草稿。</p>
                   <div class="skill-card-tags skill-installed-agent-tags" aria-label="关联智能体">
@@ -1671,11 +1964,11 @@
                   data-recent-order="7"
                   data-my-skill-agent-ids="pm,doc,lobster,cs,cr,cal"
                 >
-                  <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
-                    <span class="job-enable-toggle-knob" aria-hidden="true"></span>
-                  </button>
                   <div class="skill-card-head skill-installed-card-head">
                     <h2>prompt-refinery</h2>
+                    <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
+                      <span class="job-enable-toggle-knob" aria-hidden="true"></span>
+                    </button>
                   </div>
                   <p>把模糊需求蒸馏成带约束与示例的可执行提示词，减少多轮澄清成本。</p>
                   <div class="skill-card-tags skill-installed-agent-tags" aria-label="关联智能体">
@@ -1703,11 +1996,11 @@
                   data-recent-order="4"
                   data-my-skill-agent-ids="pm,lobster"
                 >
-                  <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
-                    <span class="job-enable-toggle-knob" aria-hidden="true"></span>
-                  </button>
                   <div class="skill-card-head skill-installed-card-head">
                     <h2>sql-explainer</h2>
+                    <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
+                      <span class="job-enable-toggle-knob" aria-hidden="true"></span>
+                    </button>
                   </div>
                   <p>解读查询计划、标注潜在性能陷阱，并用业务语言解释结果集含义。</p>
                   <div class="skill-card-tags skill-installed-agent-tags" aria-label="关联智能体">
@@ -1731,11 +2024,11 @@
                   data-recent-order="6"
                   data-my-skill-agent-ids="pm,doc,lobster,growth,success,compliance,kb,duty,presale"
                 >
-                  <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
-                    <span class="job-enable-toggle-knob" aria-hidden="true"></span>
-                  </button>
                   <div class="skill-card-head skill-installed-card-head">
                     <h2>deploy-checklist</h2>
+                    <button type="button" class="job-enable-toggle skill-installed-enable" role="switch" aria-checked="true" aria-label="启用技能" data-my-skill-enable>
+                      <span class="job-enable-toggle-knob" aria-hidden="true"></span>
+                    </button>
                   </div>
                   <p>针对容器化与灰度发布场景生成发布前检查项，覆盖配置、监控与回滚。</p>
                   <div class="skill-card-tags skill-installed-agent-tags" aria-label="关联智能体">
@@ -1764,6 +2057,15 @@
 
         <section class="canvas experts-view" data-panel="experts">
           <div class="experts-page" data-experts-page>
+            <header class="experts-page-header">
+              <h1 class="experts-page-title">智能体</h1>
+              <p class="experts-main-subtitle" data-experts-main-subtitle="templates">
+                汇聚常用场景模板（预置能力与提示词示例），选用任一模板即可快速创建智能体，再根据需求精调后即可对话使用。
+              </p>
+              <p class="experts-main-subtitle" hidden data-experts-main-subtitle="manage">
+                管理已创建的智能体，在左侧选择条目即可查看概览、技能与系统信息。
+              </p>
+            </header>
             <div class="experts-main-tabs-wrap">
               <div class="experts-main-tabs-row">
                 <div class="experts-main-tabs" role="tablist" aria-label="智能体视图">
@@ -1771,19 +2073,19 @@
                   智能体模板
                 </button>
                 <button type="button" role="tab" aria-selected="false" data-experts-main-tab="manage">
-                  智能体管理<span class="experts-main-tabs-count" aria-hidden="true">3</span>
+                  智能体管理
                 </button>
                 </div>
-                <button type="button" class="primary-btn experts-header__create" data-experts-create-agent>
-                  <i data-icon="plus"></i>创建智能体
-                </button>
+                <div class="experts-main-tabs-actions">
+                  <label class="experts-search">
+                    <img class="experts-search__icon" src="./assets/搜索(3).svg" alt="" aria-hidden="true" />
+                    <input type="search" placeholder="搜索模板" data-expert-search />
+                  </label>
+                  <button type="button" class="primary-btn experts-header__create" data-experts-create-agent>
+                    <img class="experts-header__create-icon" src="./assets/新建.svg" alt="" aria-hidden="true" />创建智能体
+                  </button>
+                </div>
               </div>
-              <p class="experts-main-subtitle" data-experts-main-subtitle="templates">
-                汇集常用场景模板（预置能力与提示词示意）。选用任一模板即可快速创建智能体，再按需微调后即可对话使用。
-              </p>
-              <p class="experts-main-subtitle" hidden data-experts-main-subtitle="manage">
-                管理已创建的智能体，在左侧选择条目即可查看概览、技能与系统信息。
-              </p>
             </div>
 
             <div class="experts-panel" data-experts-panel="templates">
@@ -1795,130 +2097,136 @@
                 <button type="button" data-expert-filter="engineering">工程部</button>
                 <button type="button" data-expert-filter="research">学术教育部</button>
               </div>
-              <label class="experts-search">
-                <i data-icon="search"></i>
-                <input type="search" placeholder="搜索模板" data-expert-search />
-              </label>
             </div>
 
             <div class="expert-grid" data-expert-grid>
               <article class="expert-card featured" data-expert-card data-category="engineering" data-keywords="browser use 浏览器 自动化 测试">
                 <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
-                <div class="expert-avatar browser-avatar"><i data-icon="monitor"></i></div>
-                <h2>浏览器自动化模板</h2>
+                <div class="expert-avatar"><img src="assets/expert-avatars/browser-use.svg" alt="" width="48" height="48" loading="lazy" /></div>
+                <h2>浏览器操作专家</h2>
                 <p>打开、点击、填写与截图本地页面，适合验证前端流程和定位界面问题。</p>
+                <hr class="expert-card-divider" />
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>Browser Use</span>
-                  <span><i data-icon="flame"></i>8.4k</span>
-                  <span><i data-icon="thumbs-up"></i>912</span>
+                  <span><img src="assets/expert-meta-heat.png" alt="" class="expert-meta-heat-icon" width="17" height="17" loading="lazy" />8.4k</span>
+                  <span><img src="assets/expert-meta-like.png" alt="" class="expert-meta-like-icon" width="17" height="17" loading="lazy" />912</span>
                 </div>
               </article>
 
               <article class="expert-card" data-expert-card data-category="office" data-keywords="documents docx 文档 redline">
                 <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
-                <div class="expert-avatar docs-avatar"><i data-icon="file-text"></i></div>
-                <h2>文档整理模板</h2>
+                <div class="expert-avatar"><img src="assets/expert-avatars/documents.svg" alt="" width="48" height="48" loading="lazy" /></div>
+                <h2>文档整理归档师</h2>
                 <p>创建、编辑、批注和渲染 DOCX，把散乱内容整理成可交付文档。</p>
+                <hr class="expert-card-divider" />
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>Documents</span>
-                  <span><i data-icon="flame"></i>1.6w</span>
-                  <span><i data-icon="thumbs-up"></i>1.2k</span>
+                  <span><img src="assets/expert-meta-heat.png" alt="" class="expert-meta-heat-icon" width="17" height="17" loading="lazy" />1.6w</span>
+                  <span><img src="assets/expert-meta-like.png" alt="" class="expert-meta-like-icon" width="17" height="17" loading="lazy" />1.2k</span>
                 </div>
               </article>
 
               <article class="expert-card" data-expert-card data-category="office" data-keywords="presentations ppt slides 幻灯片">
                 <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
-                <div class="expert-avatar slides-avatar"><i data-icon="presentation"></i></div>
-                <h2>演示文稿模板</h2>
+                <div class="expert-avatar"><img src="assets/expert-avatars/presentations.svg" alt="" width="48" height="48" loading="lazy" /></div>
+                <h2>演示文稿设计师</h2>
                 <p>生成和修改 PPTX，负责版式、视觉检查与导出交付。</p>
+                <hr class="expert-card-divider" />
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>Presentations</span>
-                  <span><i data-icon="flame"></i>9.7k</span>
-                  <span><i data-icon="thumbs-up"></i>806</span>
+                  <span><img src="assets/expert-meta-heat.png" alt="" class="expert-meta-heat-icon" width="17" height="17" loading="lazy" />9.7k</span>
+                  <span><img src="assets/expert-meta-like.png" alt="" class="expert-meta-like-icon" width="17" height="17" loading="lazy" />806</span>
                 </div>
               </article>
 
               <article class="expert-card" data-expert-card data-category="office" data-keywords="spreadsheets xlsx csv 表格 数据">
                 <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
-                <div class="expert-avatar sheet-avatar"><i data-icon="table"></i></div>
-                <h2>表格分析模板</h2>
+                <div class="expert-avatar"><img src="assets/expert-avatars/spreadsheets.svg" alt="" width="48" height="48" loading="lazy" /></div>
+                <h2>表格分析专家</h2>
                 <p>处理 XLSX、CSV、公式、图表和数据透视，快速产出可读分析表。</p>
+                <hr class="expert-card-divider" />
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>Spreadsheets</span>
-                  <span><i data-icon="flame"></i>1.2w</span>
-                  <span><i data-icon="thumbs-up"></i>1.1k</span>
+                  <span><img src="assets/expert-meta-heat.png" alt="" class="expert-meta-heat-icon" width="17" height="17" loading="lazy" />1.2w</span>
+                  <span><img src="assets/expert-meta-like.png" alt="" class="expert-meta-like-icon" width="17" height="17" loading="lazy" />1.1k</span>
                 </div>
               </article>
 
               <article class="expert-card" data-expert-card data-category="creative" data-keywords="imagegen 图片 生成 编辑 视觉">
                 <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
-                <div class="expert-avatar image-avatar"><i data-icon="image"></i></div>
-                <h2>图像生成模板</h2>
+                <div class="expert-avatar"><img src="assets/expert-avatars/imagegen.svg" alt="" width="48" height="48" loading="lazy" /></div>
+                <h2>图像提示词工程师</h2>
                 <p>生成或编辑位图资产，适合插画、纹理、界面素材与视觉变体。</p>
+                <hr class="expert-card-divider" />
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>imagegen</span>
-                  <span><i data-icon="flame"></i>2.3w</span>
-                  <span><i data-icon="thumbs-up"></i>1.8k</span>
+                  <span><img src="assets/expert-meta-heat.png" alt="" class="expert-meta-heat-icon" width="17" height="17" loading="lazy" />2.3w</span>
+                  <span><img src="assets/expert-meta-like.png" alt="" class="expert-meta-like-icon" width="17" height="17" loading="lazy" />1.8k</span>
                 </div>
               </article>
 
               <article class="expert-card" data-expert-card data-category="research" data-keywords="openai docs api 模型 文档">
                 <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
-                <div class="expert-avatar api-avatar"><i data-icon="book-open"></i></div>
-                <h2>OpenAI 文档模板</h2>
+                <div class="expert-avatar"><img src="assets/expert-avatars/openai-docs.svg" alt="" width="48" height="48" loading="lazy" /></div>
+                <h2>OpenAI 文档顾问</h2>
                 <p>查阅官方文档，帮你选择最新模型、接口和迁移方案。</p>
+                <hr class="expert-card-divider" />
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>openai-docs</span>
-                  <span><i data-icon="flame"></i>7.5k</span>
-                  <span><i data-icon="thumbs-up"></i>642</span>
+                  <span><img src="assets/expert-meta-heat.png" alt="" class="expert-meta-heat-icon" width="17" height="17" loading="lazy" />7.5k</span>
+                  <span><img src="assets/expert-meta-like.png" alt="" class="expert-meta-like-icon" width="17" height="17" loading="lazy" />642</span>
                 </div>
               </article>
 
               <article class="expert-card" data-expert-card data-category="engineering" data-keywords="playwright e2e 测试 浏览器">
                 <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
-                <div class="expert-avatar test-avatar"><i data-icon="activity"></i></div>
-                <h2>端到端测试模板</h2>
+                <div class="expert-avatar"><img src="assets/expert-avatars/playwright.svg" alt="" width="48" height="48" loading="lazy" /></div>
+                <h2>端到端测试工程师</h2>
                 <p>用真实浏览器跑流程、截图和断言，让关键路径更可验证。</p>
+                <hr class="expert-card-divider" />
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>playwright</span>
-                  <span><i data-icon="flame"></i>6.8k</span>
-                  <span><i data-icon="thumbs-up"></i>521</span>
+                  <span><img src="assets/expert-meta-heat.png" alt="" class="expert-meta-heat-icon" width="17" height="17" loading="lazy" />6.8k</span>
+                  <span><img src="assets/expert-meta-like.png" alt="" class="expert-meta-like-icon" width="17" height="17" loading="lazy" />521</span>
                 </div>
               </article>
 
               <article class="expert-card" data-expert-card data-category="research" data-keywords="pdf 阅读 生成 审阅">
                 <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
-                <div class="expert-avatar pdf-avatar"><i data-icon="file-text"></i></div>
-                <h2>PDF 审阅模板</h2>
+                <div class="expert-avatar"><img src="assets/expert-avatars/pdf.svg" alt="" width="48" height="48" loading="lazy" /></div>
+                <h2>PDF 审阅专家</h2>
                 <p>阅读、生成和检查 PDF 页面，适合合同、报告与版面核验。</p>
+                <hr class="expert-card-divider" />
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>pdf</span>
-                  <span><i data-icon="flame"></i>5.9k</span>
-                  <span><i data-icon="thumbs-up"></i>388</span>
+                  <span><img src="assets/expert-meta-heat.png" alt="" class="expert-meta-heat-icon" width="17" height="17" loading="lazy" />5.9k</span>
+                  <span><img src="assets/expert-meta-like.png" alt="" class="expert-meta-like-icon" width="17" height="17" loading="lazy" />388</span>
                 </div>
               </article>
 
               <article class="expert-card" data-expert-card data-category="engineering" data-keywords="plugin creator 插件 脚手架">
                 <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
-                <div class="expert-avatar plugin-avatar"><i data-icon="plug"></i></div>
-                <h2>插件脚手架模板</h2>
+                <div class="expert-avatar"><img src="assets/expert-avatars/plugin-creator.svg" alt="" width="48" height="48" loading="lazy" /></div>
+                <h2>插件脚手架工程师</h2>
                 <p>创建本地 Codex 插件目录、元数据和发布前结构。</p>
+                <hr class="expert-card-divider" />
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>plugin-creator</span>
-                  <span><i data-icon="flame"></i>4.1k</span>
-                  <span><i data-icon="thumbs-up"></i>267</span>
+                  <span><img src="assets/expert-meta-heat.png" alt="" class="expert-meta-heat-icon" width="17" height="17" loading="lazy" />4.1k</span>
+                  <span><img src="assets/expert-meta-like.png" alt="" class="expert-meta-like-icon" width="17" height="17" loading="lazy" />267</span>
                 </div>
               </article>
 
               <article class="expert-card" data-expert-card data-category="engineering" data-keywords="skill creator 技能 workflow">
                 <button type="button" class="expert-add" aria-label="选用此模板创建智能体">选用</button>
-                <div class="expert-avatar skill-avatar"><i data-icon="sparkles"></i></div>
-                <h2>技能编排模板</h2>
+                <div class="expert-avatar"><img src="assets/expert-avatars/skill-creator.svg" alt="" width="48" height="48" loading="lazy" /></div>
+                <h2>技能编排专家</h2>
                 <p>把稳定工作流沉淀成可复用 Skill，让 Agent 后续执行更稳。</p>
+                <hr class="expert-card-divider" />
                 <div class="expert-meta">
                   <span><i class="source-dot"></i>skill-creator</span>
-                  <span><i data-icon="flame"></i>3.6k</span>
-                  <span><i data-icon="thumbs-up"></i>244</span>
+                  <span><img src="assets/expert-meta-heat.png" alt="" class="expert-meta-heat-icon" width="17" height="17" loading="lazy" />3.6k</span>
+                  <span><img src="assets/expert-meta-like.png" alt="" class="expert-meta-like-icon" width="17" height="17" loading="lazy" />244</span>
                 </div>
               </article>
             </div>
@@ -1944,7 +2252,12 @@
                       data-agent-default="true"
                       data-agent-avatar-variant="a"
                     >
-                      <span class="experts-manage-avatar experts-manage-avatar--a" aria-hidden="true">龙</span>
+                      <span class="experts-manage-avatar experts-manage-avatar--a" aria-hidden="true"
+                        ><img
+                          class="experts-manage-avatar-img"
+                          src="./assets/chat2-agents/main-lobster.svg"
+                          alt=""
+                      /></span>
                       <span class="experts-manage-item-name">主龙虾</span>
                       <span class="experts-manage-item-tag">默认</span>
                     </button>
@@ -1989,12 +2302,20 @@
                 <div class="experts-manage-main">
                   <header class="experts-manage-detail-head">
                     <div class="experts-manage-detail-hero">
-                      <span class="experts-manage-avatar experts-manage-avatar--xl experts-manage-avatar--a" data-experts-detail-avatar aria-hidden="true">龙</span>
+                      <span
+                        class="experts-manage-avatar experts-manage-avatar--xl experts-manage-avatar--a"
+                        data-experts-detail-avatar
+                        aria-hidden="true"
+                        ><img
+                          class="experts-manage-avatar-img"
+                          src="./assets/chat2-agents/main-lobster.svg"
+                          alt=""
+                      /></span>
                       <div class="experts-manage-detail-titles">
                         <div class="experts-manage-detail-name-row">
                           <h2 class="experts-manage-detail-name" data-experts-detail-name>主龙虾</h2>
                           <button type="button" class="experts-manage-more icon-button" aria-label="更多操作">
-                            <i data-icon="ellipsis"></i>
+                            <img class="experts-manage-more-icon" src="./assets/更多(1).svg" alt="" aria-hidden="true" />
                           </button>
                         </div>
                         <p class="experts-manage-detail-desc" data-experts-detail-desc>
@@ -2003,12 +2324,24 @@
                       </div>
                     </div>
                     <div class="experts-detail-tabs" role="tablist" aria-label="智能体详情">
-                      <button type="button" class="active" data-experts-detail-tab="overview">概览</button>
-                      <button type="button" data-experts-detail-tab="skills">技能<span class="experts-detail-tabs-count">(15)</span></button>
-                      <button type="button" data-experts-detail-tab="remote">IM频道<span class="experts-detail-tabs-count">(1)</span></button>
-                      <button type="button" data-experts-detail-tab="files">文件</button>
-                      <button type="button" data-experts-detail-tab="settings">设定</button>
-                      <button type="button" data-experts-detail-tab="schedule">定时任务</button>
+                      <button type="button" class="active" data-experts-detail-tab="overview">
+                        <span>概览</span>
+                      </button>
+                      <button type="button" data-experts-detail-tab="skills">
+                        <span>技能<span class="experts-detail-tabs-count">(15)</span></span>
+                      </button>
+                      <button type="button" data-experts-detail-tab="remote">
+                        <span>IM频道<span class="experts-detail-tabs-count">(1)</span></span>
+                      </button>
+                      <button type="button" data-experts-detail-tab="files">
+                        <span>文件</span>
+                      </button>
+                      <button type="button" data-experts-detail-tab="settings">
+                        <span>设定</span>
+                      </button>
+                      <button type="button" data-experts-detail-tab="schedule">
+                        <span>定时任务</span>
+                      </button>
                     </div>
                   </header>
                   <div class="experts-manage-detail-body">
@@ -2018,14 +2351,27 @@
                           <span class="experts-info-card-icon" aria-hidden="true"></span>
                           <h3>基本信息</h3>
                           <button type="button" class="experts-info-card-edit">
-                            <i data-icon="pencil"></i>编辑
+                            <img
+                              class="experts-info-card-edit-icon"
+                              src="./assets/编辑图标.svg"
+                              alt=""
+                              aria-hidden="true"
+                            />编辑
                           </button>
                         </div>
                         <dl class="experts-info-dl">
                           <div class="experts-info-row">
                             <dt>头像</dt>
                             <dd>
-                              <span class="experts-manage-avatar experts-manage-avatar--sm experts-manage-avatar--a" data-experts-detail-avatar-sm aria-hidden="true">龙</span>
+                              <span
+                                class="experts-manage-avatar experts-manage-avatar--sm experts-manage-avatar--a"
+                                data-experts-detail-avatar-sm
+                                aria-hidden="true"
+                                ><img
+                                  class="experts-manage-avatar-img"
+                                  src="./assets/chat2-agents/main-lobster.svg"
+                                  alt=""
+                              /></span>
                             </dd>
                           </div>
                           <div class="experts-info-row">
@@ -2282,17 +2628,25 @@
                           </div>
                           <p class="job-card-desc" title="每天读取飞书日程、会议与待办，整理成智能体 11 的每日任务摘要。">每天读取飞书日程、会议与待办，整理成智能体 11 的每日任务摘要。</p>
                           <div class="job-meta">
-                            <span><i data-icon="clock"></i>09:00 · 每天</span>
-                            <span>下次：明天 09:00</span>
+                            <span class="job-meta-pill"><i data-icon="clock"></i><span>每日 09:00</span></span>
+                            <span class="job-meta-text job-meta-next">下次执行：明天 09:00</span>
+                            <span class="job-meta-divider" aria-hidden="true"></span>
+                            <span class="job-meta-text job-meta-last">上次执行：今天 07:58</span>
+                            <span class="job-meta-status job-meta-status--success">成功</span>
                           </div>
+                          <div class="job-card-footer">
+                            <div class="job-card-divider" aria-hidden="true"></div>
+                            <div class="job-card-footer-bar job-card-footer-bar--actions-only">
                           <div class="job-card-more-wrap">
-                            <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
+                            <button type="button" class="job-card-more icon-button" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><img class="job-card-more-icon" src="./assets/更多(1).svg" alt="" aria-hidden="true" /></button>
                             <div class="job-card-menu" role="menu">
                               <button type="button" class="job-card-menu-item" role="menuitem" data-run-job><i data-icon="play" aria-hidden="true"></i><span class="job-card-menu-label">立即运行</span></button>
                               <button type="button" class="job-card-menu-item" role="menuitem" data-edit-job><i data-icon="pencil" aria-hidden="true"></i><span class="job-card-menu-label">编辑任务</span></button>
                               <div class="job-card-menu-sep" role="separator"></div>
                               <button type="button" class="job-card-menu-item danger" role="menuitem" data-remove-job><i data-icon="trash" aria-hidden="true"></i><span class="job-card-menu-label">移除</span></button>
                             </div>
+                          </div>
+                          </div>
                           </div>
                         </article>
 
@@ -2303,17 +2657,25 @@
                           </div>
                           <p class="job-card-desc" title="每 6 小时检查已启用技能、IM 频道与关键文件是否可用，并生成异常摘要。">每 6 小时检查已启用技能、IM 频道与关键文件是否可用，并生成异常摘要。</p>
                           <div class="job-meta">
-                            <span><i data-icon="clock"></i>每 6 小时</span>
-                            <span>上次：今天 08:00</span>
+                            <span class="job-meta-pill"><i data-icon="clock"></i><span>每 6 小时</span></span>
+                            <span class="job-meta-text job-meta-next">下次执行：6 小时后</span>
+                            <span class="job-meta-divider" aria-hidden="true"></span>
+                            <span class="job-meta-text job-meta-last">上次执行：今天 08:00</span>
+                            <span class="job-meta-status job-meta-status--success">成功</span>
                           </div>
+                          <div class="job-card-footer">
+                            <div class="job-card-divider" aria-hidden="true"></div>
+                            <div class="job-card-footer-bar job-card-footer-bar--actions-only">
                           <div class="job-card-more-wrap">
-                            <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
+                            <button type="button" class="job-card-more icon-button" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><img class="job-card-more-icon" src="./assets/更多(1).svg" alt="" aria-hidden="true" /></button>
                             <div class="job-card-menu" role="menu">
                               <button type="button" class="job-card-menu-item" role="menuitem" data-run-job><i data-icon="play" aria-hidden="true"></i><span class="job-card-menu-label">立即运行</span></button>
                               <button type="button" class="job-card-menu-item" role="menuitem" data-edit-job><i data-icon="pencil" aria-hidden="true"></i><span class="job-card-menu-label">编辑任务</span></button>
                               <div class="job-card-menu-sep" role="separator"></div>
                               <button type="button" class="job-card-menu-item danger" role="menuitem" data-remove-job><i data-icon="trash" aria-hidden="true"></i><span class="job-card-menu-label">移除</span></button>
                             </div>
+                          </div>
+                          </div>
                           </div>
                         </article>
 
@@ -2324,17 +2686,25 @@
                           </div>
                           <p class="job-card-desc" title="保留原始提示词与最近 5 次工具链输出，用于验证暂停和恢复后的执行差异。">保留原始提示词与最近 5 次工具链输出，用于验证暂停和恢复后的执行差异。</p>
                           <div class="job-meta">
-                            <span><i data-icon="clock"></i>每周一 10:00</span>
-                            <span>上次：2026/5/2 10:00</span>
+                            <span class="job-meta-pill"><i data-icon="clock"></i><span>每周一 10:00</span></span>
+                            <span class="job-meta-text job-meta-next">下次执行：已暂停</span>
+                            <span class="job-meta-divider" aria-hidden="true"></span>
+                            <span class="job-meta-text job-meta-last">上次执行：2026/05/02 10:00</span>
+                            <span class="job-meta-status job-meta-status--success">成功</span>
                           </div>
+                          <div class="job-card-footer">
+                            <div class="job-card-divider" aria-hidden="true"></div>
+                            <div class="job-card-footer-bar job-card-footer-bar--actions-only">
                           <div class="job-card-more-wrap">
-                            <button type="button" class="job-card-more" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><i data-icon="ellipsis" aria-hidden="true"></i></button>
+                            <button type="button" class="job-card-more icon-button" aria-expanded="false" aria-haspopup="menu" aria-label="更多操作"><img class="job-card-more-icon" src="./assets/更多(1).svg" alt="" aria-hidden="true" /></button>
                             <div class="job-card-menu" role="menu">
                               <button type="button" class="job-card-menu-item" role="menuitem" data-run-job><i data-icon="play" aria-hidden="true"></i><span class="job-card-menu-label">立即运行</span></button>
                               <button type="button" class="job-card-menu-item" role="menuitem" data-edit-job><i data-icon="pencil" aria-hidden="true"></i><span class="job-card-menu-label">编辑任务</span></button>
                               <div class="job-card-menu-sep" role="separator"></div>
                               <button type="button" class="job-card-menu-item danger" role="menuitem" data-remove-job><i data-icon="trash" aria-hidden="true"></i><span class="job-card-menu-label">移除</span></button>
                             </div>
+                          </div>
+                          </div>
                           </div>
                         </article>
                       </div>
@@ -2359,10 +2729,28 @@
                 title="为当前会话选择 Agent 工作目录"
                 data-open-workdir-picker
               >
-                <i data-icon="folder-input"></i>
+                <img
+                  class="composer-workdir-icon"
+                  src="./assets/composer-workdir-icon.png"
+                  alt=""
+                  width="14"
+                  height="14"
+                  decoding="async"
+                  aria-hidden="true"
+                />
                 <span class="composer-workdir-label">选择工作目录</span>
               </button>
-              <button type="button" class="icon-button" aria-label="添加"><i data-icon="plus"></i></button>
+              <button type="button" class="icon-button composer-add-btn" aria-label="添加">
+                <img
+                  class="composer-add-icon"
+                  src="./assets/添加.svg"
+                  alt=""
+                  width="18"
+                  height="18"
+                  decoding="async"
+                  aria-hidden="true"
+                />
+              </button>
               <div class="composer-model-picker" data-composer-model-picker>
                 <button
                   type="button"
@@ -2373,7 +2761,15 @@
                   data-composer-model-trigger
                 >
                   <span class="composer-model-trigger-logo composer-model-trigger-logo--auto" data-composer-model-trigger-logo aria-hidden="true">
-                    <i data-icon="cube"></i>
+                    <img
+                      class="composer-model-logo-img"
+                      src="./assets/composer-model-auto.png"
+                      alt=""
+                      width="15"
+                      height="15"
+                      decoding="async"
+                      aria-hidden="true"
+                    />
                   </span>
                   <span class="composer-model-trigger-label" data-composer-model-label>Auto</span>
                   <span class="composer-model-trigger-chevron" aria-hidden="true"><i data-icon="chevron-down"></i></span>
@@ -2394,7 +2790,17 @@
                     data-model-value="auto"
                     data-model-label="Auto"
                   >
-                    <span class="composer-model-brand composer-model-brand--auto" aria-hidden="true"><i data-icon="cube"></i></span>
+                    <span class="composer-model-brand composer-model-brand--auto" aria-hidden="true">
+                      <img
+                        class="composer-model-logo-img"
+                        src="./assets/composer-model-auto.png"
+                        alt=""
+                        width="17"
+                        height="17"
+                        decoding="async"
+                        aria-hidden="true"
+                      />
+                    </span>
                     <span class="composer-model-option-text">
                       <span class="composer-model-option-name">Auto</span>
                       <span class="composer-model-option-points">x1.0 积分</span>
@@ -2465,7 +2871,17 @@
               </div>
             </div>
             <div class="right-tools">
-              <button type="button" class="icon-button mic" aria-label="语音"><i data-icon="mic"></i></button>
+              <button type="button" class="icon-button mic" aria-label="语音">
+                <img
+                  class="composer-mic-icon"
+                  src="./assets/composer-mic.png"
+                  alt=""
+                  width="18"
+                  height="18"
+                  decoding="async"
+                  aria-hidden="true"
+                />
+              </button>
               <button type="submit" class="send-button" aria-label="发送"><i data-icon="arrow-up"></i></button>
             </div>
           </div>
@@ -2568,16 +2984,20 @@
         aria-expanded="false"
         data-quick-agent-orb
       >
-        <span class="quick-agent-orb__avatar" data-quick-agent-avatar aria-hidden="true">🦞</span>
+        <span class="quick-agent-orb__avatar" data-quick-agent-avatar aria-hidden="true"
+          ><img src="./assets/chat2-agents/voice-wakeup-orb.svg" alt="" class="quick-agent-avatar-img"
+        /></span>
         <span class="quick-agent-orb__pulse" aria-hidden="true"></span>
       </button>
 
       <div class="quick-agent-panel" data-quick-agent-panel aria-hidden="true">
         <header class="quick-agent-head">
           <div class="quick-agent-current">
-            <span class="quick-agent-current__avatar" data-quick-agent-current-avatar aria-hidden="true">🦞</span>
+            <span class="quick-agent-current__avatar" data-quick-agent-current-avatar aria-hidden="true"
+              ><img src="./assets/chat2-agents/main-lobster.svg" alt="" class="quick-agent-avatar-img"
+            /></span>
             <div>
-              <strong data-quick-agent-name>龙虾管家</strong>
+              <strong data-quick-agent-name>主龙虾</strong>
               <span data-quick-agent-context>当前页面：聊天</span>
             </div>
           </div>
@@ -2595,13 +3015,34 @@
 
           <div class="quick-agent-picker" role="listbox" aria-label="选择智能体">
             <button type="button" class="active" data-quick-agent-select="lobster" role="option" aria-selected="true">
-              <span>🦞</span><strong>龙虾管家</strong>
+              <span class="quick-agent-picker__avatar"
+                ><img src="./assets/chat2-agents/main-lobster.svg" alt="" class="quick-agent-avatar-img"
+              /></span>
+              <strong>主龙虾</strong>
             </button>
-            <button type="button" data-quick-agent-select="pm" role="option" aria-selected="false">
-              <span>👩‍💼</span><strong>产品经理</strong>
+            <button type="button" data-quick-agent-select="presentation" role="option" aria-selected="false">
+              <span class="quick-agent-picker__avatar"
+                ><img src="./assets/chat2-agents/presentation.svg" alt="" class="quick-agent-avatar-img"
+              /></span>
+              <strong>演示文稿设计师</strong>
             </button>
-            <button type="button" data-quick-agent-select="organizer" role="option" aria-selected="false">
-              <span>📁</span><strong>资料整理大师</strong>
+            <button type="button" data-quick-agent-select="e2e" role="option" aria-selected="false">
+              <span class="quick-agent-picker__avatar"
+                ><img src="./assets/chat2-agents/e2e.svg" alt="" class="quick-agent-avatar-img"
+              /></span>
+              <strong>端到端测试工程师</strong>
+            </button>
+            <button type="button" data-quick-agent-select="image_prompt" role="option" aria-selected="false">
+              <span class="quick-agent-picker__avatar"
+                ><img src="./assets/chat2-agents/image-prompt.svg" alt="" class="quick-agent-avatar-img"
+              /></span>
+              <strong>图像提示词工程师</strong>
+            </button>
+            <button type="button" data-quick-agent-select="skill_orchestration" role="option" aria-selected="false">
+              <span class="quick-agent-picker__avatar"
+                ><img src="./assets/chat2-agents/skill-orchestration.svg" alt="" class="quick-agent-avatar-img"
+              /></span>
+              <strong>技能编排专家</strong>
             </button>
           </div>
 
@@ -2623,7 +3064,9 @@
 
         <div class="quick-agent-voice" data-quick-agent-voice-mode hidden>
           <div class="quick-agent-window-dots" aria-hidden="true"><span></span><span></span></div>
-          <div class="quick-agent-voice-avatar" data-quick-agent-voice-avatar aria-hidden="true">🦞</div>
+          <div class="quick-agent-voice-avatar" data-quick-agent-voice-avatar aria-hidden="true">
+            <img src="./assets/chat2-agents/voice-wakeup.svg" alt="" class="quick-agent-avatar-img" />
+          </div>
           <div class="quick-agent-listening" aria-hidden="true"><span></span><span></span><span></span></div>
           <p data-quick-agent-voice-text>请开始说话</p>
           <div class="quick-agent-voice-actions">
